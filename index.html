@@ -1472,10 +1472,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.24';
+const APP_VERSION='4.25';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.25',d:'Rest timer: correct steps for the iPhone timer shortcut',det:'The old steps left the duration wrong, so the iPhone asked for a time. They now say to set Start Timer to Shortcut Input, in seconds, as in the setup that works. In Safari, Bluefy or a home-screen icon you now see only these steps, because the separate iPhone app has to be sideloaded.'},
   {v:'4.24',d:'Rest timer says when it can\'t ring in the background, and how to fix it',det:'iPhone pauses web pages when you lock the phone or open another app, so the rest timer can only ring in the background from the Training Brain iPhone app, not from Bluefy, Safari or a home-screen icon. The app never said so. Now the rest bar tells you when it can\'t ring, with a How button: steps for the iPhone app, or a button that starts the iPhone\'s own timer through Shortcuts. On Android there is a button for the phone\'s own timer. Settings, Rest timer shows which one you are in, and in the iPhone app it has a 10 second test.'},
   {v:'4.23',d:'Settings opens again, Desk ride goes truly light when you stop, and phone/tablet ride screens sit cleanly',det:'A review of v4.14 to v4.22 caught and fixed several bugs. (1) Tapping Settings in the bottom bar had stopped opening Settings since v4.14; it works again. (2) On a Desk ride, stopping to type now actually drops the bike to a very light setting (and pauses under 30 rpm, resuming at 45+ rpm instead of 45/55), the Auto resistance button shows up properly and can be turned off cleanly, heart rate turns red if it goes over the ceiling, and switching to Desk ride mid-ride keeps its name. (3) On an iPhone in portrait, the top-right heart rate and time box no longer overlaps the ride title. (4) On a tablet in landscape, step 1 (Connect your bike) now sits above step 2 before you start, the step card gets its larger tablet padding and border, and Desk ride / Easy fat burn / FTP test also show big text. (5) The 💬 Ask the Coach button moves clear of the rest timer bar, closing Exercise Tips no longer sticks banners at the top, and iPhone Safari sheet close buttons and keyboard sizing are more reliable.'},
   {v:'4.22',d:'Tablet ride screen: the step and its target first',det:'On a tablet in landscape the current step now sits right under the live numbers, with a big countdown, big target watts and heart rate, and the on-target message. Bike and heart-rate connection moves to the bottom.'},
@@ -13741,7 +13742,7 @@ function _restHintFor(){
   if(m==='appold')return['Update the iPhone app so it can ring in the background','How','openRestHelp()'];
   if(m==='ios'&&DB.get('rest_sc',false))return['Rings only while this page is open','⏰ iPhone timer','_restShortcut(_restLeft())'];
   if(DB.get('rest_hint_off',false))return null;
-  if(m==='ios')return['Rest timer needs the iPhone app to ring in the background','How','openRestHelp()'];
+  if(m==='ios')return["This page can't ring in the background. The iPhone's own timer can.",'Set up','openRestHelp()'];
   if(m==='android')return['Rings only while this page is open','⏰ Phone timer','location.href=_restIntent(_restLeft())'];
   return null;
 }
@@ -13760,7 +13761,7 @@ function _restStatusHtml(){
   return m==='app2'?(Rest.ns==='denied'?"⚠️ You are in the iPhone app, but notifications are off, so it can't ring in the background.":Rest.ns==='nosound'?'⚠️ You are in the iPhone app. Notifications are on but their sound is off.':Rest.ns==='error'?'⚠️ You are in the iPhone app, but the phone refused the last alarm.':'You are in the iPhone app: it rings in other apps and when locked, if notifications are allowed.')
     :m==='app1'?'You are in the iPhone app: it rings in other apps and when locked, if notifications are allowed (iPhone Settings, Notifications, Training Brain).'
     :m==='appold'?'⚠️ This iPhone app is too old to ring in the background. Update it in SideStore.'
-    :m==='ios'?'⚠️ You are in a browser (Safari, Bluefy or a home-screen icon). Rest timer needs the iPhone app to ring in the background.'
+    :m==='ios'?'⚠️ You are in a browser (Safari, Bluefy or a home-screen icon), so this rings only while the page is open. To hear it in other apps, use the iPhone timer shortcut.'
     :m==='android'?"⚠️ In a browser it rings only while this page is open. The rest bar has a button for your phone's own timer."
     :'On a computer it rings only while this page is open.';
 }
@@ -13777,10 +13778,10 @@ function openRestHelp(){
   md.innerHTML=`<div class="swap-ov" onclick="closeRestHelp()"></div><div class="swap-sheet">
   <div class="swap-title">Ring in the background</div>
   <div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:14px">iPhone pauses web pages when you lock the phone or open another app, so Safari, Bluefy and the home-screen icon can't ring.</div>
-  ${h((m==='ios'?'1. ':'')+'Use the Training Brain iPhone app')}
-  <ol style="${st}"><li>In SideStore, install or update Training Brain from its source.</li><li>Open it from its own icon (not Bluefy) and sign in.</li><li>Tick a set and tap Allow when it asks about notifications. If it doesn't ask, turn them on in iPhone Settings, Notifications, Training Brain, with Sounds on.</li></ol>
-  ${m==='ios'?`${h("2. Or use the iPhone's own timer")}
-  <ol style="${st}"><li>Open the Shortcuts app, tap +, and name the shortcut exactly: Rest Timer</li><li>Add the action "Get Numbers from Input" and set its input to Shortcut Input.</li><li>Add the action "Start Timer". Set the duration to Numbers and the unit to seconds.</li><li>Optional: add "Open App" and pick the browser you use, so it brings you back.</li><li>Come back here, try it, then turn the button on.</li></ol>
+  ${m==='ios'?'':`${h('Use the Training Brain iPhone app')}
+  <ol style="${st}"><li>In SideStore, install or update Training Brain from its source.</li><li>Open it from its own icon (not Bluefy) and sign in.</li><li>Tick a set and tap Allow when it asks about notifications. If it doesn't ask, turn them on in iPhone Settings, Notifications, Training Brain, with Sounds on.</li></ol>`}
+  ${m==='ios'?`${h("Use the iPhone's own timer")}
+  <ol style="${st}"><li>Open the Shortcuts app, tap +, and name the shortcut exactly: Rest Timer</li><li>Add the action "Get Numbers from Input" and set its input to Shortcut Input.</li><li>Add the action "Start Timer". Tap its duration, clear what is there, and pick Shortcut Input. Set the unit to seconds.</li><li>Check that it reads: Start a Timer for Shortcut Input seconds. With anything else there, it asks you for a time.</li><li>The "Receive ... from Nowhere" box that appears at the top is fine. Leave it.</li><li>Optional: add "Open App" and pick the browser you use, so it brings you back.</li><li>Come back here and tap Try it (10 sec). Don't test with the play button in Shortcuts, because that sends no seconds. Then tap Show the button.</li></ol>
   <div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:12px">Tap it on the rest bar after each set. Skip and the 15 sec buttons don't change the iPhone timer.</div>
   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" style="flex:1;${bs}" onclick="_restShortcut(10)">Try it (10 sec)</button><button class="btn btn-p" style="flex:1" onclick="DB.set('rest_sc',!DB.get('rest_sc',false));_restHint();openRestHelp()">${sc?'Remove the button':'Show the button'}</button></div>
   ${sc||DB.get('rest_hint_off',false)?'':`<button class="btn" style="background:none;border:0;color:var(--t2)" onclick="DB.set('rest_hint_off',true);_restHint();closeRestHelp()">Hide this hint</button>`}`:''}
