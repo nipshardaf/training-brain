@@ -56,15 +56,17 @@ body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSys
 /* v3.93: a toast over an open bottom sheet covered its buttons; move it to the top */
 /* v4.16: the rest bar sits above bottom sheets and the page; leave room under it so the last
    set rows, Add/Remove set and Done (and the last exercise card) can always scroll clear of it */
-body:has(#rest-bar) .swap-modal .swap-sheet{padding-bottom:calc(var(--sb) + 104px)}
+/* v4.24: --rbx = extra height of the bar when it carries the background-alert hint */
+body:has(#rest-bar.rb-hint){--rbx:46px}
+body:has(#rest-bar) .swap-modal .swap-sheet{padding-bottom:calc(var(--sb) + var(--rbx,0px) + 104px)}
 body:has(#ask-dock>button) .screen{padding-bottom:calc(var(--sb) + 140px)}
-body:has(#rest-bar) .screen{padding-bottom:calc(var(--sb) + 170px)!important}
+body:has(#rest-bar) .screen{padding-bottom:calc(var(--sb) + var(--rbx,0px) + 170px)!important}
 /* v4.17: everything else that lives at the bottom of the screen, checked against the rest bar */
-body:has(#rest-bar) #ask-dock>button{bottom:calc(var(--sb) + 92px)!important}
-body:has(.bnav):has(#rest-bar) #ask-dock>button{bottom:calc(var(--sb) + 150px)!important}
-body:has(#rest-bar) #ask-dock>div{padding-bottom:calc(var(--sb) + 96px)!important}
+body:has(#rest-bar) #ask-dock>button{bottom:calc(var(--sb) + var(--rbx,0px) + 92px)!important}
+body:has(.bnav):has(#rest-bar) #ask-dock>button{bottom:calc(var(--sb) + var(--rbx,0px) + 150px)!important}
+body:has(#rest-bar) #ask-dock>div{padding-bottom:calc(var(--sb) + var(--rbx,0px) + 96px)!important}
 html.kb-open body:has(.bnav):has(#rest-bar) #ask-dock>div{padding-bottom:calc(var(--sb) + 10px)!important}
-body:has(#rest-bar) #_undo{bottom:calc(var(--sb) + var(--kb,0px) + 96px)!important}
+body:has(#rest-bar) #_undo{bottom:calc(var(--sb) + var(--kb,0px) + var(--rbx,0px) + 96px)!important}
 body:has(.swap-modal.on) #tb-update-toast,body:has(.tb-ov) #tb-update-toast{top:calc(var(--st) + 14px)!important;bottom:auto!important}
 /* v4.17: the other bottom sheets (edit PR, body weight, bike set-up, goals, gym picker...) sit
    above the iPhone keyboard too, and scroll inside rather than run off the top */
@@ -1470,10 +1472,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.23';
+const APP_VERSION='4.24';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.24',d:'Rest timer says when it can\'t ring in the background, and how to fix it',det:'iPhone pauses web pages when you lock the phone or open another app, so the rest timer can only ring in the background from the Training Brain iPhone app, not from Bluefy, Safari or a home-screen icon. The app never said so. Now the rest bar tells you when it can\'t ring, with a How button: steps for the iPhone app, or a button that starts the iPhone\'s own timer through Shortcuts. On Android there is a button for the phone\'s own timer. Settings, Rest timer shows which one you are in, and in the iPhone app it has a 10 second test.'},
   {v:'4.23',d:'Settings opens again, Desk ride goes truly light when you stop, and phone/tablet ride screens sit cleanly',det:'A review of v4.14 to v4.22 caught and fixed several bugs. (1) Tapping Settings in the bottom bar had stopped opening Settings since v4.14; it works again. (2) On a Desk ride, stopping to type now actually drops the bike to a very light setting (and pauses under 30 rpm, resuming at 45+ rpm instead of 45/55), the Auto resistance button shows up properly and can be turned off cleanly, heart rate turns red if it goes over the ceiling, and switching to Desk ride mid-ride keeps its name. (3) On an iPhone in portrait, the top-right heart rate and time box no longer overlaps the ride title. (4) On a tablet in landscape, step 1 (Connect your bike) now sits above step 2 before you start, the step card gets its larger tablet padding and border, and Desk ride / Easy fat burn / FTP test also show big text. (5) The 💬 Ask the Coach button moves clear of the rest timer bar, closing Exercise Tips no longer sticks banners at the top, and iPhone Safari sheet close buttons and keyboard sizing are more reliable.'},
   {v:'4.22',d:'Tablet ride screen: the step and its target first',det:'On a tablet in landscape the current step now sits right under the live numbers, with a big countdown, big target watts and heart rate, and the on-target message. Bike and heart-rate connection moves to the bottom.'},
   {v:'4.21',d:'Tablet bike mode: wide landscape ride screen',det:'On a tablet held in landscape, the Ride screen now uses the whole width: big live numbers (heart rate, time, calories, watts, cadence) at the top while you ride, with the resistance and controls in a side panel. Phones and portrait screens look the same as before.'},
@@ -13351,7 +13354,7 @@ function startLog(ds,extra){
     log=_freshLog(ds,logType,logExIds,S.energy);
     DB.set(lk,log);
   }
-  S.activeLog=log;S.activeLogKey=lk;S.openLogEx=0;go('log');
+  S.activeLog=log;S.activeLogKey=lk;S.openLogEx=0;go('log');_restAsk();
 }
 
 // A new day's log: every planned exercise with its prefilled sets.
@@ -13698,14 +13701,97 @@ function updSet(ei,si,field,val){
    come back from another app, and it survives the page being reloaded (rest_timer in
    localStorage). A web page can't run while another app is open; in the Training Brain
    iPhone app the native side schedules a phone notification for when rest is up (tbnative). */
-const Rest={end:0,total:0,label:'',doneAt:0,iv:null,ac:null};
+const Rest={end:0,total:0,label:'',doneAt:0,iv:null,ac:null,ns:''}; // ns: what the iPhone app last said about notifications
 function _tbNative(msg){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.tbnative;if(h){h.postMessage(msg);return true;}}catch(_){}return false;}
 const _hasNative=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.tbnative);
+/* v4.24: can this device ring when the page isn't on screen? Worked out, never assumed:
+   app2 = iPhone app build 5+ (answers back through _tbNativeEvent), app1 = builds 3-4 (schedules the
+   alarm but can't say if notifications are allowed), appold = builds 1-2 (no alarm at all),
+   ios = Safari / Bluefy / home-screen icon (can't ring), android, desk. */
+function _restMode(){
+  const ua=navigator.userAgent||'',m=ua.match(/TrainingBrainApp\/(\d+)/);
+  if(m)return !_hasNative()?'appold':+m[1]>=2?'app2':'app1';
+  if(/Android/i.test(ua))return'android';
+  if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'ios';
+  return'desk';
+}
+// Replies from the iPhone app (build 5+): {op:'alarm'|'notify', id, status:'scheduled'|'allowed'|'denied'|'error', sound, err}
+window._tbNativeEvent=function(e){
+  if(!e||(e.op!=='alarm'&&e.op!=='notify'))return;
+  Rest.ns=e.status==='denied'?'denied':e.status==='error'?'error':e.sound===false?'nosound':'ok';
+  if(e.id==='test')showToast(Rest.ns==='denied'?'Notifications are off for Training Brain, so nothing will arrive.':Rest.ns==='error'?'The phone refused the alarm: '+(e.err||'unknown reason'):Rest.ns==='nosound'?'Alarm set, but notification sounds are off for Training Brain. Lock the phone now.':'Alarm set. Lock the phone now.',Rest.ns==='ok'?'var(--grn)':'var(--org)');
+  const c=document.getElementById('rest-st');if(c)c.innerHTML=_restStatusHtml();
+  _restHint();
+};
+// Ask for notification permission when a workout is opened, not on the first tick
+// (by then the phone is often already back on the bench).
+function _restAsk(){if(_restMode()==='app2'&&!DB.get('rest_off',false))_tbNative({op:'notify',id:'ask'});}
+function _restLeft(){return Math.max(1,Math.round((Rest.end-Date.now())/1000));}
+function _restShortcut(secs){location.href='shortcuts://run-shortcut?name=Rest%20Timer&input=text&text='+secs;}
+function _restIntent(secs){return'intent:#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH='+secs+';S.android.intent.extra.alarm.MESSAGE=Rest;B.android.intent.extra.alarm.SKIP_UI=true;end';}
+// The bar's second row: [text, button label, onclick]. null = nothing to say.
+function _restHintFor(){
+  const m=_restMode();
+  if(m==='app2'){
+    if(Rest.ns==='denied')return["Notifications are off, so it can't ring in the background",'Turn on',"_tbNative({op:'settings'})"];
+    if(Rest.ns==='nosound')return['Notification sounds are off for this app','Turn on',"_tbNative({op:'settings'})"];
+    if(Rest.ns==='error')return['The phone refused the alarm. Keep the app open.','Help','openRestHelp()'];
+    return null;
+  }
+  if(m==='appold')return['Update the iPhone app so it can ring in the background','How','openRestHelp()'];
+  if(m==='ios'&&DB.get('rest_sc',false))return['Rings only while this page is open','⏰ iPhone timer','_restShortcut(_restLeft())'];
+  if(DB.get('rest_hint_off',false))return null;
+  if(m==='ios')return['Rest timer needs the iPhone app to ring in the background','How','openRestHelp()'];
+  if(m==='android')return['Rings only while this page is open','⏰ Phone timer','location.href=_restIntent(_restLeft())'];
+  return null;
+}
+function _restHint(){
+  const b=document.getElementById('rest-bar');if(!b)return;
+  const h=Rest.doneAt?null:_restHintFor(),key=h?h.join('|'):'';
+  if((b.dataset.hint||'')===key)return;
+  b.dataset.hint=key;b.classList.toggle('rb-hint',!!h);
+  let r=document.getElementById('rest-n');
+  if(!h){if(r)r.remove();return;}
+  if(!r){r=document.createElement('div');r.id='rest-n';r.style.cssText='display:flex;align-items:center;gap:8px;border-top:1px solid var(--bord);margin-top:8px;padding-top:8px';b.appendChild(r);}
+  r.innerHTML=`<div style="flex:1;min-width:0;font-size:11px;line-height:1.35;color:var(--t2)">${h[0]}</div><button onclick="${h[2]}" style="background:var(--acc);border:0;border-radius:10px;color:#fff;font-size:12px;font-weight:800;padding:7px 10px;cursor:pointer;flex-shrink:0;font-family:inherit;white-space:nowrap">${h[1]}</button>`;
+}
+function _restStatusHtml(){
+  const m=_restMode();
+  return m==='app2'?(Rest.ns==='denied'?"⚠️ You are in the iPhone app, but notifications are off, so it can't ring in the background.":Rest.ns==='nosound'?'⚠️ You are in the iPhone app. Notifications are on but their sound is off.':Rest.ns==='error'?'⚠️ You are in the iPhone app, but the phone refused the last alarm.':'You are in the iPhone app: it rings in other apps and when locked, if notifications are allowed.')
+    :m==='app1'?'You are in the iPhone app: it rings in other apps and when locked, if notifications are allowed (iPhone Settings, Notifications, Training Brain).'
+    :m==='appold'?'⚠️ This iPhone app is too old to ring in the background. Update it in SideStore.'
+    :m==='ios'?'⚠️ You are in a browser (Safari, Bluefy or a home-screen icon). Rest timer needs the iPhone app to ring in the background.'
+    :m==='android'?"⚠️ In a browser it rings only while this page is open. The rest bar has a button for your phone's own timer."
+    :'On a computer it rings only while this page is open.';
+}
+function restTest(){
+  if(!_tbNative({op:'alarm',id:'test',secs:10,title:'Test alarm',body:'The rest timer can ring in the background.'}))return;
+  if(_restMode()!=='app2')showToast('Lock the phone or switch apps now. If nothing arrives in 10 seconds, notifications are off or the app needs an update.');
+}
+function closeRestHelp(){const m=document.getElementById('rest-help');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),300);}}
+function openRestHelp(){
+  document.getElementById('rest-help')?.remove();
+  const md=document.createElement('div');md.className='swap-modal';md.id='rest-help';
+  const m=_restMode(),sc=DB.get('rest_sc',false),st='font-size:13px;line-height:1.6;color:var(--txt);margin:0 0 14px;padding-left:20px',bs='background:var(--s2);border:1px solid var(--bord);color:var(--txt)';
+  const h=t=>`<div style="font-size:13px;font-weight:800;color:var(--txt);margin:4px 0 6px">${t}</div>`;
+  md.innerHTML=`<div class="swap-ov" onclick="closeRestHelp()"></div><div class="swap-sheet">
+  <div class="swap-title">Ring in the background</div>
+  <div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:14px">iPhone pauses web pages when you lock the phone or open another app, so Safari, Bluefy and the home-screen icon can't ring.</div>
+  ${h((m==='ios'?'1. ':'')+'Use the Training Brain iPhone app')}
+  <ol style="${st}"><li>In SideStore, install or update Training Brain from its source.</li><li>Open it from its own icon (not Bluefy) and sign in.</li><li>Tick a set and tap Allow when it asks about notifications. If it doesn't ask, turn them on in iPhone Settings, Notifications, Training Brain, with Sounds on.</li></ol>
+  ${m==='ios'?`${h("2. Or use the iPhone's own timer")}
+  <ol style="${st}"><li>Open the Shortcuts app, tap +, and name the shortcut exactly: Rest Timer</li><li>Add the action "Get Numbers from Input" and set its input to Shortcut Input.</li><li>Add the action "Start Timer". Set the duration to Numbers and the unit to seconds.</li><li>Optional: add "Open App" and pick the browser you use, so it brings you back.</li><li>Come back here, try it, then turn the button on.</li></ol>
+  <div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:12px">Tap it on the rest bar after each set. Skip and the 15 sec buttons don't change the iPhone timer.</div>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" style="flex:1;${bs}" onclick="_restShortcut(10)">Try it (10 sec)</button><button class="btn btn-p" style="flex:1" onclick="DB.set('rest_sc',!DB.get('rest_sc',false));_restHint();openRestHelp()">${sc?'Remove the button':'Show the button'}</button></div>
+  ${sc||DB.get('rest_hint_off',false)?'':`<button class="btn" style="background:none;border:0;color:var(--t2)" onclick="DB.set('rest_hint_off',true);_restHint();closeRestHelp()">Hide this hint</button>`}`:''}
+  <button class="btn" style="${bs};margin-top:4px" onclick="closeRestHelp()">Close</button></div>`;
+  document.body.appendChild(md);requestAnimationFrame(()=>md.classList.add('on'));
+}
 function _restSave(){try{if(Rest.end)localStorage.setItem('rest_timer',JSON.stringify({end:Rest.end,total:Rest.total,label:Rest.label}));else localStorage.removeItem('rest_timer');}catch(_){}}
 function _restAlarm(){const secs=Math.round((Rest.end-Date.now())/1000);if(secs>0)_tbNative({op:'alarm',id:'rest',secs,title:'Rest is up',body:Rest.label||'Time for your next set'});}
 function restStart(secs,label){
   Rest.total=secs;Rest.end=Date.now()+secs*1000;Rest.label=label;Rest.doneAt=0;
-  try{if(!Rest.ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)Rest.ac=new AC();}if(Rest.ac&&Rest.ac.state==='suspended')Rest.ac.resume();}catch(_){} // unlocked by the tap
+  try{if(!Rest.ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)Rest.ac=new AC();}if(Rest.ac&&Rest.ac.state!=='running')Rest.ac.resume();}catch(_){} // unlocked by the tap ('interrupted' on iOS after the phone was locked)
   _restSave();_restAlarm();_restShow();
 }
 function restAdjust(d){
@@ -13720,7 +13806,7 @@ function restStop(){
 }
 function _restBeep(){
   const ac=Rest.ac;if(!ac)return;
-  try{if(ac.state==='suspended')ac.resume();
+  try{if(ac.state!=='running')ac.resume();
     for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.25;
       o.frequency.value=988;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
       o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.2);}
@@ -13730,13 +13816,13 @@ function _restShow(){
   let b=document.getElementById('rest-bar');
   if(!b){
     b=document.createElement('div');b.id='rest-bar';
-    b.style.cssText='position:fixed;left:12px;right:12px;z-index:390;background:var(--s1);border:1px solid var(--bord);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:10px 8px 12px 12px;display:flex;align-items:center;gap:6px;overflow:hidden';
+    b.style.cssText='position:fixed;left:12px;right:12px;z-index:390;background:var(--s1);border:1px solid var(--bord);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:10px 8px 12px 12px;overflow:hidden';
     const sb='background:var(--s2);border:1px solid var(--bord);border-radius:10px;color:var(--txt);font-size:13px;font-weight:800;padding:8px 7px;cursor:pointer;flex-shrink:0;font-family:inherit;white-space:nowrap';
-    b.innerHTML=`<div id="rest-t" style="font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:50px">0:00</div>
+    b.innerHTML=`<div style="display:flex;align-items:center;gap:6px"><div id="rest-t" style="font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:50px">0:00</div>
       <div style="flex:1;min-width:0"><div id="rest-h" style="font-size:10px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.6px">Rest</div>
       <div id="rest-l" style="font-size:12px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div>
       <button onclick="restAdjust(-15)" aria-label="15 seconds less rest" style="${sb}">−15 sec</button><button onclick="restAdjust(15)" aria-label="15 seconds more rest" style="${sb}">+15 sec</button>
-      <button onclick="restStop()" aria-label="Skip rest" style="${sb}">Skip</button>
+      <button onclick="restStop()" aria-label="Skip rest" style="${sb}">Skip</button></div>
       <div id="rest-p" style="position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0"></div>`;
     document.body.appendChild(b);
   }
@@ -13751,6 +13837,7 @@ function _restTick(){
   const now=Date.now(),left=Math.ceil((Rest.end-now)/1000);
   const T=document.getElementById('rest-t'),H=document.getElementById('rest-h'),L=document.getElementById('rest-l'),P=document.getElementById('rest-p');
   if(L)L.textContent=Rest.label||'';
+  _restHint();
   if(left>0){
     if(T)T.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
     if(H)H.textContent='Rest';
@@ -13767,7 +13854,8 @@ function _restTick(){
   if(H)H.textContent="Rest's up";
   if(P)P.style.width='100%';
   b.style.borderColor='var(--grn)';
-  if(now-Rest.doneAt>15000)restStop();
+  // v4.24: only while it's on screen; stopping also takes the phone notification away
+  if(now-Rest.doneAt>15000&&document.visibilityState==='visible')restStop();
 }
 // Ticked a set: rest until the next one still to do (none left: no timer).
 function _restAfterTick(ei,si){
@@ -13783,10 +13871,13 @@ function _restAfterTick(ei,si){
   const no=uni?Math.floor(nx[1]/2)+1:nx[1]+1;
   restStart(_restSecs(le.id),`Next: ${(EX[x.id]&&EX[x.id].n)||'next exercise'} · set ${no}${uni?' ('+(st.side==='L'?'left':'right')+')':''}`);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Rest.end)_restShow();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){if(Rest.end)_restShow();if(_restMode()==='app2'&&Rest.ns&&Rest.ns!=='ok')_tbNative({op:'notify',id:'check'});} // back from iPhone Settings
+  else if(Rest.end>Date.now()&&_restMode()==='app2')_restAlarm(); // leaving mid-rest: make sure the alarm is really set (replaces the same id)
+});
 // back after the page was reloaded: carry on with a timer that's still running (or just ended)
 setTimeout(()=>{try{const r=JSON.parse(localStorage.getItem('rest_timer')||'null');
-  if(r&&r.end>Date.now()-15000){Rest.end=r.end;Rest.total=r.total||90;Rest.label=r.label||'';Rest.doneAt=r.end<Date.now()?Date.now():0;_restShow();}
+  if(r&&r.end>Date.now()-15000){Rest.end=r.end;Rest.total=r.total||90;Rest.label=r.label||'';Rest.doneAt=r.end<Date.now()?Date.now():0;if(_restMode()==='app2')_restAlarm();_restShow();}
   else if(r)localStorage.removeItem('rest_timer');}catch(_){}},1200);
 
 // v3.96: ticking a set you left blank used to save a set with no weight or reps, which
@@ -15758,7 +15849,9 @@ ${(()=>{
 <div class="card" style="display:flex;align-items:center;gap:12px">
   <div style="flex:1;min-width:0">
     <div style="font-size:13px;font-weight:700;margin-bottom:3px">Start a rest timer when you tick a set</div>
-    <div style="font-size:11px;color:var(--t2);line-height:1.5">2 min after big lifts, 75 s after smaller ones, 45 s after core. ${_hasNative()?'It buzzes even when you\'re in another app.':'In the Training Brain iPhone app it also buzzes while you\'re in another app or the phone is locked.'}</div>
+    <div style="font-size:11px;color:var(--t2);line-height:1.5">2 min after big lifts, 75 s after smaller ones, 45 s after core.</div>
+    <div id="rest-st" style="font-size:11px;color:var(--t2);line-height:1.5;margin-top:4px">${_restStatusHtml()}</div>
+    ${_hasNative()?`<button onclick="restTest()" style="background:none;border:0;padding:6px 0 0;color:var(--acc);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Test it (10 sec)</button>`:['ios','appold'].includes(_restMode())?`<button onclick="openRestHelp()" style="background:none;border:0;padding:6px 0 0;color:var(--acc);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">How to make it ring</button>`:''}
   </div>
   <button onclick="DB.set('rest_off',!DB.get('rest_off',false));if(DB.get('rest_off',false))restStop();debouncedSync();render()" style="background:${DB.get('rest_off',false)?'var(--s2)':'var(--acc)'};border:1px solid ${DB.get('rest_off',false)?'var(--bord)':'var(--acc)'};border-radius:10px;color:${DB.get('rest_off',false)?'var(--t2)':'#fff'};font-size:12px;font-weight:700;padding:8px 14px;cursor:pointer;flex-shrink:0">${DB.get('rest_off',false)?'Off':'On'}</button>
 </div>
@@ -16802,7 +16895,7 @@ function openExLog(exId,exIdx,ds){
   }
   S.activeLog=log;S.activeLogKey=lk;
   const le=log.exercises[li];if(!le)return;
-  showExLogModal(le,li,ds);
+  showExLogModal(le,li,ds);_restAsk();
 }
 
 function showExLogModal(le,ei,ds){

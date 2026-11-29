@@ -7,7 +7,8 @@ pipeline is `H:\AI\Training Brain\animation\blender`, approved demo videos are c
 path: a space breaks ComfyUI custom nodes). Copy at `H:\AI\Training Brain\docs\TRAINING_BRAIN_HANDOFF.md`.
 
 
-## Current state — READ FIRST (updated 2026-10-02)
+## Current state — READ FIRST (updated 2026-11-28)
+- v4.24 (28 Nov): REST TIMER IN THE BACKGROUND. Report: no alert when the app is closed. Cause not proven without the phone: only the iPhone app (build 1.0.3+, notifications allowed) can ring in the background; Bluefy/Safari/old builds failed silently. _restMode() = app2 | app1 | appold | ios | android | desk (UA TrainingBrainApp/N + the tbnative handler). The rest bar gets a second row (#rest-n, body:has(#rest-bar.rb-hint) sets --rbx) from _restHintFor(); openRestHelp() has app steps and the Shortcuts route (shortcut "Rest Timer"; device-only keys rest_sc, rest_hint_off; never shown inside the shell). Android: SET_TIMER intent link (untested on a device). Settings line #rest-st + restTest(). app2 = the app answers through window._tbNativeEvent({op,id,status,sound,err}); ops notify and settings. The page works with builds without it. Bar no longer auto-closes while hidden (that would cancel the notification). The matching iphone/ code (UA /2, replies, timeSensitive, generation counter) is on the LOCAL branch iphone-rest-alarm, not pushed, not compiled: pushing iphone/** to main replaces release iphone-latest, so it waits for a go-ahead. Tested in Chrome with a fake bridge only; nothing on a real iPhone.
 - v4.23: Review fixes for v4.14–v4.22. Fixed _renderInner() if/else-if bug (Settings had been unreachable since v4.14). Desk ride: _rideErg sends 2 N·m directly while Ride.deskIdle (even at 0 rpm), thresholds 30/45 rpm, autoAvail includes desk, _rideDeskTick respects !Ride.auto, deskIdle resets on start/switch/discard/toggle, mid-ride switch keeps Desk ride name, #rd-hr colours against g.cap, coach ctx/zone know Desk ride, onclick calls _rideDeskGoal(). Ride HUD: #rd-title truncates cleanly, #rd-hud scales to 20 px at <=480 px, header right-padding scoped to <=869 px. Tablet landscape: flex order scoped to body.rd-riding (fixes backwards idle checklist), .rd-box padding/border !important, Desk/HR/FTP/goal boxes get tablet typography (.rd-sl/.rd-cd/.rd-tg/.rd-sub). Bottom UI/iOS: #ask-dock>button clears #rest-bar on Day and .bnav screens, kb-open uses innerHeight - vv.height > 60, #ex-coach-ov toggles .tb-ov on open/close, closest('[style*=inset]') replaced with closest('.tb-ov'). Minor: DB.set clears _gymLayCache/_gymLayPreCache, _returnEase comeback-week label, _rideGoalHtml arrow includes Ride.bias-Ride.hrCut.
 - v4.22 (other session, 22 Nov): Tablet landscape ride screen puts #rd-live (order:-2) and #rd-goal (order:-1) first and moves #rd-coach/#rd-conn to the bottom; adds .rd-box/.rd-sl/.rd-cd/.rd-tg large step typography (countdown 64 px, target 26–30 px) for across-the-room reading.
 - v4.21 (other session, 22 Nov): Tablet bike mode (@media (orientation:landscape) and (min-width:900px) and (min-height:601px)): wide two-column .rd-grid (1fr 360px), larger .rd-a/.rd-b tiles, hides #rd-hud (display:none!important) and clears .day-hdr right padding.
@@ -53,7 +54,7 @@ quoting), ComfyUI is `H:\AI\ComfyUI`, the retired Firebase redirect is
 `H:\AI\Training Brain\firebase-hosting`, the Bluetooth adapter switch is `H:\AI\Training Brain\tools\bt-switch.ps1`.
 `H:\AI\Training Brain\comfyui` and `watch` are junctions to those two, for browsing only.
 
-### App — v4.13 (`index.html`)
+### App — v4.24 (`index.html`)
 - **v3.79 own 3D demo videos.** `EX_DEMO` (id → `assets/demo/<id>.mp4`, 900×500, silent loop) replaces the
   photo + "Animate" button on the exercise card (`rExList`) with `<video class="ex-vid" autoplay muted loop
   playsinline>`. First: `bb_squat`. Made in Blender from an MPFB (CC0) figure on the PC — scripts, hand-off and
@@ -216,7 +217,8 @@ quoting), ComfyUI is `H:\AI\ComfyUI`, the retired Firebase redirect is
 ### Open items
 - (20 Nov handoff) Ride details from the phone don't sync (ride_debug still from 8 Nov): user to check Bluefy sign-in/version. Real-device checks still to do: v4.14 to v4.18 on the iPhone (incl. comeback prefill), auto resistance v4.02 on a real ride. FTP 145 and LTHR 168; sleep/HRV/resting HR come from intervals.icu wellness.
 - PC chat: deploy database.rules.json (`firebase deploy --only database`). It now has the users/$uid/rides write rule the app and Worker need; if the live rules lack it, ride uploads to the cloud are refused (Settings > Advanced > Diagnostics shows it).
-- User: update the iPhone app in SideStore (build after v3.98) for rest-timer notifications and the backup share sheet.
+- User: check Settings > Rest timer on the phone (it says browser or iPhone app); update the iPhone app in SideStore (1.0.3+ rings, 1.0.4 also has the backup share sheet), allow notifications, run the 10 s test.
+- Decide: publish branch iphone-rest-alarm (a new iphone-latest build).
 - Optional, PC chat: nicer pictures for the 22 drawn exercises (assets/ex/README.md, chatgpt-image-gen skill, user approves each).
 - User: send the cloud chat a full backup (Settings > Account > Full backup) to tune the planner and bike auto resistance on real data.
 - Verify on a real iPhone: the check-in card, the rest timer bar and its notification, week picker.
