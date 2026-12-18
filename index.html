@@ -93,6 +93,40 @@ body:has(.swap-modal.on) #_toast{top:calc(env(safe-area-inset-top,0px) + 14px)!i
 .rd-v{font-size:40px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd-b .rd-v{font-size:21px}
 .rd-l{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ride-screen button{touch-action:manipulation}
+/* v4.26 phone portrait bike mode: compact live metrics + big thumb-friendly resistance and ride
+   controls all above the fold on iPhone 8 (375x667); coach and connection chips move below
+   controls while riding. Landscape rules below stay untouched. */
+@media (orientation:portrait) and (max-width:520px){
+  body.rd-riding .ride-screen{padding-top:calc(var(--st) + 8px);padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr));padding-bottom:calc(var(--sb) + 28px)}
+  body.rd-riding .ride-screen .day-hdr{padding:calc(var(--st) + 4px) 0 6px;margin-top:calc(0px - var(--st) - 8px);margin-bottom:6px;padding-right:0}
+  body.rd-riding #rd-hud{display:none!important}
+  body.rd-riding .rd-grid{display:flex;flex-direction:column}
+  body.rd-riding .rd-main,body.rd-riding .rd-side{display:contents}
+  body.rd-riding #rd-live{order:1}
+  body.rd-riding #rd-goal{order:2}
+  body.rd-riding #rd-res{order:3}
+  body.rd-riding #rd-ctl{order:4}
+  body.rd-riding #rd-after{order:5}
+  body.rd-riding #rd-note{order:6}
+  body.rd-riding #rd-coach{order:7}
+  body.rd-riding #rd-conn{order:8;margin-top:4px}
+  body.rd-riding .rd-a{gap:6px;margin-bottom:6px}
+  body.rd-riding .rd-b{gap:6px;margin-bottom:6px}
+  body.rd-riding .rd-t{padding:6px 4px;border-radius:12px}
+  body.rd-riding .rd-v{font-size:30px;line-height:1.02}
+  body.rd-riding .rd-b .rd-v{font-size:18px;line-height:1.05}
+  body.rd-riding .rd-l{font-size:9px;margin-top:2px}
+  body.rd-riding .rd-box{padding:8px 10px!important;margin-bottom:6px!important}
+  body.rd-riding .rd-cd{font-size:22px!important}
+  body.rd-riding .rd-res-box{padding:8px 10px!important;margin-bottom:8px!important}
+  body.rd-riding .rd-step-btn{width:68px!important;height:56px!important;font-size:28px!important;border-radius:14px!important}
+  body.rd-riding .rd-res-mid{font-size:22px!important}
+  body.rd-riding .rd-res-acts{margin-top:8px!important}
+  body.rd-riding .rd-res-acts button{min-height:44px!important;font-size:13px!important;padding:9px 8px!important}
+  body.rd-riding #rd-ctl .btn{padding:12px 14px;min-height:46px;border-radius:13px}
+  body.rd-riding #rd-ctl .rd-ctl-sub{margin-top:6px!important;padding:10px 12px!important;min-height:40px;font-size:13px!important}
+}
 @media (orientation:landscape) and (max-height:600px){
   .ride-screen{max-width:none;padding-bottom:calc(var(--sb) + 10px)}
   .ride-screen .day-hdr{margin-bottom:6px;padding-bottom:4px}
@@ -1472,10 +1506,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.25';
+const APP_VERSION='4.26';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.26',d:'Phone portrait ride screen: controls fit on one screen without scrolling',det:'In portrait on a phone like an iPhone 8, the resistance buttons and Pause/Finish controls used to sit below the fold once a ride started. Now the live numbers and current step tighten up at the top, the minus/plus buttons are much bigger for tapping while pedalling, and Auto resistance, Pause, Finish and Change workout all stay on screen without scrolling. Coach notes and bike connection chips tuck below the controls while riding. Landscape is unchanged.'},
   {v:'4.25',d:'Rest timer: correct steps for the iPhone timer shortcut',det:'The old steps left the duration wrong, so the iPhone asked for a time. They now say to set Start Timer to Shortcut Input, in seconds, as in the setup that works. In Safari, Bluefy or a home-screen icon you now see only these steps, because the separate iPhone app has to be sideloaded.'},
   {v:'4.24',d:'Rest timer says when it can\'t ring in the background, and how to fix it',det:'iPhone pauses web pages when you lock the phone or open another app, so the rest timer can only ring in the background from the Training Brain iPhone app, not from Bluefy, Safari or a home-screen icon. The app never said so. Now the rest bar tells you when it can\'t ring, with a How button: steps for the iPhone app, or a button that starts the iPhone\'s own timer through Shortcuts. On Android there is a button for the phone\'s own timer. Settings, Rest timer shows which one you are in, and in the iPhone app it has a 10 second test.'},
   {v:'4.23',d:'Settings opens again, Desk ride goes truly light when you stop, and phone/tablet ride screens sit cleanly',det:'A review of v4.14 to v4.22 caught and fixed several bugs. (1) Tapping Settings in the bottom bar had stopped opening Settings since v4.14; it works again. (2) On a Desk ride, stopping to type now actually drops the bike to a very light setting (and pauses under 30 rpm, resuming at 45+ rpm instead of 45/55), the Auto resistance button shows up properly and can be turned off cleanly, heart rate turns red if it goes over the ceiling, and switching to Desk ride mid-ride keeps its name. (3) On an iPhone in portrait, the top-right heart rate and time box no longer overlaps the ride title. (4) On a tablet in landscape, step 1 (Connect your bike) now sits above step 2 before you start, the step card gets its larger tablet padding and border, and Desk ride / Easy fat burn / FTP test also show big text. (5) The 💬 Ask the Coach button moves clear of the rest timer bar, closing Exercise Tips no longer sticks banners at the top, and iPhone Safari sheet close buttons and keyboard sizing are more reliable.'},
@@ -10211,14 +10246,14 @@ function _rideDraw(){
   const hzB=Ride.auto&&_rideHrMode()?_rideHrZone(_rideStepNow()):null;
   const tgtTxt=Ride.targetW?`target ${Ride.targetW} W`:'';
   const midLbl=Ride.ctlLost?'⚠️ Bike isn\'t following the app':Ride.auto?(hzB?`${tgtTxt}${adj} · ❤️ ${hzB.lo?hzB.lo+'–':'under '}${hzB.hi}`:`${tgtTxt}${adj}${Ride.bias?` · ${Ride.bias>0?'+':''}${Ride.bias} W`:''}`):Ride.erg?`holding ${tgtTxt}`:'Resistance (1–40)';
-  const res=`<div style="background:var(--s1);border:1px solid var(--bord);border-radius:14px;padding:10px 12px;margin-bottom:12px">
+  const res=`<div class="rd-res-box" style="background:var(--s1);border:1px solid var(--bord);border-radius:14px;padding:10px 12px;margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:10px">
-      <button style="${sb}" onclick="${Ride.auto||Ride.erg?'rideTarget(-10)':'rideResist(-1.5)'}">−</button>
-      <div style="flex:1;text-align:center;min-width:0"><div style="font-size:18px;font-weight:800">${midTxt}</div>
+      <button class="rd-step-btn" style="${sb}" onclick="${Ride.auto||Ride.erg?'rideTarget(-10)':'rideResist(-1.5)'}">−</button>
+      <div style="flex:1;text-align:center;min-width:0"><div class="rd-res-mid" style="font-size:18px;font-weight:800">${midTxt}</div>
         <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px">${midLbl}</div></div>
-      <button style="${sb}" onclick="${Ride.auto||Ride.erg?'rideTarget(10)':'rideResist(1.5)'}">+</button>
+      <button class="rd-step-btn" style="${sb}" onclick="${Ride.auto||Ride.erg?'rideTarget(10)':'rideResist(1.5)'}">+</button>
     </div>
-    <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+    <div class="rd-res-acts" style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
       ${autoAvail?`<button onclick="rideAutoToggle()" style="flex:1;background:${Ride.auto?'var(--acc)':'var(--s2)'};border:1px solid ${Ride.auto?'var(--acc)':'var(--bord)'};border-radius:9px;color:${Ride.auto?'#fff':'var(--al)'};font-size:12px;font-weight:700;padding:8px;cursor:pointer">${Ride.auto?'✓ Auto resistance':'Auto resistance off'}</button>`
         :`<button onclick="rideErgToggle()" style="flex:1;background:${Ride.erg?'var(--acc)':'var(--s2)'};border:1px solid ${Ride.erg?'var(--acc)':'var(--bord)'};border-radius:9px;color:${Ride.erg?'#fff':'var(--al)'};font-size:12px;font-weight:700;padding:8px;cursor:pointer">${Ride.erg?'✓ Holding target power':'Hold a target power'}</button>`}
       ${Ride.deposit?`<button onclick="rideKnob()" style="flex:1;background:var(--s2);border:1px solid var(--bord);border-radius:9px;color:var(--t2);font-size:12px;font-weight:700;padding:8px;cursor:pointer">Use the bike's knob</button>`:''}
@@ -10231,8 +10266,8 @@ function _rideDraw(){
     :bikeOn?b(`▶ Start ${_esc(Ride.prog?Ride.prog.name.replace(/ · .*/,''):Ride.name)}${Ride.prog?` · ${Math.round(Ride.prog.steps.reduce((a,x)=>a+x.sec,0)/60)} min`:''}`,'rideStart()','btn-p')
     :b('🚲 Connect the bike to start','bikeConnect()','btn-p')}</div>
     ${pre&&!bikeOn?`<button onclick="rideStart()" style="display:block;margin:8px auto 0;background:none;border:none;color:var(--t2);font-size:12px;text-decoration:underline;cursor:pointer">Start without the bike (time and heart rate only)</button>`:''}
-    ${(Ride.state==='riding'||Ride.state==='paused')&&!Ride.changeOpen?`<button class="btn btn-s" style="margin-top:8px" onclick="rideChangeOpen()">🔀 Change workout</button>`:''}
-    ${Ride.state==='paused'?`<button class="btn btn-s" style="margin-top:8px;color:var(--red)" onclick="if(confirm('Discard this ride?'))rideDiscard()">Discard ride</button>`:''}`;
+    ${(Ride.state==='riding'||Ride.state==='paused')&&!Ride.changeOpen?`<button class="btn btn-s rd-ctl-sub" style="margin-top:8px" onclick="rideChangeOpen()">🔀 Change workout</button>`:''}
+    ${Ride.state==='paused'?`<button class="btn btn-s rd-ctl-sub" style="margin-top:8px;color:var(--red)" onclick="if(confirm('Discard this ride?'))rideDiscard()">Discard ride</button>`:''}`;
   const put=(id,html)=>{const e=$(id);if(e&&e._h!==html){e.innerHTML=html;e._h=html;}};
   const gp=Ride.gymPrompt,ln=Ride.levelNote,tr=Ride.testResult,lz=Ride.state==='done'&&Ride.learned;
   const lzHtml=lz?`<div style="background:var(--s1);border:1px solid var(--bord);border-radius:14px;padding:11px 12px;margin-bottom:10px;font-size:12px;line-height:1.55">
