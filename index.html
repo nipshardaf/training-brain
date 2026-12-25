@@ -1506,10 +1506,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.27';
+const APP_VERSION='4.28';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.28',d:'Your phone\'s rides, bike levels and logs can reach your other devices again',det:'After a ride, the coach\'s debrief was saved under a name the cloud doesn\'t accept. The cloud then turned down everything that phone tried to save, not just the debrief, so new bike levels and other changes stayed on that phone. The app now saves it in a form the cloud accepts, and what was waiting on the phone goes up by itself the next time you open the app there while signed in. The same fix covers machine names with a dot or a slash in them.'},
   {v:'4.27',d:'Auto resistance is quieter and steadier on the bike',det:'The bike could click from time to time because auto resistance kept nudging the setting up and down half a step as your cadence wobbled. (1) It now follows your cadence smoothly and only moves when there is a real change, so there are far fewer clicks for the same average power. (2) Starting or restarting from a standstill no longer hits you with very heavy resistance: it never sets more than your target needs at 60 rpm. If you pedal slower than 60 rpm, you make a bit less than the target instead of the pedals getting heavier. (3) On a Desk ride, a dip of a second or two no longer drops the bike to very light; it takes 3 seconds under 30 rpm. (4) In easy steps that follow your heart rate, if the strap goes quiet the bike keeps its current target for up to a minute instead of jumping back up, and a strap paired to the bike itself now eases the resistance too.'},
   {v:'4.26',d:'Phone portrait ride screen: controls fit on one screen without scrolling',det:'In portrait on a phone like an iPhone 8, the resistance buttons and Pause/Finish controls used to sit below the fold once a ride started. Now the live numbers and current step tighten up at the top, the minus/plus buttons are much bigger for tapping while pedalling, and Auto resistance, Pause, Finish and Change workout all stay on screen without scrolling. Coach notes and bike connection chips tuck below the controls while riding. Landscape is unchanged.'},
   {v:'4.25',d:'Rest timer: correct steps for the iPhone timer shortcut',det:'The old steps left the duration wrong, so the iPhone asked for a time. They now say to set Start Timer to Shortcut Input, in seconds, as in the setup that works. In Safari, Bluefy or a home-screen icon you now see only these steps, because the separate iPhone app has to be sideloaded.'},
@@ -8356,6 +8357,26 @@ async function doAuth(isNew){
   }
 }
 
+// v4.28: Firebase refuses a whole save if any key inside it is empty or has . # $ / [ ]
+// or a control character. ride_debriefs is keyed by an ISO time ("…:00.000Z"), so since
+// v3.94 the first debriefed ride blocked every later upload from that phone (logs, bike
+// levels, everything). Names you type (prs_mach "id@Row 2.0") could do the same. Such
+// characters are written as %XX in the cloud only and turned back on the way in.
+function _rtdbEncKey(k){
+  return k===''?'%00':k.replace(/%(?=[0-9A-F]{2})|[.#$\/\[\]\x00-\x1f\x7f]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0'));
+}
+function _rtdbDecKey(k){
+  return k==='%00'?'':k.replace(/%(2[345EF]|5[BD]|[01][0-9A-F]|7F)/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+}
+function _rtdbMapKeys(x,f){
+  if(x===null||typeof x!=='object')return x;
+  if(Array.isArray(x))return x.map(v=>_rtdbMapKeys(v,f));
+  const o={};for(const k of Object.keys(x))o[f(k)]=_rtdbMapKeys(x[k],f);
+  return o;
+}
+function _rtdbEnc(x){return _rtdbMapKeys(x,_rtdbEncKey);}
+function _rtdbDec(x){return _rtdbMapKeys(x,_rtdbDecKey);}
+
 async function saveToCloud(manual=false){
   if(!S.fbUser||!_fbDb||S.guest){if(manual)showToast('⚠️ Not signed in — cannot sync','var(--red)');return;}
   clearTimeout(_syncRetryTimer);
@@ -8388,10 +8409,10 @@ async function saveToCloud(manual=false){
     if(full){
       for(let i=0;i<localStorage.length;i++){
         const k=localStorage.key(i);
-        if(_isSyncKey(k))upd['data/'+k]=DB.get(k);
+        if(_isSyncKey(k))upd['data/'+k]=_rtdbEnc(DB.get(k));
       }
     }
-    dirty.forEach(k=>{upd['data/'+k]=DB.get(k);});
+    dirty.forEach(k=>{upd['data/'+k]=_rtdbEnc(DB.get(k));});
     try{_payloadKb=Math.round(JSON.stringify(upd).length/1024);}catch(_){}
     await _fbDb.ref('users/'+S.fbUser.uid).update(upd);
     if(full)_needFullSync=false;
@@ -8430,6 +8451,7 @@ function _scheduleSyncRetry(){
 // (nothing to do). Shared by the first pull and the live listener. Call with
 // _suppressDirty set, so what came from the cloud isn't sent back.
 function _applyCloudKey(k,v){
+  v=_rtdbDec(v); // v4.28
   if(k==='ai_usage'){
     const local=DB.get('ai_usage',{calls:[]})||{calls:[]};
     const remote=v||{calls:[]};
