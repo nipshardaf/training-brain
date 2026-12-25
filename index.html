@@ -1506,10 +1506,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.26';
+const APP_VERSION='4.27';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.27',d:'Auto resistance is quieter and steadier on the bike',det:'The bike could click from time to time because auto resistance kept nudging the setting up and down half a step as your cadence wobbled. (1) It now follows your cadence smoothly and only moves when there is a real change, so there are far fewer clicks for the same average power. (2) Starting or restarting from a standstill no longer hits you with very heavy resistance: it never sets more than your target needs at 60 rpm. If you pedal slower than 60 rpm, you make a bit less than the target instead of the pedals getting heavier. (3) On a Desk ride, a dip of a second or two no longer drops the bike to very light; it takes 3 seconds under 30 rpm. (4) In easy steps that follow your heart rate, if the strap goes quiet the bike keeps its current target for up to a minute instead of jumping back up, and a strap paired to the bike itself now eases the resistance too.'},
   {v:'4.26',d:'Phone portrait ride screen: controls fit on one screen without scrolling',det:'In portrait on a phone like an iPhone 8, the resistance buttons and Pause/Finish controls used to sit below the fold once a ride started. Now the live numbers and current step tighten up at the top, the minus/plus buttons are much bigger for tapping while pedalling, and Auto resistance, Pause, Finish and Change workout all stay on screen without scrolling. Coach notes and bike connection chips tuck below the controls while riding. Landscape is unchanged.'},
   {v:'4.25',d:'Rest timer: correct steps for the iPhone timer shortcut',det:'The old steps left the duration wrong, so the iPhone asked for a time. They now say to set Start Timer to Shortcut Input, in seconds, as in the setup that works. In Safari, Bluefy or a home-screen icon you now see only these steps, because the separate iPhone app has to be sideloaded.'},
   {v:'4.24',d:'Rest timer says when it can\'t ring in the background, and how to fix it',det:'iPhone pauses web pages when you lock the phone or open another app, so the rest timer can only ring in the background from the Training Brain iPhone app, not from Bluefy, Safari or a home-screen icon. The app never said so. Now the rest bar tells you when it can\'t ring, with a How button: steps for the iPhone app, or a button that starts the iPhone\'s own timer through Shortcuts. On Android there is a button for the phone\'s own timer. Settings, Rest timer shows which one you are in, and in the iPhone app it has a 10 second test.'},
@@ -9147,9 +9148,10 @@ function _rideHr(d){
   if(Bike.hr&&now-Bike.hrAt<6000)return Bike.hr;      // your strap
   return d&&d.hr?d.hr:0;                              // a strap paired to the bike itself
 }
+function _rideLive(){return Bike.live&&Date.now()-Bike.liveAt<4000?Bike.live:null;} // the bike's latest data, if fresh
 function _rideTick(){
   const now=Date.now();
-  const d=Bike.live&&now-Bike.liveAt<4000?Bike.live:null;
+  const d=_rideLive();
   // Eases towards the speed your power holds; coasts down when you stop pedalling.
   const tgt=d&&d.cad>=10?_rideSpeedFor(d.pw):0;
   Ride.vs=tgt>0?Ride.vs+(tgt-Ride.vs)*0.25:Math.max(0,Ride.vs-0.6);
@@ -9167,6 +9169,7 @@ function _rideTick(){
     // so a ride that felt wrong can be looked at afterwards: minute, auto, target watts,
     // the level asked for, the level the bike reports, heart rate, control lost / retries.
     if(Ride.elapsed%60===0)(Ride.dbg=Ride.dbg||[]).push([Ride.elapsed/60,Ride.auto?1:0,Ride.targetW||0,Ride.lastTq??null,d&&d.torque!=null?d.torque:null,_rideHr(d)||0,Ride.ctlLost?1:0,Ride.ctlTries||0]);
+    if(_rideHr(d))Ride.hrSeenAt=now; // v4.27
     _rideAutoTick(d);
     if(Ride.erg&&d)_rideErg(d);
     else if(Ride.deposit&&Ride.lastTq!=null&&Bike.status==='on')_bikeSend(0,0x44,[Math.round(Ride.lastTq*2)]); // v3.68: manual − / + held every second too
@@ -9184,6 +9187,10 @@ function _rideErg(d){
     const lt=2;Ride.lastTq=lt;_bikeSend(0,0x44,[Math.round(lt*2)]);return;
   }
   if(!d.cad||!Ride.targetW)return;
+  // v4.27: smoothed cadence (about 4 s) for holding watts. Kept up to date in every mode, so
+  // an interval after a sprint or a heart-rate step doesn't start from an old cadence. Under
+  // 40 rpm (stopping, starting) it keeps the last real one.
+  if(d.cad>=40)Ride.cadF=Ride.cadF?Ride.cadF+(d.cad-Ride.cadF)*0.25:d.cad;
   // v3.63 Renpho: the bike's resistance moves one torque step per second while
   // following your cadence — smooth within a step, but too slow for the start of an
   // interval or a 15-second sprint. A new step goes straight to its resistance, and a
@@ -9226,10 +9233,14 @@ function _rideErg(d){
     Ride.lastTq=lt;_bikeSend(0,0x44,[Math.round(lt*2)]);
     return;
   }
-  const cad=Math.min(170,Math.max(40,d.cad));
-  let tq=Math.round(Math.min(40,Math.max(1,Ride.targetW*9.56/cad))*2)/2;
+  // v4.27: never more torque than the target needs at 60 rpm (it was 40: 130 W from a
+  // standstill asked for 31 N·m). The "close enough" check uses the torque BEFORE it is
+  // rounded to the bike's 0.5 N·m steps; after rounding, 1 rpm of wobble near a step edge
+  // clicked the bike up and down all ride.
+  const raw=Math.min(40,Math.max(1,Ride.targetW*9.56/Math.min(170,Math.max(60,Ride.cadF||60))));
+  let tq=Math.round(raw*2)/2;
   if(Ride.lastTq!=null){
-    if(Math.abs(tq-Ride.lastTq)<0.5)tq=Ride.lastTq;
+    if(Math.abs(raw-Ride.lastTq)<0.45)tq=Ride.lastTq;
     else tq=Ride.lastTq+Math.max(-1,Math.min(1,tq-Ride.lastTq));
   }
   // v3.68: sent every second even when unchanged. The Renpho app does exactly this (a
@@ -9253,7 +9264,7 @@ function rideResist(delta){
 // v3.65: in a heart-rate ride (a heart-rate goal, or a workout without an FTP) − / +
 // move the heart-rate band 5 bpm and the watts 10 W at once; they used to change a
 // value that mode never read, so they did nothing. In a watt workout they're 10 W.
-function _rideHrMode(){return!!(Ride.goal&&Ride.goal.type==='hr')||!!(Ride.prog&&!Ride.prog.test&&(!_rideFtp()||_rideHrLed(_rideStepNow(),null)));}
+function _rideHrMode(){return!!(Ride.goal&&Ride.goal.type==='hr')||!!(Ride.prog&&!Ride.prog.test&&(!_rideFtp()||_rideHrLed(_rideStepNow(),_rideLive())));}
 // v3.72/3.73: in a heart-rate ride − / + (10 W) and the bike's knob (5 W a click) make
 // it harder or easier straight away; auto resistance then waits a minute before steering
 // back towards your zone, which never moves.
@@ -9295,7 +9306,7 @@ function rideStart(){
     // a 50 W cool-down, so the next ride held 50 W and the knob did nothing (test steps hold watts).
     if(Ride.prog&&Ride.prog.test&&Ride.testResult){Ride.prog=null;Ride.goal=null;Ride.name='Free ride';Ride.auto=false;Ride.erg=false;}
     Ride.testResult=null;
-    Ride.start=Date.now();Ride.elapsed=0;Ride.dist=0;Ride.kj=0;Ride.samples=[];Ride.note='';Ride.stepIdx=-1;Ride.bias=0;Ride.hrCut=0;Ride.kcal=0;Ride.cutPeak=0;Ride.upPeak=0;Ride.levelNote=null;Ride.cadEase=0;Ride.lowCadAt=0;Ride.ergStep=null;Ride.hrShift=0;Ride.testLowAt=null;Ride.deskIdle=false;
+    Ride.start=Date.now();Ride.elapsed=0;Ride.dist=0;Ride.kj=0;Ride.samples=[];Ride.note='';Ride.stepIdx=-1;Ride.bias=0;Ride.hrCut=0;Ride.kcal=0;Ride.cutPeak=0;Ride.upPeak=0;Ride.levelNote=null;Ride.cadEase=0;Ride.lowCadAt=0;Ride.ergStep=null;Ride.hrShift=0;Ride.testLowAt=null;Ride.deskIdle=false;Ride.deskLow=0;Ride.cadF=0;Ride.hrSeenAt=0;
     // v3.67: AI Gym's order — display, take control, (R-Q002 N: zero torque), then
     // start — and control is always re-sent, never assumed from an old flag.
     Ride.ctlBad=0;Ride.ctlTries=0;Ride.ctlLost=false;Ride.ctlAt=0;Ride.modeSwapped=false;Bike.sent=[];
@@ -9601,7 +9612,7 @@ function _rideCoachHtml(){
 function rideDiscard(){
   _bikeSend(0,0x40,[0,0]);
   if(Ride.deposit)rideKnob();
-  Object.assign(Ride,{state:'idle',elapsed:0,dist:0,kj:0,kcal:0,samples:[],note:'',coach:null,coachLog:[],deskIdle:false});
+  Object.assign(Ride,{state:'idle',elapsed:0,dist:0,kj:0,kcal:0,samples:[],note:'',coach:null,coachLog:[],deskIdle:false,deskLow:0,cadF:0,hrSeenAt:0});
   try{localStorage.removeItem('ride_progress');}catch(_){}
   _rideDraw();
 }
@@ -9742,7 +9753,7 @@ function _rideSwitch(kind,arg){
     Ride.name=w.name===Ride.name0?w.name:(Ride.name0||Ride.name)+' → '+w.name;
   }
   Ride.progAt=now;Ride.stepIdx=-1;Ride.ergStep=null;Ride.sprintSent=false;Ride.retarget=true;
-  Ride.bias=0;Ride.hrCut=0;Ride.hrShift=0;Ride.cutPeak=0;Ride.upPeak=0;Ride.hrAdjAt=0;Ride.lvlAt=0;Ride.lvlDir=0;Ride.levelTq=null;Ride.wuW=0;Ride.steadyFrom=0;Ride.deskIdle=false;
+  Ride.bias=0;Ride.hrCut=0;Ride.hrShift=0;Ride.cutPeak=0;Ride.upPeak=0;Ride.hrAdjAt=0;Ride.lvlAt=0;Ride.lvlDir=0;Ride.levelTq=null;Ride.wuW=0;Ride.steadyFrom=0;Ride.deskIdle=false;Ride.deskLow=0;
   if(Ride.auto&&Bike.status==='on'){Ride.erg=true;_rideTakeControl();}
   else if(!Ride.auto)Ride.erg=false; // free ride without a heart-rate goal: − / + set the resistance yourself
   if(kind!=='free')Ride.changeOpen=false;
@@ -9752,7 +9763,7 @@ function _rideSwitch(kind,arg){
 }
 function rideAutoToggle(){
   if(!Ride.auto&&Bike.status!=='on'){showToast('Connect the bike first','var(--amb)');return;}
-  Ride.auto=!Ride.auto;Ride.erg=Ride.auto;Ride.steadyFrom=0;if(!Ride.auto)Ride.deskIdle=false;
+  Ride.auto=!Ride.auto;Ride.erg=Ride.auto;Ride.steadyFrom=0;if(!Ride.auto){Ride.deskIdle=false;Ride.deskLow=0;}
   if(Ride.auto){
     // v3.86 (21 Oct: manual for the first minutes, then auto): switched on mid-ride, auto
     // starts from the watts you're riding now (last 30 s) and steers from there. Before,
@@ -9794,7 +9805,10 @@ function _rideDeskTick(d){
     if(hr>g.cap)Ride.hrCut=Math.min(Math.round(base*.4/5)*5,(Ride.hrCut||0)+5);
     else if(hr<g.cap-4&&Ride.hrCut>0)Ride.hrCut=Math.max(0,Ride.hrCut-5);
   }
-  if(c<30&&Ride.elapsed>5)Ride.deskIdle=true;else if(c>=45)Ride.deskIdle=false;
+  // v4.27: 3 seconds in a row under 30 rpm; one low reading used to drop it to 2 N·m and
+  // then climb back over 8 clicks.
+  Ride.deskLow=c<30?(Ride.deskLow||0)+1:0;
+  if(Ride.deskLow>=3&&Ride.elapsed>5)Ride.deskIdle=true;else if(c>=45)Ride.deskIdle=false;
   Ride.targetW=Ride.deskIdle?40:Math.max(40,Math.round((base-(Ride.hrCut||0))/5)*5);
   if(c>30)Ride.targetW=Math.min(Ride.targetW,Math.max(40,Math.round(40*Math.max(60,c)/9.56/5)*5));
   if(Bike.status==='on')Ride.erg=true;
@@ -10026,14 +10040,17 @@ function _rideZoneInfo(zone){
 // v3.71: an easy steady step (warm-up, Zone 2, cool-down) follows your heart rate when a
 // strap is connected, even with an FTP: holding fixed watts let heart rate drift with
 // nothing easing it. Intervals still hold watts.
+// v4.27: a strap that goes quiet keeps the step on heart rate (target unchanged) for a minute;
+// 10 s of silence used to throw the eased watts back to the plan's for the rest of the step.
 function _rideHrLed(sn,d){
   const x=sn&&sn.step;
-  if(!Ride.auto||!x||x.w||!(x.lo<0.76)||x.sec<300||!_rideHr(d))return false; // 5+ min steps only: a short recovery between intervals holds its watts
+  const hrOk=_rideHr(d)||(Ride.state==='riding'&&Ride.hrSeenAt&&Date.now()-Ride.hrSeenAt<60000);
+  if(!Ride.auto||!x||x.w||!(x.lo<0.76)||x.sec<300||!hrOk)return false; // 5+ min steps only: a short recovery between intervals holds its watts
   return!!_rideStepTargets(x).hHi;
 }
 function _rideHrZone(sn){
   const base=Ride.goal&&Ride.goal.type==='hr'?{lo:Ride.goal.lo,hi:Ride.goal.hi}
-    :(sn&&sn.step&&!sn.step.w&&(!_rideFtp()||_rideHrLed(sn,null))?(t=>({lo:t.hLo,hi:t.hHi}))(_rideStepTargets(sn.step)):null);
+    :(sn&&sn.step&&!sn.step.w&&(!_rideFtp()||_rideHrLed(sn,_rideLive()))?(t=>({lo:t.hLo,hi:t.hHi}))(_rideStepTargets(sn.step)):null);
   if(!base)return null;
   return{lo:base.lo||0,hi:base.hi};
 }
