@@ -1,0 +1,12 @@
+# Temporary: checks whether this repo is given a GitHub machine. Only runs on this branch.
+name: Runner check
+on:
+  push:
+    branches: [claude/project-thread-5hsskd]
+permissions: {}
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: date -u
