@@ -89,6 +89,18 @@ body:has(.swap-modal.on) #_toast{top:calc(env(safe-area-inset-top,0px) + 14px)!i
 @media (max-width:480px){#rd-hud{gap:8px;padding:4px 9px}#rd-hud b{font-size:20px}}
 .rd-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rd-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.vtx{max-width:620px;margin:0 auto;padding-bottom:150px}
+.vtx-c{background:var(--s1);border:1px solid var(--bord);border-radius:16px;padding:14px;margin-bottom:12px}
+.vtx-s{font-size:12px;color:var(--t2);line-height:1.5}
+.vtx-w{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.vtx-b{border:1px solid var(--bord);background:var(--s2);color:var(--txt);border-radius:10px;font-size:13px;font-weight:700;padding:10px 12px;min-height:40px;cursor:pointer}
+.vtx-b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.vtx-pm{width:40px;height:40px;flex:none;border:1px solid var(--bord);background:var(--s2);color:var(--txt);border-radius:12px;font-size:22px;font-weight:700;padding:0;cursor:pointer;touch-action:manipulation}
+.vtx-pm.big{width:64px;height:64px;font-size:32px;border-radius:18px}
+.vtx-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.vtx-st{min-width:0}
+.vtx-in{font-size:16px;padding:11px 12px;border:1px solid var(--bord);border-radius:12px;background:var(--s2);color:var(--txt);box-sizing:border-box}
+.vtx-row{width:100%;display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--bord);border-radius:12px;padding:10px 11px;margin-bottom:7px;color:var(--txt);font-size:14px;text-align:left;box-sizing:border-box}
 .rd-t{background:var(--s1);border:1px solid var(--bord);border-radius:14px;padding:12px 6px;text-align:center;min-width:0}
 .rd-v{font-size:40px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd-b .rd-v{font-size:21px}
@@ -1506,10 +1518,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.28';
+const APP_VERSION='4.29';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.29',d:'Lift with your Vitruvian: guided sets with your own weights, reps and mode',det:'The app can now run your Vitruvian over Bluetooth, the way Ride mode runs your bike. Tap Lift with my Vitruvian on the week or day screen. Pick exercises from today\'s plan, add any of the home exercises, or save lists as routines. Each exercise remembers your weight per cable, reps, sets, rest, change per rep and mode (Old School, Pump, Time Under Tension, TUT Beast, Eccentric only, Echo). Start gives you a countdown, then three light reps to learn your range, then the full weight. The machine counts the reps, the app says them out loud, stops the weight at the end, logs the set and starts your rest. SAFETY: a big STOP button is always on screen during a set. The set also stops if you hold still for 7 seconds, leave the screen, or the phone locks. You set a weight limit it won\'t go above (50 lb per cable to begin with). The first set on your machine is held to Old School at 10 lb or less. If the Bluetooth connection drops the phone can\'t stop the machine, so lift in a way you could finish without it. Try it without the machine first with the practice button. On iPhone it needs the Bluefy browser. This has not been tested on a real Vitruvian yet.'},
   {v:'4.28',d:'Your phone\'s rides, bike levels and logs can reach your other devices again',det:'After a ride, the coach\'s debrief was saved under a name the cloud doesn\'t accept. The cloud then turned down everything that phone tried to save, not just the debrief, so new bike levels and other changes stayed on that phone. The app now saves it in a form the cloud accepts, and what was waiting on the phone goes up by itself the next time you open the app there while signed in. The same fix covers machine names with a dot or a slash in them.'},
   {v:'4.27',d:'Auto resistance is quieter and steadier on the bike',det:'The bike could click from time to time because auto resistance kept nudging the setting up and down half a step as your cadence wobbled. (1) It now follows your cadence smoothly and only moves when there is a real change, so there are far fewer clicks for the same average power. (2) Starting or restarting from a standstill no longer hits you with very heavy resistance: it never sets more than your target needs at 60 rpm. If you pedal slower than 60 rpm, you make a bit less than the target instead of the pedals getting heavier. (3) On a Desk ride, a dip of a second or two no longer drops the bike to very light; it takes 3 seconds under 30 rpm. (4) In easy steps that follow your heart rate, if the strap goes quiet the bike keeps its current target for up to a minute instead of jumping back up, and a strap paired to the bike itself now eases the resistance too.'},
   {v:'4.26',d:'Phone portrait ride screen: controls fit on one screen without scrolling',det:'In portrait on a phone like an iPhone 8, the resistance buttons and Pause/Finish controls used to sit below the fold once a ride started. Now the live numbers and current step tighten up at the top, the minus/plus buttons are much bigger for tapping while pedalling, and Auto resistance, Pause, Finish and Change workout all stay on screen without scrolling. Coach notes and bike connection chips tuck below the controls while riding. Landscape is unchanged.'},
@@ -5741,7 +5754,7 @@ const _guestStore={};
 // and the dirty-key tracker so incremental sync only uploads what changed.
 const SYNC_KEYS=['checkins','rehab','wellness','mob_templates','rest_off','ride_debriefs','debrief_next','prs','recent_ex','lang','review_email','emailjs_service','emailjs_template','emailjs_key',
   'user_profile','weight_log','strava_token','strava_auth_expired','strava_last_sync','icu_key','icu_last_sync','endurain_url','endurain_token','endurain_refresh','endurain_last_sync','bike_fitness_curve','bike_setup','bike_adapt_factor','bike_block_start','bike_event','bike_pref','ai_usage','ai_chat_usage','ai_chat_session','welcome_seen','yt_cache','comeback_mode',
-  'vitruvian_token','vitruvian_last_sync','vitruvian_sessions','icu_strength_last_sync','run_activities','watch_push_gym','watch_sent','bike_levels','bike_level_log','bike_goal','ex_extra','bike_zone_watts2','gym_profile','home_equip','ride_debug','gym_machines','ex_mach_last','prs_mach','ride_coach','ride_coach_voice'];
+  'vitruvian_token','vitruvian_last_sync','vitruvian_sessions','icu_strength_last_sync','run_activities','watch_push_gym','watch_sent','bike_levels','bike_level_log','bike_goal','ex_extra','bike_zone_watts2','gym_profile','home_equip','ride_debug','gym_machines','ex_mach_last','prs_mach','ride_coach','ride_coach_voice','vit_settings','vit_prefs','vit_queue','vit_routines'];
 // NOTE: 'extralog_' (extra gym session on a ride day) does NOT match the 'log_'
 // prefix — it was missing here since the feature shipped, so extra-gym logs never
 // synced to the cloud and lived only on the device that logged them. v2.95.
@@ -8906,6 +8919,7 @@ function render(){
   }
 }
 function _renderInner(){
+  if(Vt.run&&(S.screen!=='vit'||!S.authed))_vtStop('left'); // v4.29: never leave a loaded machine behind another screen
   const el=document.getElementById('app');
   document.documentElement.classList.toggle('lang-zh',DB.get('lang','en')==='zh');
   applyExLang();
@@ -8920,6 +8934,7 @@ function _renderInner(){
   else if(S.screen==='prs')el.innerHTML=rPRs();
   else if(S.screen==='review')el.innerHTML=rReview();
   else if(S.screen==='ride'){el.innerHTML=rRide();_rideDraw();}
+  else if(S.screen==='vit'){el.innerHTML=rVit();_vtDraw();}
   else if(S.screen==='settings')el.innerHTML=rSettings();
   if(S.screen!=='ride'){const h=document.getElementById('rd-hud');if(h)h.style.display='none';document.body.classList.remove("rd-riding");}
   bindEnergy();
@@ -8928,6 +8943,524 @@ function _renderInner(){
   // Each binder is no-op when its target isn't present or is already bound.
   if(typeof _bindAskScrollObserver==='function')_bindAskScrollObserver();
   try{_askDock();}catch(e){console.warn('[ask dock]',e);} // v4.05
+}
+
+/* ── VITRUVIAN MODE (v4.29) ────────────────────────────────────────────────
+   Runs guided sets on the Vitruvian over Bluetooth, with your own settings per
+   exercise: weight, reps, sets, mode, change per rep, rest. The machine counts the
+   reps; finished sets go into the day's normal log.
+
+   The Bluetooth protocol (UUIDs, command frames, mode profiles, sample and rep parsing,
+   order of commands, standing-still detection) is ported from Cable for Vitruvian,
+   https://github.com/NielsNotsmurf/Cable-4-Vitruvian, under the MIT License:
+
+   Copyright (c) Vitruvian Project Phoenix contributors
+   Copyright (c) 2026 Niels (vitruvian- changes)
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this
+   software and associated documentation files (the "Software"), to deal in the Software
+   without restriction, including without limitation the rights to use, copy, modify, merge,
+   publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+   to whom the Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or
+   substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+   FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+   Rules this must keep: weight is PER CABLE; nothing loads without a tap on Start; every
+   set ends with the reset command, whatever happens (finally); a stop that isn't confirmed
+   is retried and shown; leaving the screen or the app stops the set. */
+const VT_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',VT_CMD='6e400002-b5a3-f393-e0a9-e50e24dcca9e',
+  VT_SAMPLE='90e991a6-c548-44ed-969b-eb541014eae3',VT_REPS='8308f2a6-0875-4a94-a86f-5c5c5e1b068a';
+const VT_WARM=3,VT_KG_MAX=100,VT_CHECK_KG=4.6; // calibration reps; per cable; first-check limit (10 lb)
+const VT_MODES={
+  old:{n:'Old School',d:'Same weight all the way, like a normal cable.',p:[0,20,3,75,600,50,-1300,-1200,100,-260,-110,0]},
+  pump:{n:'Pump',d:'Gets heavier the faster you lift.',p:[50,450,10,500,600,50,-700,-550,1,-100,-50,1]},
+  tut:{n:'Time Under Tension',d:'Rewards slow, steady reps.',p:[250,350,7,450,600,50,-900,-700,70,-100,-50,14]},
+  beast:{n:'TUT Beast',d:'Time Under Tension, harder.',p:[150,250,7,350,450,50,-900,-700,70,-100,-50,28]},
+  ecc:{n:'Eccentric only',d:'Light going up, full weight on the way down.',p:[50,550,50,650,750,10,-900,-700,70,-100,-50,20]},
+  echo:{n:'Echo',d:'No set weight: the machine matches how hard you pull. Your weight limit does not apply here.'},
+};
+const VT_ECHO={hard:{n:'Hard',g:1,c:50},harder:{n:'Harder',g:1.25,c:40},hardest:{n:'Hardest',g:1.667,c:30},epic:{n:'Epic',g:3.333,c:15}};
+const Vt={dev:null,link:null,name:'',status:'off',err:'',wmode:'',retry:0,busy:null,
+  q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false};
+
+/* ── frames ── */
+const _vtInit=()=>new Uint8Array([0x0a,0,0,0]);
+function _vtProgram(reps,warm,amrap,mode,kg,prog){
+  const b=new Uint8Array(96),v=new DataView(b.buffer),adj=prog?kg-prog:kg;
+  b[0]=4;b[4]=amrap?0xff:reps+warm;b[5]=3;b[6]=3;
+  for(const o of[0x08,0x0c,0x1c])v.setFloat32(o,5,true);
+  for(const[o,x]of[[0x14,0xfa],[0x16,0xfa],[0x18,0xc8],[0x1a,0x1e],[0x24,0xfa],[0x26,0xfa],[0x28,0xc8],[0x2a,0x1e],[0x2c,0xfa],[0x2e,0x50]])b[o]=x;
+  const p=VT_MODES[mode].p;
+  for(let g=0;g<4;g++){const o=0x30+g*8;v.setInt16(o,p[g*3],true);v.setInt16(o+2,p[g*3+1],true);v.setFloat32(o+4,p[g*3+2],true);}
+  v.setFloat32(0x54,adj+10,true);v.setFloat32(0x58,adj,true);v.setFloat32(0x5c,prog||0,true);
+  return b;
+}
+function _vtEcho(level,warm,reps,amrap,ecc){
+  const b=new Uint8Array(32),v=new DataView(b.buffer),l=VT_ECHO[level]||VT_ECHO.hard;
+  v.setInt32(0,0x4e,true);b[4]=warm;b[5]=amrap?0xff:reps;v.setInt16(8,ecc,true);v.setInt16(10,50,true);
+  v.setFloat32(0x0c,0.1,true);v.setFloat32(0x10,l.g,true);v.setFloat32(0x14,l.c,true);v.setFloat32(0x18,0,true);v.setFloat32(0x1c,-100,true);
+  return b;
+}
+function _vtSample(v){
+  if(!v||v.byteLength<16)return null;
+  return{a:v.getInt16(4,true)/10,la:v.getUint16(8,true)/100,b:v.getInt16(10,true)/10,lb:v.getUint16(14,true)/100};
+}
+function _vtReps(v){
+  if(!v||v.byteLength<6)return null;
+  if(v.byteLength>=24)return{up:v.getInt32(0,true),rom:v.getUint16(16,true),set:v.getUint16(20,true)};
+  return{legacy:true,up:v.getUint16(0,true)};
+}
+
+/* ── your settings (synced) ── */
+function _vtPrefs(){return Object.assign({max:22.7,count:5,voice:true,total:false,checked:false},DB.get('vit_prefs',null)||{});}
+function vtPref(k,v){const p=_vtPrefs();p[k]=v;DB.set('vit_prefs',p);debouncedSync();_vtDraw();}
+const _vtToKg=w=>unit()==='kg'?w:w*0.45359237;
+const _vtFromKg=k=>unit()==='kg'?Math.round(k*2)/2:Math.round(k/0.45359237);
+const _vtStep=()=>unit()==='kg'?1:2;
+const _vtW=k=>`${_vtFromKg(k)} ${unit()==='kg'?'kg':'lb'}`;
+function _vtSet(id){
+  const s=(DB.get('vit_settings',null)||{})[id]||{},t=energyTargets(id,'okay')||{};
+  const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100},s);
+  if(!VT_MODES[r.mode])r.mode='old';
+  return r;
+}
+function _vtPut(id,ch){const m=DB.get('vit_settings',null)||{};m[id]=Object.assign(_vtSet(id),ch);DB.set('vit_settings',m);debouncedSync();}
+// Why this set can't start yet ('' = fine). The heaviest rep counts, not just the first.
+function _vtBlock(s){
+  const p=_vtPrefs(),top=s.kg+Math.max(0,s.prog)*(s.reps-1);
+  if(!Vt.link)return'Connect first';
+  if(Vt.pendingStop)return'Stop not confirmed yet';
+  if(!Vt.link.sim&&!p.checked&&(s.mode!=='old'||s.kg>VT_CHECK_KG||s.prog||s.amrap))return`First set on your machine: Old School, ${_vtW(4.536)} or less, no change per rep, no "as many as I can".`;
+  if(s.mode==='echo')return'';
+  if(s.amrap&&s.prog)return'"As many as I can" doesn\'t go with a change per rep.';
+  if(s.prog&&s.kg+s.prog*(s.reps-1)<1)return'The last reps would drop below 1 kg.';
+  if(top>Math.min(p.max,VT_KG_MAX)+0.05)return`Heaviest rep is ${_vtW(top)} per cable, above your limit of ${_vtW(p.max)}.`;
+  return'';
+}
+
+/* ── Bluetooth: one operation at a time, and none may hang the queue ── */
+function _vtOp(fn,ms=2500){
+  const run=()=>{let t;return Promise.race([Promise.resolve().then(fn),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('the machine did not answer')),ms);})]).finally(()=>clearTimeout(t));};
+  const p=(Vt.busy||Promise.resolve()).then(run,run);
+  Vt.busy=p.catch(()=>{});
+  return p;
+}
+const _vtWait=ms=>new Promise(r=>setTimeout(r,ms));
+function _vtWrite(bytes,link=Vt.link){
+  if(!link)return Promise.reject(new Error('not connected'));
+  return _vtOp(()=>link.write(bytes));
+}
+async function _vtAttach(){
+  const dev=Vt.dev,gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(VT_SVC);
+  const cmd=await svc.getCharacteristic(VT_CMD),smp=await svc.getCharacteristic(VT_SAMPLE),rep=await svc.getCharacteristic(VT_REPS);
+  if(!rep._tb){rep._tb=true;rep.addEventListener('characteristicvaluechanged',e=>_vtOnReps(_vtReps(e.target.value)));}
+  await rep.startNotifications();
+  const resp=(cmd.properties||{}).write&&cmd.writeValueWithResponse;
+  Vt.busy=null;
+  Vt.link={
+    write:b=>resp?cmd.writeValueWithResponse(b):cmd.writeValueWithoutResponse?cmd.writeValueWithoutResponse(b):cmd.writeValue(b),
+    read:()=>smp.readValue(),
+    close:()=>{try{dev.gatt.disconnect();}catch(_){}}
+  };
+  Vt.status='on';Vt.err='';Vt.retry=0;
+  // a set was cut off by a lost connection: let the cables go before anything else
+  if(Vt.pendingStop)await _vtRelease();
+}
+function _vtOnReps(r){if(r&&Vt.repsOn&&Date.now()>=Vt.repsOn)Vt.reps=r;}
+async function vtConnect(all=false){
+  if(!navigator.bluetooth){showToast('This browser has no Bluetooth. On iPhone open the app in Bluefy','var(--amb)');return;}
+  if(Vt.link&&Vt.link.sim)Vt.link=null;
+  try{
+    Vt.status='connecting';Vt.err='';_vtDraw();
+    const dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[VT_SVC]}
+      :{filters:[{namePrefix:'Vee'},{namePrefix:'VIT'},{namePrefix:'Vitruvian'}],optionalServices:[VT_SVC]});
+    Vt.dev=dev;Vt.name=dev.name||'Vitruvian';
+    if(!dev._tbVt){dev._tbVt=true;dev.addEventListener('gattserverdisconnected',()=>_vtDropped(dev));}
+    await _vtAttach();
+    showToast('🏋️ Vitruvian connected','var(--grn)');
+  }catch(e){
+    const m=String(e&&e.message||e);Vt.link=null;Vt.status='off';
+    if(!/cancel|chooser/i.test(m)){Vt.err=m;showToast('⚠️ Vitruvian: '+m,'var(--red)');}
+  }
+  _vtDraw();
+}
+function _vtDropped(dev){
+  if(dev!==Vt.dev||(Vt.link&&Vt.link.sim))return;
+  const mid=Vt.run&&Vt.run.phase==='lift';
+  Vt.link=null;
+  if(Vt.status==='off')return; // you disconnected
+  Vt.status='lost';if(mid)Vt.pendingStop=true;
+  if(Vt.run)_vtStop('lost');
+  const again=()=>{
+    if(Vt.status!=='lost'||Vt.retry>=40)return;
+    Vt.retry++;
+    _vtAttach().then(()=>{showToast('🏋️ Vitruvian reconnected','var(--grn)');_vtDraw();}).catch(()=>setTimeout(again,Vt.pendingStop?1000:4000));
+  };
+  setTimeout(again,300);_vtDraw();
+}
+async function vtDisconnect(){
+  if(Vt.run)return;
+  if(Vt.link&&!Vt.link.sim)await _vtRelease();
+  const l=Vt.link;Vt.link=null;Vt.status='off';if(l)l.close();_vtDraw();
+}
+// Tell the machine to let go. Keeps trying; says so on screen until it has worked.
+async function _vtRelease(){
+  Vt.pendingStop=true;
+  for(let i=0;i<8;i++){
+    if(!Vt.link)break; // reconnecting sends it again
+    try{await _vtWrite(_vtInit());Vt.pendingStop=false;break;}catch(_){await _vtWait(200);}
+  }
+  _vtDraw();
+  if(Vt.pendingStop&&S.screen!=='vit')showToast('⚠️ Vitruvian: stop not confirmed. Open the Vitruvian screen','var(--red)');
+  return!Vt.pendingStop;
+}
+function vtRetryStop(){if(Vt.link)_vtRelease();else if(Vt.dev){Vt.retry=0;Vt.status='lost';_vtDropped(Vt.dev);}else vtConnect();}
+
+/* ── practice machine: same frames and parsing, no hardware ── */
+function vtPractice(){
+  if(Vt.run||Vt.pendingStop)return;
+  if(Vt.link&&!Vt.link.sim)return;
+  let p=null; // {t0,total,kg}
+  const pos=()=>{if(!p)return 0;const t=(Date.now()-p.t0)/2500;return t>=p.total?0:(1-Math.cos(2*Math.PI*t))/2;};
+  let iv=null,sent=0;
+  Vt.link={sim:true,
+    write:async b=>{
+      clearInterval(iv);p=null;sent=0;
+      if(b[0]!==4&&b[0]!==0x4e)return;
+      const v=new DataView(b.buffer),echo=b[0]===0x4e;
+      p={t0:Date.now()+900,total:b[echo?5:4]===0xff?15:b[echo?5:4]+(echo?b[4]:0),kg:echo?15:v.getFloat32(0x58,true)+v.getFloat32(0x5c,true)};
+      iv=setInterval(()=>{
+        const n=Math.min(p.total,Math.max(0,Math.floor((Date.now()-p.t0)/2500)));if(n===sent)return;sent=n;
+        const r=new DataView(new ArrayBuffer(24));r.setInt32(0,n,true);r.setInt32(4,n,true);r.setUint16(16,Math.min(3,n),true);r.setUint16(20,Math.max(0,n-3),true);
+        _vtOnReps(_vtReps(r));
+      },100);
+    },
+    read:async()=>{
+      const v=new DataView(new ArrayBuffer(18)),x=Date.now()<(p?p.t0:0)?0:pos(),kg=p?(sent<3?Math.min(3,p.kg):p.kg):0;
+      v.setInt16(4,Math.round(x*6000),true);v.setInt16(10,Math.round(x*5900),true);v.setUint16(8,Math.round(kg*100),true);v.setUint16(14,Math.round(kg*98),true);
+      return v;
+    },
+    close:()=>{clearInterval(iv);p=null;}};
+  Vt.name='Practice (no machine)';Vt.status='on';Vt.err='';_vtDraw();
+}
+
+/* ── sound and voice ── */
+function _vtSay(t){
+  if(!_vtPrefs().voice)return;
+  try{const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance!=='function')return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1.1;ss.speak(u);}catch(_){}
+}
+function _vtUnlock(){ // iPhone only lets sound start from a tap
+  try{if(!Ride.audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)Ride.audio=new AC();}if(Ride.audio&&Ride.audio.state!=='running')Ride.audio.resume();}catch(_){}
+}
+
+/* ── the day's list and log ── */
+const _vtIsOwn=id=>(EX_EQUIP[id]||[]).includes('vitruvian'); // not by name: v_squat is a gym machine
+function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsOwn(id)||_vitDoable(id,H)).sort((a,b)=>(_vtIsOwn(b)-_vtIsOwn(a))||String(EX[a].n).localeCompare(EX[b].n));}
+function _vtToday(){
+  const ds=fd(new Date()),key=_vitruvianLogKeyFor(new Date()),dp=(DB.get(DB.pk(getMon(new Date())),null)||[]).find(d=>d.date===ds),extra=key.startsWith('extralog_');
+  const type=(extra?dp&&dp.extraGym&&dp.extraGym.type:dp&&dp.type)||'PUSH',ids=(extra?dp&&dp.extraGym&&dp.extraGym.exercises:dp&&dp.exercises)||[];
+  return{ds,key,type,ids:ids.filter(id=>EX[id])};
+}
+function _vtPlanIds(){
+  const t=_vtToday(),lg=DB.get(t.key,null),ids=lg&&lg.exercises&&lg.exercises.length?lg.exercises.map(e=>e.id):t.ids,H=_homeEquip(),home=DB.get('home_day_'+t.ds,false);
+  return[...new Set(ids)].filter(id=>EX[id]&&(_vtIsOwn(id)||(home&&_vitDoable(id,H))));
+}
+function _vtLoadQ(){
+  if(Vt.q.length)return;
+  const pl=_vtPlanIds(),old=DB.get('vit_queue',null);
+  Vt.q=pl.length?pl:(Array.isArray(old)?old.filter(id=>EX[id]):[]);Vt.i=0;
+}
+function _vtSaveQ(){DB.set('vit_queue',Vt.q);debouncedSync();}
+const _vtMach=id=>_vtIsOwn(id)?'':'Vitruvian';
+function _vtFind(lg,id){
+  const a=(lg&&lg.exercises||[]).filter(e=>e.id===id),m=_vtMach(id),dn=e=>(e.sets||[]).some(s=>s.done);
+  return a.find(e=>(e.mach||'')===m&&(e.mach!==undefined||!m||!dn(e)))||a.find(e=>!dn(e));
+}
+// {total, done, next, side} for an exercise today: your set count, or what's already in the log.
+function _vtProg(id){
+  const s=_vtSet(id),uni=!!EX[id].uni,k=uni?2:1,le=_vtFind(DB.get(_vtToday().key,null),id),done=(le&&le.sets||[]).filter(x=>x.done).length;
+  return{total:Math.max(s.sets*k,done),done,uni,side:uni?(done%2?'R':'L'):'',no:Math.floor(done/k)+1,of:Math.max(s.sets,Math.ceil(done/k))};
+}
+function _vtLogSet(id,s,reps){
+  const t=_vtToday();
+  let lg=DB.get(t.key,null)||_freshLog(t.ds,t.type,t.ids,S.energy);
+  if(!Array.isArray(lg.exercises))lg.exercises=[];
+  const mach=_vtMach(id);let le=_vtFind(lg,id);
+  if(!le){le={id,sets:[]};lg.exercises.push(le);}
+  if(!Array.isArray(le.sets))le.sets=[];
+  le.mach=mach;
+  const uni=!!EX[id].uni,k=uni?2:1,echo=s.mode==='echo';
+  const w=echo?'':String(_vtFromKg(s.kg*(_vtPrefs().total&&!uni?2:1)));
+  let done=le.sets.filter(x=>x.done).length;
+  while(le.sets.length<Math.max(s.sets*k,done+1))le.sets.push({w:'',r:'',done:false,u:unit()});
+  while(le.sets.length>Math.max(s.sets*k,done+1)&&!le.sets[le.sets.length-1].done)le.sets.pop();
+  if(uni)le.sets.forEach((x,i)=>{if(!x.side)x.side=i%2?'R':'L';});
+  const si=le.sets.findIndex(x=>!x.done),st=le.sets[si],was=JSON.parse(JSON.stringify(st));
+  delete st._ai;delete st._tgt;
+  Object.assign(st,{w,r:String(reps),done:true,u:unit(),_edited:true,_vit:s.mode});
+  const store=mach?'prs_mach':'prs',pk=mach?id+'@'+mach:id,pr=(DB.get(store,{})||{})[pk]||null;
+  DB.set(t.key,lg);if(S.activeLogKey===t.key)S.activeLog=lg;
+  if(w)checkPR(id,parseFloat(w),reps,mach);
+  Vt.last={id,reps,w,mode:s.mode,key:t.key,si,mach,was,store,pk,pr};Vt.saved++;
+  debouncedSync();
+}
+function vtUndoSet(){
+  const u=Vt.last;if(!u||!u.key||Vt.run)return;
+  const lg=DB.get(u.key,null),le=lg&&(lg.exercises||[]).find(e=>e.id===u.id&&(e.mach||'')===u.mach);
+  if(le&&le.sets[u.si]){le.sets[u.si]=u.was;DB.set(u.key,lg);if(S.activeLogKey===u.key)S.activeLog=lg;}
+  const m=DB.get(u.store,{})||{};if(u.pr)m[u.pk]=u.pr;else delete m[u.pk];DB.set(u.store,m);
+  Vt.last=null;Vt.saved=Math.max(0,Vt.saved-1);restStop();debouncedSync();_vtDraw();showToast('Set taken out of the log');
+}
+
+/* ── one set ── */
+// Standing still: within 15 mm of one spot for 7 s (countdown after 2 s), once 50 mm of movement
+// has been seen. "As many as I can" also ends with the handles resting at the bottom.
+function _vtStill(bottom){
+  let lo=1e9,hi=-1e9,at=null,since=0,rest=0;
+  return(p,now)=>{
+    lo=Math.min(lo,p);hi=Math.max(hi,p);const range=hi-lo;
+    if(at==null||Math.abs(p-at)>15){at=p;since=now;}
+    if(range<50){rest=0;return null;}
+    rest=bottom&&p<=lo+range*.05&&p-lo<10?(rest||now):0;
+    const a=(now-since)/1000,b=rest?(now-rest)/1000:0,l=[];
+    if(a>=2)l.push(7-a);if(b>=1)l.push(3.5-b);
+    return l.length?Math.max(0,Math.ceil(Math.min(...l))):null;
+  };
+}
+async function vtStart(){
+  if(Vt.run)return;
+  const id=Vt.q[Vt.i];if(!id)return;
+  const s=_vtSet(id),why=_vtBlock(s);if(why){showToast(why,'var(--amb)');return;}
+  _vtUnlock();restStop();Vt.last=null;Vt.note='';Vt.edit=false;
+  const link=Vt.link,pr=_vtProg(id);
+  const R=Vt.run={id,s,phase:'count',left:_vtPrefs().count,warm:0,reps:0,pos:0,load:0,still:null,stop:'',weak:false,pr};
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{Vt.wake=w;if(!Vt.run)_vtUnwake();}).catch(()=>{});}catch(_){}
+  _vtDraw();window.scrollTo(0,0);
+  _vtSay(`${EX[id].n}. ${pr.uni?(pr.side==='L'?'Left side. ':'Right side. '):''}Get ready.`);
+  let sent=false;
+  try{
+    for(;R.left>0&&!R.stop;R.left--){_vtDraw();if(R.left<=3)_rideBeep(1);for(let k=0;k<10&&!R.stop;k++)await _vtWait(100);}
+    if(R.stop)return;
+    R.phase='lift';_vtDraw();
+    Vt.reps=null;Vt.repsOn=0;sent=true;
+    await _vtWrite(_vtInit(),link);await _vtWait(50);
+    if(R.stop)return;
+    await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(s.reps,VT_WARM,s.amrap,s.mode,s.kg,s.prog),link);
+    Vt.repsOn=Date.now()+100;await _vtWait(100);
+    _vtSay('Three light reps first');
+    let lo=1e9,hi=-1e9,seen=null,up0=null,good=Date.now(),bad=0;const still=_vtStill(s.amrap);
+    while(!R.stop){
+      const rc=Vt.reps;
+      if(rc&&rc!==seen){
+        let w=R.warm,n=R.reps;
+        if(rc.legacy){const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
+        else{w=Math.min(VT_WARM,rc.rom);n=w>=VT_WARM?rc.set:0;}
+        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay('Full weight now');}
+        if(n>R.reps)_vtSay(!s.amrap&&n===s.reps-1?`${n}. One more`:String(n));
+        R.warm=w;R.reps=n;seen=rc;
+        if(!s.amrap&&n>=s.reps){R.stop='done';break;}
+      }
+      let sm=null;
+      try{sm=_vtSample(await _vtOp(()=>link.read(),1500));}catch(_){}
+      const now=Date.now();
+      if(sm){
+        good=now;bad=0;const p=Math.max(sm.a,sm.b);lo=Math.min(lo,p);hi=Math.max(hi,p);
+        R.pos=hi-lo>20?(p-lo)/(hi-lo):0;R.load=Math.max(sm.la,sm.lb);
+        R.still=R.warm>=VT_WARM?still(p,now):null;
+        if(R.still===0){R.stop='still';break;}
+      }else{bad++;if(bad>=5&&now-good>7500){R.stop='signal';break;}}
+      R.weak=now-good>3000;
+      _vtLive();
+      await _vtWait(100);
+    }
+  }catch(e){R.stop=R.stop||'error';Vt.err=String(e&&e.message||e);}
+  finally{
+    Vt.repsOn=0;
+    if(sent){R.phase='release';if(!(await _vtRelease()))R.stop=R.stop==='done'?'done':R.stop||'error';}
+    Vt.run=null;_vtUnwake();
+    _vtFinish(R,link);
+  }
+}
+function _vtUnwake(){try{if(Vt.wake)Vt.wake.release();}catch(_){}Vt.wake=null;}
+// Stop: ends the loop and also sends the release straight away, without waiting for it.
+function _vtStop(why){
+  const R=Vt.run;if(!R)return;
+  if(!R.stop)R.stop=why||'you';
+  if(R.phase==='lift')_vtWrite(_vtInit()).catch(()=>{});
+  _vtDraw();
+}
+function _vtFinish(R,link){
+  const n=R.reps,s=R.s,T={you:'You stopped the set',still:'Stopped: you were holding still',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
+  Vt.note=R.stop==='done'?'':(T[R.stop]||'');
+  if(n>0){
+    if(link.sim){Vt.last={id:R.id,reps:n,w:s.mode==='echo'?'':String(_vtFromKg(s.kg)),mode:s.mode,sim:true};}
+    else{
+      _vtLogSet(R.id,s,n);
+      if(!_vtPrefs().checked&&!Vt.pendingStop){const p=_vtPrefs();p.checked=true;DB.set('vit_prefs',p);debouncedSync();}
+    }
+    // next: same exercise until its sets are done, then the next one with sets left
+    let nx=Vt.i;
+    if(!link.sim&&_vtProg(R.id).done>=_vtProg(R.id).total){nx=-1;for(let k=1;k<Vt.q.length;k++){const j=(Vt.i+k)%Vt.q.length,p=_vtProg(Vt.q[j]);if(p.done<p.total){nx=j;break;}}}
+    if(nx<0){Vt.note='All sets done. Tap Finish workout when you are ready.';_vtSay('All sets done. Nice work.');}
+    else{
+      Vt.i=nx;const p=_vtProg(Vt.q[nx]);
+      _vtSay(`Set done. ${n} reps.`);
+      if(!Vt.pendingStop&&!DB.get('rest_off',false)&&!(p.side==='R'&&Vt.q[nx]===R.id))restStart(s.rest,`Next: ${EX[Vt.q[nx]].n} · set ${p.no}${p.uni?p.side==='L'?' (left)':' (right)':''}`);
+    }
+  }else if(R.phase!=='count'&&R.stop!=='you')_vtSay('Set stopped');
+  _vtDraw();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Vt.run)_vtStop('hidden');});
+window.addEventListener('pagehide',()=>{if(Vt.run)_vtStop('hidden');});
+
+/* ── screen ── */
+function vtNudge(k,d){
+  if(Vt.run)return;const id=Vt.q[Vt.i],s=_vtSet(id),p=_vtPrefs(),c=(v,a,b)=>Math.min(b,Math.max(a,v));
+  if(k==='w'){
+    const st=_vtStep(),cap=!p.checked&&!(Vt.link&&Vt.link.sim)?VT_CHECK_KG:Math.min(p.max,VT_KG_MAX);
+    const w=Math.round((_vtFromKg(s.kg)+d*st)/st)*st;
+    _vtPut(id,{kg:+c(_vtToKg(w),1,cap).toFixed(3)});
+  }
+  if(k==='reps')_vtPut(id,{reps:c(s.reps+d,1,30)});
+  if(k==='sets')_vtPut(id,{sets:c(s.sets+d,1,8)});
+  if(k==='rest')_vtPut(id,{rest:c(s.rest+d*15,15,300)});
+  if(k==='prog')_vtPut(id,{prog:+c(s.prog+d*0.5,-3,3).toFixed(1)});
+  _vtDraw();
+}
+function vtOpt(k,v){if(!Vt.run){_vtPut(Vt.q[Vt.i],{[k]:v});_vtDraw();}}
+function vtPick(i){if(!Vt.run){Vt.i=i;Vt.last=null;Vt.note='';_vtDraw();window.scrollTo(0,0);}}
+function vtMove(i,d){const j=i+d;if(Vt.run||j<0||j>=Vt.q.length)return;const cur=Vt.q[Vt.i];[Vt.q[i],Vt.q[j]]=[Vt.q[j],Vt.q[i]];Vt.i=Vt.q.indexOf(cur);_vtSaveQ();_vtDraw();}
+function vtDrop(i){if(Vt.run)return;const cur=Vt.q[Vt.i];Vt.q.splice(i,1);const j=Vt.q.indexOf(cur);Vt.i=j>=0?j:Math.min(i,Math.max(0,Vt.q.length-1));_vtSaveQ();_vtDraw();}
+function vtMax(d){const p=_vtPrefs(),st=unit()==='kg'?5:10,w=Math.max(st,Math.round((_vtFromKg(p.max)+d*st)/st)*st);vtPref('max',+Math.min(VT_KG_MAX,_vtToKg(w)).toFixed(3));}
+function vtFinish(){
+  if(Vt.run)return;
+  const t=_vtToday(),lg=DB.get(t.key,null);
+  if(!lg||!(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done))){go('week',{_dir:'back'});return;}
+  _vtSaveQ();Vt.q=[];Vt.last=null;Vt.note='';Vt.saved=0;
+  S.activeLog=lg;S.activeLogKey=t.key;completeWk();
+}
+function vtSheet(html){
+  document.getElementById('vtx-sheet')?.remove();
+  const o=document.createElement('div');o.id='vtx-sheet';o.className='tb-ov';
+  o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  o.onclick=e=>{if(e.target===o)o.remove();};
+  o.innerHTML=`<div style="background:var(--s1);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))">${html}</div>`;
+  document.body.appendChild(o);
+}
+function vtAdd(){
+  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1;font-size:16px">Add an exercise</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Done</button></div>
+<input id="vtx-find" class="vtx-in" placeholder="Search" oninput="_vtAddList()" style="width:100%;margin-bottom:8px;flex:none"><div id="vtx-list" style="overflow:auto;-webkit-overflow-scrolling:touch"></div>`);_vtAddList();
+}
+function _vtAddList(){
+  const q=(document.getElementById('vtx-find').value||'').toLowerCase();
+  document.getElementById('vtx-list').innerHTML=_vtPool().filter(id=>EX[id].n.toLowerCase().includes(q)).map(id=>{const on=Vt.q.includes(id);
+    return`<button class="vtx-row" onclick="_vtAddOne('${id}')"><span style="flex:1">${_esc(EX[id].n)}</span><b style="color:${on?'var(--grn)':'var(--al)'}">${on?'✓ In list':'+ Add'}</b></button>`;}).join('')||'<div style="padding:14px;color:var(--t2)">Nothing found</div>';
+}
+function _vtAddOne(id){const i=Vt.q.indexOf(id);if(i<0){Vt.q.push(id);_vtSaveQ();_vtDraw();}else vtDrop(i);_vtAddList();}
+function vtRoutines(){
+  const m=DB.get('vit_routines',null)||{},ks=Object.keys(m);
+  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1;font-size:16px">My routines</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Close</button></div>
+<div style="overflow:auto">${ks.map(k=>`<div class="vtx-row"><button onclick="vtRtLoad('${k}')" style="flex:1;background:none;border:0;color:var(--txt);text-align:left;font-size:14px;padding:0;cursor:pointer"><b>${_esc(m[k].n)}</b><br><span style="font-size:12px;color:var(--t2)">${(m[k].ids||[]).filter(i=>EX[i]).map(i=>_esc(EX[i].n)).join(', ')}</span></button><button class="vtx-b" onclick="vtRtDel('${k}')" aria-label="Delete routine">✕</button></div>`).join('')||'<div style="color:var(--t2);font-size:13px;padding:6px 0 12px">Save today\'s list to use it again. Weights and other settings are remembered per exercise.</div>'}</div>
+${Vt.q.length?`<div style="display:flex;gap:8px;margin-top:10px"><input id="vtx-rn" class="vtx-in" placeholder="Name this list" style="flex:1;min-width:0"><button class="vtx-b on" onclick="vtRtSave()">Save</button></div>`:''}`);
+}
+function vtRtSave(){const n=(document.getElementById('vtx-rn').value||'').trim().slice(0,40)||'My routine',m=DB.get('vit_routines',null)||{};m['r'+Date.now()]={n,ids:[...Vt.q]};DB.set('vit_routines',m);debouncedSync();vtRoutines();}
+function vtRtLoad(k){if(Vt.run)return;const r=(DB.get('vit_routines',null)||{})[k];if(!r)return;Vt.q=(r.ids||[]).filter(i=>EX[i]);Vt.i=0;Vt.last=null;Vt.note='';_vtSaveQ();document.getElementById('vtx-sheet')?.remove();_vtDraw();}
+function vtRtDel(k){const m=DB.get('vit_routines',null)||{};if(!m[k]||!confirm('Delete the routine "'+m[k].n+'"?'))return;delete m[k];DB.set('vit_routines',m);debouncedSync();vtRoutines();}
+function vtReload(){if(Vt.run)return;const p=_vtPlanIds();if(!p.length){showToast('No Vitruvian exercises in today\'s plan','var(--amb)');return;}Vt.q=p;Vt.i=0;_vtSaveQ();_vtDraw();}
+
+function _vitEntry(){
+  if(!_homeEquip().has('vitruvian'))return'';
+  return`<button onclick="go('vit',{_dir:'fwd'})" style="width:100%;display:flex;align-items:center;gap:10px;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.4);border-radius:12px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--txt);text-align:left;-webkit-appearance:none">
+  <span style="font-size:20px">🏋️</span><span style="flex:1;min-width:0"><b style="font-size:13px">Lift with my Vitruvian</b><br><span style="font-size:11px;color:var(--t2)">Guided sets, your weights, reps counted and logged</span></span><span style="color:var(--t2)">›</span></button>`;
+}
+function rVit(){
+  return`<div class="screen vtx">
+<div class="day-hdr"><button class="back-btn" onclick="go('week',{_dir:'back'})">← Back</button><div class="day-hdr-r">🏋️ Vitruvian</div></div>
+<div id="vtx-body"></div></div>`;
+}
+function _vtBtn(on,call,label){return`<button class="vtx-b${on?' on':''}" onclick="${call}">${label}</button>`;}
+function _vtDraw(){
+  _vtStopBtn();
+  const el=document.getElementById('vtx-body');if(!el||S.screen!=='vit')return;
+  _vtLoadQ();
+  if(Vt.run){el.innerHTML=_vtRunHtml();_vtLive();return;}
+  const p=_vtPrefs(),id=Vt.q[Vt.i],on=!!Vt.link,sim=on&&Vt.link.sim;
+  const conn=Vt.pendingStop?`<div class="vtx-c" style="border-color:var(--red)"><b style="color:var(--red)">The machine hasn't confirmed the stop</b><div class="vtx-s">Keep hold of the handles and lower them all the way down slowly. If they stay heavy, switch the Vitruvian off.</div><button class="btn btn-p" style="margin-top:10px" onclick="vtRetryStop()">Send stop again</button></div>`
+    :on?`<div class="vtx-c" style="display:flex;align-items:center;gap:10px;padding:10px 13px"><span style="color:${sim?'var(--amb)':'var(--grn)'}">●</span><span style="flex:1;font-size:13px"><b>${_esc(Vt.name)}</b>${sim?'<br><span class="vtx-s">Nothing is saved to your log</span>':''}</span>${_vtBtn(0,'vtDisconnect()',sim?'Exit':'Disconnect')}</div>`
+    :`<div class="vtx-c">${navigator.bluetooth?`<button class="btn btn-p" onclick="vtConnect()" ${Vt.status==='connecting'?'disabled':''}>${Vt.status==='connecting'?'Connecting…':Vt.status==='lost'?'Connection lost. Reconnect':'Connect to my Vitruvian'}</button>
+<div class="vtx-s" style="margin-top:8px">Switch it on and close the Vitruvian app first: it only takes one connection. <a href="#" onclick="vtConnect(true);return false" style="color:var(--al)">Not in the list?</a></div>`
+      :`<b style="font-size:13px">This browser can't use Bluetooth</b><div class="vtx-s">On an iPhone, open <b>${location.host}${location.pathname}</b> in the Bluefy browser, the same as for the bike.</div>`}
+${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}<button class="vtx-b" style="margin-top:10px" onclick="vtPractice()">Try it without the machine</button></div>`;
+  let main='';
+  if(id){
+    const s=_vtSet(id),pr=_vtProg(id),m=VT_MODES[s.mode],why=_vtBlock(s),echo=s.mode==='echo',top=s.kg+s.prog*(s.reps-1);
+    const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'';
+    const st=(k,label,val)=>`<div class="vtx-st"><div class="vtx-s">${label}</div><div style="display:flex;align-items:center;gap:6px"><button class="vtx-pm" onclick="vtNudge('${k}',-1)" aria-label="Less ${label}">−</button><b style="flex:1;text-align:center;font-size:17px;white-space:nowrap">${val}</b><button class="vtx-pm" onclick="vtNudge('${k}',1)" aria-label="More ${label}">+</button></div></div>`;
+    main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}</div>`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
+<div class="vtx-c">
+  <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
+  <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
+  ${cue?`<details class="vtx-s"><summary style="cursor:pointer;color:var(--al)">How to do it</summary>${_esc(cue)}</details>`:''}
+  ${last.length?`<div class="vtx-s">Last time: ${last.slice(0,6).map(x=>`${x.w?_esc(x.w)+'×':''}${_esc(x.r)}`).join(', ')}</div>`:''}
+  ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><div style="flex:1;text-align:center"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div></div><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div>`}
+  ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
+  <button class="btn btn-p" style="margin-top:12px;font-size:18px;padding:17px;${why?'opacity:.45':''}" onclick="vtStart()">▶ Start set${pr.done>=pr.total?' (extra)':''}</button>
+  <div class="vtx-g">${st('reps',s.amrap?'Reps (off)':'Reps',s.amrap?'Max':s.reps)}${st('sets',EX[id].uni?'Sets each side':'Sets',s.sets)}${st('rest','Rest',`${Math.floor(s.rest/60)}:${String(s.rest%60).padStart(2,'0')}`)}${echo?'':st('prog','Change per rep',s.prog?`${s.prog>0?'+':'−'}${unit()==='kg'?Math.abs(s.prog):Math.round(Math.abs(s.prog)/0.45359237*10)/10} ${unit()==='kg'?'kg':'lb'}`:'Off')}</div>
+  ${s.prog&&!echo&&!s.amrap?`<div class="vtx-s">Last rep: ${_vtW(top)} per cable</div>`:''}
+  <div class="vtx-s" style="margin-top:12px">Mode</div><div class="vtx-w">${Object.keys(VT_MODES).map(k=>_vtBtn(s.mode===k,`vtOpt('mode','${k}')`,VT_MODES[k].n)).join('')}</div><div class="vtx-s">${m.d}</div>
+  ${echo?`<div class="vtx-s" style="margin-top:10px">Level</div><div class="vtx-w">${Object.keys(VT_ECHO).map(k=>_vtBtn(s.echo===k,`vtOpt('echo','${k}')`,VT_ECHO[k].n)).join('')}</div><div class="vtx-s" style="margin-top:10px">Weight on the way down</div><div class="vtx-w">${[50,75,100,125].map(k=>_vtBtn(s.ecc===k,`vtOpt('ecc',${k})`,k+'%')).join('')}</div>`:''}
+  <div class="vtx-w" style="margin-top:10px">${_vtBtn(s.amrap,`vtOpt('amrap',${!s.amrap})`,(s.amrap?'✓ ':'')+'As many reps as I can')}</div>
+</div>`;
+  }
+  const setOpen=!!(document.getElementById('vtx-set')||{}).open;
+  el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">Today's list</b>${_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
+${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
+<div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${_vtBtn(0,'vtReload()',"Use today's plan")}</div></div>
+${Vt.saved?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
+<details class="vtx-c" id="vtx-set"${setOpen?' open':''}><summary style="cursor:pointer;font-weight:700">Settings and safety</summary>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:12px"><span style="flex:1;font-size:13px">Never go above<br><span class="vtx-s">per cable, for every exercise</span></span><button class="vtx-pm" onclick="vtMax(-1)" aria-label="Lower limit">−</button><b style="min-width:64px;text-align:center">${_vtW(p.max)}</b><button class="vtx-pm" onclick="vtMax(1)" aria-label="Raise limit">+</button></div>
+  <div class="vtx-s" style="margin-top:12px">Countdown before the weight comes on</div><div class="vtx-w">${[3,5,10,15].map(n=>_vtBtn(p.count===n,`vtPref('count',${n})`,n+' s')).join('')}</div>
+  <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
+  <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
+  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds, leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
+}
+function _vtRunHtml(){
+  const R=Vt.run,s=R.s;
+  return`<div style="text-align:center;padding-bottom:120px"><div class="vtx-s">Set ${R.pr.no} of ${R.pr.of}${R.pr.uni?` · <b style="color:var(--al)">${R.pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
+<div style="font-size:20px;font-weight:800">${_esc(EX[R.id].n)}</div>
+<div style="font-size:14px;color:var(--t2);margin-bottom:12px">${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:`${_vtW(s.kg)} per cable`} · ${VT_MODES[s.mode].n==='Echo'?'':VT_MODES[s.mode].n+' · '}${s.amrap?'as many as you can':s.reps+' reps'}</div>
+<div style="display:flex;justify-content:center;gap:22px;align-items:stretch"><div style="min-width:170px"><div id="vtx-n" style="font-size:112px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums"></div><div id="vtx-t" style="font-size:16px;font-weight:700;min-height:44px"></div></div>
+<div style="width:30px;height:180px;border-radius:15px;background:var(--s2);position:relative;overflow:hidden" aria-hidden="true"><div id="vtx-p" style="position:absolute;left:0;right:0;bottom:0;background:var(--acc);height:0;transition:height .12s linear"></div></div></div>
+<div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div></div>`;
+}
+function _vtLive(){
+  const R=Vt.run,$=i=>document.getElementById(i);if(!R||!$('vtx-n'))return;
+  const c=R.phase==='count',w=!c&&R.warm<VT_WARM;
+  $('vtx-n').textContent=c?R.left:w?R.warm:R.reps;
+  $('vtx-n').style.color=c?'var(--amb)':w?'var(--t2)':'var(--txt)';
+  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Light rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}: full range`:R.s.amrap?'reps':`of ${R.s.reps} reps`;
+  $('vtx-t').style.color=R.weak||R.still!=null?'var(--amb)':'var(--t2)';
+  $('vtx-p').style.height=Math.round(R.pos*100)+'%';
+  $('vtx-l').textContent=c?'':`Cable load now: ${_vtW(R.load)}`;
+}
+// Lives outside the page content, so a redraw can never take it away under your finger.
+function _vtStopBtn(){
+  let b=document.getElementById('vtx-stop');
+  if(!Vt.run){b?.remove();return;}
+  if(!b){
+    b=document.createElement('button');b.id='vtx-stop';b.textContent='STOP';
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:9000;height:92px;border:0;border-radius:20px;background:#dc2626;color:#fff;font-size:34px;font-weight:900;letter-spacing:3px;box-shadow:0 8px 30px rgba(0,0,0,.45);touch-action:manipulation';
+    b.addEventListener('pointerdown',()=>_vtStop('you'));b.addEventListener('click',()=>_vtStop('you'));
+    document.body.appendChild(b);
+  }
 }
 
 /* ── BIKE RIDE MODE (v3.50) ────────────────────────────────────────────────
@@ -10369,7 +10902,7 @@ ${plan&&+S.weekStart===+getMon(new Date())?_checkinCard(plan):''}
 ${!S.guest&&+S.weekStart===+getMon(new Date())?_mobCard():''}
 ${plan&&!S.guest&&+S.weekStart===+getMon(new Date())?_deloadCard():''}
 ${+S.weekStart===+getMon(new Date())?_weekDebriefs():''}
-${plan&&!S.guest&&+S.weekStart===+getMon(new Date())?_rideEntry():''}
+${plan&&!S.guest&&+S.weekStart===+getMon(new Date())?_rideEntry()+_vitEntry():''}
 ${rRideOnGymDayBanner()}
 ${rComebackBanner()}
 ${(()=>{const p=DB.get('bike_pref','weather');
@@ -10598,7 +11131,7 @@ ${(()=>{
 })()}
 ${rVitruvianCard(ds)}
 ${isGym||dp.extraGym?_watchNote(ds):''}
-${ds===fd(new Date())&&!/OUTDOOR|INDOOR/.test(dp.type)?_rideEntry():''}
+${ds===fd(new Date())&&!/OUTDOOR|INDOOR/.test(dp.type)?_rideEntry()+_vitEntry():''}
 ${rRunsCard(ds)}
 
 ${isGym&&dp.exercises?rExList(dp,log,{regen:true}):''}
@@ -10859,7 +11392,7 @@ function rRideCard(dp){
     })()}
   </div>
 </div>
-${dp.date===fd(new Date())?_rideEntry():''}
+${dp.date===fd(new Date())?_rideEntry()+(dp.extraGym?_vitEntry():''):''}
 ${actualHtml}
 ${manualHtml}
 ${hasLogged?`<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">📋 Today's plan</div>`:''}
