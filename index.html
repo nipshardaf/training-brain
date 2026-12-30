@@ -1518,10 +1518,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.31';
+const APP_VERSION='4.32';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.32',dt:'2026-12-30',d:'Run your Vitruvian from each exercise in today\'s workout',det:'On a workout day, every exercise your Vitruvian can do now has its own Vitruvian button, on the day screen and in the log. It opens that exercise with its sets, reps and weight ready. Nothing loads until you tap Start. (1) The list on the Vitruvian screen follows today\'s plan, in order, also on days not marked as At home, and it keeps up when you swap an exercise. (2) New exercises start with the sets and reps from the plan or your AI coach, and the coach\'s note is shown. (3) Once you have lifted an exercise on the Vitruvian, you get a target for next time: one more rep, or one small step up when you got all the reps. It is lighter when you are tired, sore or back after a break, never goes above your limit, and only applies if you tap Use. (4) Exercises the machine can\'t do are listed too, so you can log them by hand or swap them for one it can. (5) Back returns to where you came from, and Finish workout is still there after a reload.'},
   {v:'4.31',dt:'2026-12-30',d:'Vitruvian: safer release if something goes wrong',det:'A review on a simulated machine found six gaps, all fixed. (1) If Bluetooth freezes, the app keeps sending stop until it gets through, and renews the connection if it has to. (2) If the app reloads or crashes in the middle of a set, it warns you when you come back, and it always tells the machine to let go when it connects. (3) Practice mode can no longer turn into the real machine while the app is reconnecting. (4) The set now stops by itself in the three light reps too: after 20 seconds in one spot, or 90 seconds in all. (5) The app stays in touch with the machine during rests, so it should not disconnect between sets. (6) After every stop the app reads the cable load. If it still looks heavy, it sends stop again, then warns you and asks you to check. Still not tested on a real Vitruvian: keep the first set at 10 lb or less, near the power switch.'},
   {v:'4.30',dt:'2026-12-30',d:'Every update now shows the date it came out',det:'You said that when you look back you can\'t tell when things were updated. Each version in this list now has its date, and older versions were filled in from the project\'s history. About 40 early ones (May 2026) were added in batches, so they have no date: the real one isn\'t known.'},
   {v:'4.29',dt:'2026-12-30',d:'Lift with your Vitruvian: guided sets with your own weights, reps and mode',det:'The app can now run your Vitruvian over Bluetooth, the way Ride mode runs your bike. Tap Lift with my Vitruvian on the week or day screen. Pick exercises from today\'s plan, add any of the home exercises, or save lists as routines. Each exercise remembers your weight per cable, reps, sets, rest, change per rep and mode (Old School, Pump, Time Under Tension, TUT Beast, Eccentric only, Echo). Start gives you a countdown, then three light reps to learn your range, then the full weight. The machine counts the reps, the app says them out loud, stops the weight at the end, logs the set and starts your rest. SAFETY: a big STOP button is always on screen during a set. The set also stops if you hold still for 7 seconds, leave the screen, or the phone locks. You set a weight limit it won\'t go above (50 lb per cable to begin with). The first set on your machine is held to Old School at 10 lb or less. If the Bluetooth connection drops the phone can\'t stop the machine, so lift in a way you could finish without it. Try it without the machine first with the practice button. On iPhone it needs the Bluefy browser. This has not been tested on a real Vitruvian yet.'},
@@ -8992,7 +8993,7 @@ const VT_MODES={
 const VT_ECHO={hard:{n:'Hard',g:1,c:50},harder:{n:'Harder',g:1.25,c:40},hardest:{n:'Hardest',g:1.667,c:30},epic:{n:'Epic',g:3.333,c:15}};
 const Vt={dev:null,link:null,name:'',status:'off',err:'',wmode:'',retry:0,busy:null,
   rc:0,relT:null,keepT:null,heavy:0,loadKg:0,
-  q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false};
+  q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false,qDay:'',qPlan:[],from:'week'};
 
 // v4.31: remembered on this device while a set is loaded, so a reload or crash mid-set isn't forgotten.
 function _vtMark(kg){Vt.loadKg=kg;try{if(kg)localStorage.setItem('vit_loaded',JSON.stringify({t:Date.now(),kg}));else localStorage.removeItem('vit_loaded');}catch(_){}}
@@ -9034,7 +9035,7 @@ const _vtFromKg=k=>unit()==='kg'?Math.round(k*2)/2:Math.round(k/0.45359237);
 const _vtStep=()=>unit()==='kg'?1:2;
 const _vtW=k=>`${_vtFromKg(k)} ${unit()==='kg'?'kg':'lb'}`;
 function _vtSet(id){
-  const s=(DB.get('vit_settings',null)||{})[id]||{},t=energyTargets(id,'okay')||{};
+  const s=(DB.get('vit_settings',null)||{})[id]||{},t=_vtPlanFor(id);
   const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100},s);
   if(!VT_MODES[r.mode])r.mode='old';
   return r;
@@ -9238,16 +9239,121 @@ function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsO
 function _vtToday(){
   const ds=fd(new Date()),key=_vitruvianLogKeyFor(new Date()),dp=(DB.get(DB.pk(getMon(new Date())),null)||[]).find(d=>d.date===ds),extra=key.startsWith('extralog_');
   const type=(extra?dp&&dp.extraGym&&dp.extraGym.type:dp&&dp.type)||'PUSH',ids=(extra?dp&&dp.extraGym&&dp.extraGym.exercises:dp&&dp.exercises)||[];
-  return{ds,key,type,ids:ids.filter(id=>EX[id])};
+  return{ds,key,type,dp,ids:ids.filter(id=>EX[id])};
 }
-function _vtPlanIds(){
-  const t=_vtToday(),lg=DB.get(t.key,null),ids=lg&&lg.exercises&&lg.exercises.length?lg.exercises.map(e=>e.id):t.ids,H=_homeEquip(),home=DB.get('home_day_'+t.ds,false);
-  return[...new Set(ids)].filter(id=>EX[id]&&(_vtIsOwn(id)||(home&&_vitDoable(id,H))));
+// v4.32: today's session in plan order, plus anything else already lifted today.
+function _vtDayIds(){
+  const t=_vtToday(),lg=DB.get(t.key,null),did=(lg&&lg.exercises||[]).filter(e=>EX[e.id]&&(e.sets||[]).some(x=>x.done)).map(e=>e.id);
+  return[...new Set([...t.ids,...did])];
 }
+function _vtCan(id){const H=_homeEquip();return H.has('vitruvian')&&!!EX[id]&&(_vtIsOwn(id)||_vitDoable(id,H));}
+function _vtPlanIds(){return _vtDayIds().filter(_vtCan);}
+// The list follows today's plan: a new day starts over, a swapped exercise is swapped here too,
+// and what you added, moved or removed by hand stays.
 function _vtLoadQ(){
-  if(Vt.q.length)return;
-  const pl=_vtPlanIds(),old=DB.get('vit_queue',null);
-  Vt.q=pl.length?pl:(Array.isArray(old)?old.filter(id=>EX[id]):[]);Vt.i=0;
+  if(Vt.run)return;
+  const ds=fd(new Date()),pl=_vtPlanIds();
+  if(Vt.qDay!==ds){
+    const old=DB.get('vit_queue',null);
+    Vt.q=pl.length?[...pl]:(Array.isArray(old)?old.filter(id=>EX[id]):[]);Vt.i=0;Vt.qDay=ds;Vt.qPlan=pl;
+    const n=Vt.q.findIndex(id=>{const p=_vtProg(id);return p.done<p.total;});if(n>0)Vt.i=n;
+    return;
+  }
+  const gone=Vt.qPlan.filter(id=>!pl.includes(id)),add=pl.filter(id=>!Vt.qPlan.includes(id)&&!Vt.q.includes(id));
+  if(!gone.length&&!add.length){Vt.qPlan=pl;return;}
+  let cur=Vt.q[Vt.i];
+  for(const g of gone){const j=Vt.q.indexOf(g);if(j<0)continue;const n=add.shift();if(n){Vt.q[j]=n;if(cur===g)cur=n;}else Vt.q.splice(j,1);}
+  for(const n of add){const at=Vt.q.findIndex(x=>pl.indexOf(x)>pl.indexOf(n));Vt.q.splice(at<0?Vt.q.length:at,0,n);}
+  Vt.qPlan=pl;
+  Vt.i=Math.max(0,Vt.q.indexOf(cur));
+}
+// What today's plan asks for: the coach's sets and reps when it set them, else the usual target.
+function _vtPlanFor(id){
+  const t=energyTargets(id,(S.energy||_checkin())||'okay')||{},dp=_vtToday().dp,c=dp&&dp.exPlan&&dp.exPlan[id]||null;
+  const reps=c&&parseInt(c.reps)?c.reps:t.reps,n=(String(reps||'').match(/\d+/g)||['10']).map(Number),lo=Math.min(30,Math.max(1,n[0]));
+  return{sets:c&&parseInt(c.sets)||t.sets,reps:lo,hi:Math.min(30,Math.max(lo,n[1]||lo)),note:c&&c.note||''};
+}
+// Your last sets of this exercise ON the Vitruvian, with the real weight per cable (_vk).
+function _vtLastSets(id){
+  const m=_vtMach(id),k=EX[id].uni?1:2,near=(a,b)=>Math.abs(a-b)<1.1;
+  for(let i=1;i<=45;i++){const ds=fd(addDays(new Date(),-i));
+    for(const key of['log_'+ds,'extralog_'+ds]){
+      const le=(DB.get(key,null)||{}).exercises;if(!Array.isArray(le))continue;
+      const x=le.filter(e=>e.id===id&&(e.mach||'')===m).flatMap(e=>e.sets||[]).filter(x=>x.done&&x._vk>0&&parseInt(x.r)>0&&x.u===unit()&&(near(x.w,_vtFromKg(x._vk))||near(x.w,_vtFromKg(x._vk*k))));
+      if(x.length)return x;
+    }}
+  return null;
+}
+// Today's target for one exercise. Weight only from what you did on this machine: gym numbers
+// (a barbell, another pulley) don't carry over. Never applied without a tap.
+function _vtSuggest(id){
+  const s=_vtSet(id),p=_vtPlanFor(id),pr=_vtPrefs(),out={sets:Math.min(8,Math.max(1,parseInt(p.sets)||3)),reps:p.reps,kg:null,why:''};
+  if(s.mode==='echo'||s.amrap)return null;
+  const last=_vtLastSets(id);
+  if(last){
+    const kg=Math.max(...last.map(x=>x._vk)),top=last.filter(x=>x._vk>kg-.1),low=Math.min(...top.map(x=>parseInt(x.r)));
+    let w=_vtFromKg(kg);const st=_vtStep(),was=`Last time ${_vtW(kg)} for ${top.map(x=>x.r).join(', ')} reps`;
+    if(low>=p.hi){w+=st;out.why=was+', so one small step up.';}
+    else{out.reps=Math.min(p.hi,Math.max(p.reps,low+1));out.why=was+(low<p.reps?', so same weight, aim for the full reps.':', so same weight, one more rep.');}
+    const e=S.energy||_checkin(),f=Math.min(_returnFactor(),_deloadNow()||e==='tired'||e==='sore'?0.9:1);
+    if(f<1){w=Math.max(st,Math.floor(_vtFromKg(kg)*f/st)*st);out.reps=p.reps;out.why=was+(_returnFactor()<1?', lighter after your break.':', a bit lighter today.');}
+    const lim=pr.checked?Math.min(pr.max,VT_KG_MAX):VT_CHECK_KG;
+    out.kg=+Math.max(1,Math.min(_vtToKg(w),lim)).toFixed(3);
+  }
+  const same=s.sets===out.sets&&s.reps===out.reps&&(out.kg==null||_vtFromKg(out.kg)===_vtFromKg(s.kg));
+  return same?null:out;
+}
+function vtUse(){
+  if(Vt.run)return;const id=Vt.q[Vt.i],g=id&&_vtSuggest(id);if(!g)return;
+  _vtPut(id,Object.assign({sets:g.sets,reps:g.reps},g.kg!=null?{kg:g.kg}:{}));_vtDraw();
+}
+// Open one exercise of today's session on the machine. Only opens it: nothing loads before Start.
+function vtGo(id){
+  if(Vt.run||!_vtCan(id))return;
+  _vtLoadQ();
+  let i=Vt.q.indexOf(id);
+  if(i<0){const o=_vtDayIds(),after=Vt.q.findIndex(x=>o.indexOf(x)>o.indexOf(id));i=after<0?Vt.q.length:after;Vt.q.splice(i,0,id);_vtSaveQ();}
+  Vt.i=i;Vt.last=null;Vt.note='';_vtOpen();
+}
+function _vtOpen(){document.getElementById('exlog-modal')?.remove();if(S.screen!=='vit')Vt.from=S.screen==='log'||S.screen==='day'?S.screen:'week';go('vit',{_dir:'fwd'});}
+function vtBack(){
+  const f=Vt.from;
+  if(f==='log'&&S.activeLog)go('log',{_dir:'back'});
+  else if(f==='day'&&S.viewDate)go('day',{_dir:'back'});
+  else go('week',{_dir:'back'});
+}
+// The button on an exercise card or in the log (today only).
+function _vtCardBtn(id,ds,extra){
+  if(ds!==fd(new Date())||!_vtCan(id))return'';
+  if((_vtToday().key==='extralog_'+ds)!==!!extra)return'';
+  const s=_vtSet(id),p=_vtProg(id);
+  return`<button class="ex-busy-btn" style="margin-top:8px;width:100%;text-align:center;color:#fff;background:var(--acc);border-color:var(--acc);font-size:13px;padding:11px 8px" onclick="event.stopPropagation();vtGo('${id}')">🏋️ Vitruvian · ${p.done?`${Math.min(p.done,p.total)}/${p.total} done · `:''}${s.sets} × ${s.amrap?'max':s.reps}${s.mode==='echo'?' Echo':` at ${_vtW(s.kg)} per cable`}</button>`;
+}
+// Today's exercises the machine can't do: log them by hand, or swap for one it can.
+function _vtOther(){
+  const t=_vtToday(),lg=DB.get(t.key,null);
+  return t.ids.filter(id=>!_vtCan(id)).map(id=>{
+    const x=(lg&&lg.exercises||[]).filter(e=>e.id===id).flatMap(e=>e.sets||[]),done=x.filter(y=>y.done).length,total=x.length||(parseInt(energyTargets(id,'okay').sets)||3)*(EX[id].uni?2:1);
+    return{id,done,total};
+  });
+}
+function vtLog(id){if(!Vt.run)openExLog(id,_vtToday().ids.indexOf(id),_vtToday().ds);}
+function vtSwap(id){
+  if(Vt.run)return;
+  const t=_vtToday(),pool=[],sl=SLOTS[t.type]||[];
+  for(let i=0;i<sl.length;i++){const o=[..._slotMore(t.type,i),...sl[i]];if(o.includes(id))pool.push(...o);}
+  const all=_vtPool(),ms=String(EX[id].m||'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
+  pool.push(...all.filter(x=>EX[x].g===EX[id].g),...all.map(x=>{const m=String(EX[x].m||'').toLowerCase(),hit=ms.filter(w=>m.includes(w)).length;return{x,k:hit?(m.includes(ms[0])?3:0)+(EX[x].t===EX[id].t?2:0)+hit:0};}).filter(o=>o.k).sort((a,b)=>b.k-a.k).map(o=>o.x));
+  const l=[...new Set(pool)].filter(x=>x!==id&&EX[x]&&!EX[x].hide&&_vtCan(x)&&!t.ids.includes(x)).slice(0,12);
+  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1;font-size:16px">Instead of ${_esc(EX[id].n)}</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Cancel</button></div>
+<div style="overflow:auto">${l.map(x=>`<button class="vtx-row" onclick="_vtSwapTo('${id}','${x}')"><span style="flex:1"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${_esc(EX[x].m||'')}</span></span><b style="color:var(--al)">Swap</b></button>`).join('')||'<div class="vtx-s" style="padding:6px 0">No Vitruvian exercise trains the same muscles. Log this one by hand.</div>'}</div>`);
+}
+function _vtSwapTo(id,x){
+  document.getElementById('vtx-sheet')?.remove();if(Vt.run)return;
+  const t=_vtToday(),lg=DB.get(t.key,null);
+  if(lg){S.activeLog=lg;S.activeLogKey=t.key;} // so the day's log swaps with the plan
+  doExSwap(id,t.ids.indexOf(id),t.ds,t.type,x);
+  _vtLoadQ();const i=Vt.q.indexOf(x);if(i>=0)Vt.i=i;_vtDraw();
 }
 function _vtSaveQ(){DB.set('vit_queue',Vt.q);debouncedSync();}
 const _vtMach=id=>_vtIsOwn(id)?'':'Vitruvian';
@@ -9277,6 +9383,7 @@ function _vtLogSet(id,s,reps){
   const si=le.sets.findIndex(x=>!x.done),st=le.sets[si],was=JSON.parse(JSON.stringify(st));
   delete st._ai;delete st._tgt;
   Object.assign(st,{w,r:String(reps),done:true,u:unit(),_edited:true,_vit:s.mode});
+  if(echo)delete st._vk;else st._vk=s.kg;
   const store=mach?'prs_mach':'prs',pk=mach?id+'@'+mach:id,pr=(DB.get(store,{})||{})[pk]||null;
   DB.set(t.key,lg);if(S.activeLogKey===t.key)S.activeLog=lg;
   if(w)checkPR(id,parseFloat(w),reps,mach);
@@ -9384,7 +9491,11 @@ function _vtFinish(R,link){
     // next: same exercise until its sets are done, then the next one with sets left
     let nx=Vt.i;
     if(!link.sim&&_vtProg(R.id).done>=_vtProg(R.id).total){nx=-1;for(let k=1;k<Vt.q.length;k++){const j=(Vt.i+k)%Vt.q.length,p=_vtProg(Vt.q[j]);if(p.done<p.total){nx=j;break;}}}
-    if(nx<0){Vt.note='All sets done. Tap Finish workout when you are ready.';_vtSay('All sets done. Nice work.');}
+    if(nx<0){
+      const o=_vtOther().filter(x=>x.done<x.total);
+      Vt.note=o.length?`Vitruvian sets done. Still in today's plan: ${o.map(x=>EX[x.id].n).join(', ')}.`:'All sets done. Tap Finish workout when you are ready.';
+      _vtSay(o.length?'Vitruvian sets done.':'All sets done. Nice work.');
+    }
     else{
       Vt.i=nx;const p=_vtProg(Vt.q[nx]);
       _vtSay(`Set done. ${n} reps.`);
@@ -9419,7 +9530,7 @@ function vtFinish(){
   if(Vt.run)return;
   const t=_vtToday(),lg=DB.get(t.key,null);
   if(!lg||!(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done))){go('week',{_dir:'back'});return;}
-  _vtSaveQ();Vt.q=[];Vt.last=null;Vt.note='';Vt.saved=0;
+  _vtSaveQ();Vt.q=[];Vt.qDay='';Vt.last=null;Vt.note='';Vt.saved=0;
   S.activeLog=lg;S.activeLogKey=t.key;completeWk();
 }
 function vtSheet(html){
@@ -9449,21 +9560,27 @@ ${Vt.q.length?`<div style="display:flex;gap:8px;margin-top:10px"><input id="vtx-
 function vtRtSave(){const n=(document.getElementById('vtx-rn').value||'').trim().slice(0,40)||'My routine',m=DB.get('vit_routines',null)||{};m['r'+Date.now()]={n,ids:[...Vt.q]};DB.set('vit_routines',m);debouncedSync();vtRoutines();}
 function vtRtLoad(k){if(Vt.run)return;const r=(DB.get('vit_routines',null)||{})[k];if(!r)return;Vt.q=(r.ids||[]).filter(i=>EX[i]);Vt.i=0;Vt.last=null;Vt.note='';_vtSaveQ();document.getElementById('vtx-sheet')?.remove();_vtDraw();}
 function vtRtDel(k){const m=DB.get('vit_routines',null)||{};if(!m[k]||!confirm('Delete the routine "'+m[k].n+'"?'))return;delete m[k];DB.set('vit_routines',m);debouncedSync();vtRoutines();}
-function vtReload(){if(Vt.run)return;const p=_vtPlanIds();if(!p.length){showToast('No Vitruvian exercises in today\'s plan','var(--amb)');return;}Vt.q=p;Vt.i=0;_vtSaveQ();_vtDraw();}
+function vtReload(){if(Vt.run)return;const p=_vtPlanIds();if(!p.length){showToast('No Vitruvian exercises in today\'s plan','var(--amb)');return;}Vt.q=[...p];Vt.qPlan=p;Vt.i=0;_vtSaveQ();_vtDraw();}
 
 function _vitEntry(){
   if(!_homeEquip().has('vitruvian'))return'';
-  return`<button onclick="go('vit',{_dir:'fwd'})" style="width:100%;display:flex;align-items:center;gap:10px;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.4);border-radius:12px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--txt);text-align:left;-webkit-appearance:none">
-  <span style="font-size:20px">🏋️</span><span style="flex:1;min-width:0"><b style="font-size:13px">Lift with my Vitruvian</b><br><span style="font-size:11px;color:var(--t2)">Guided sets, your weights, reps counted and logged</span></span><span style="color:var(--t2)">›</span></button>`;
+  return`<div id="vtx-entry">${_vitEntryHtml()}</div>`;
+}
+function _vitEntryHtml(){
+  const bad=Vt.pendingStop||Vt.heavy,on=Vt.link&&!Vt.link.sim,t=_vtToday(),n=t.ids.filter(_vtCan).length,c=bad?'220,38,38':'124,58,237';
+  const sub=bad?'The last stop is not confirmed. Open this now.':(n?`${n} of today's ${t.ids.length} exercises, one after the other`:'Guided sets, your weights, reps counted and logged')+(on?' · <b style="color:var(--grn)">connected</b>':'');
+  return`<button onclick="_vtOpen()" style="width:100%;display:flex;align-items:center;gap:10px;background:rgba(${c},.1);border:1px solid rgba(${c},.4);border-radius:12px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--txt);text-align:left;-webkit-appearance:none">
+  <span style="font-size:20px">🏋️</span><span style="flex:1;min-width:0"><b style="font-size:13px">${bad?'Check your Vitruvian':n?"Do today's workout on my Vitruvian":'Lift with my Vitruvian'}</b><br><span style="font-size:11px;color:var(--t2)">${sub}</span></span><span style="color:var(--t2)">›</span></button>`;
 }
 function rVit(){
   return`<div class="screen vtx">
-<div class="day-hdr"><button class="back-btn" onclick="go('week',{_dir:'back'})">← Back</button><div class="day-hdr-r">🏋️ Vitruvian</div></div>
+<div class="day-hdr"><button class="back-btn" onclick="vtBack()">← Back</button><div class="day-hdr-r">🏋️ Vitruvian</div></div>
 <div id="vtx-body"></div></div>`;
 }
 function _vtBtn(on,call,label){return`<button class="vtx-b${on?' on':''}" onclick="${call}">${label}</button>`;}
 function _vtDraw(){
   _vtStopBtn();
+  const en=document.getElementById('vtx-entry');if(en)en.innerHTML=_vitEntryHtml();
   const el=document.getElementById('vtx-body');if(!el||S.screen!=='vit')return;
   _vtLoadQ();
   if(Vt.run){el.innerHTML=_vtRunHtml();_vtLive();return;}
@@ -9478,15 +9595,17 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   let main='';
   if(id){
     const s=_vtSet(id),pr=_vtProg(id),m=VT_MODES[s.mode],why=_vtBlock(s),echo=s.mode==='echo',top=s.kg+s.prog*(s.reps-1);
-    const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'';
+    const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'',plan=_vtPlanFor(id),sg=pr.done?null:_vtSuggest(id);
     const st=(k,label,val)=>`<div class="vtx-st"><div class="vtx-s">${label}</div><div style="display:flex;align-items:center;gap:6px"><button class="vtx-pm" onclick="vtNudge('${k}',-1)" aria-label="Less ${label}">−</button><b style="flex:1;text-align:center;font-size:17px;white-space:nowrap">${val}</b><button class="vtx-pm" onclick="vtNudge('${k}',1)" aria-label="More ${label}">+</button></div></div>`;
     main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}</div>`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
 <div class="vtx-c">
   <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
   <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
+  ${plan.note?`<div class="vtx-s" style="margin-bottom:4px">🧠 ${_esc(plan.note)}</div>`:''}
   ${cue?`<details class="vtx-s"><summary style="cursor:pointer;color:var(--al)">How to do it</summary>${_esc(cue)}</details>`:''}
   ${last.length?`<div class="vtx-s">Last time: ${last.slice(0,6).map(x=>`${x.w?_esc(x.w)+'×':''}${_esc(x.r)}`).join(', ')}</div>`:''}
   ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><div style="flex:1;text-align:center"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div></div><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div>`}
+  ${sg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(124,58,237,.08)"><div style="flex:1;min-width:0;font-size:13px"><b>Today's target: ${sg.sets} × ${sg.reps}${sg.kg!=null?` at ${_vtW(sg.kg)} per cable`:''}</b>${sg.why?`<div class="vtx-s">${_esc(sg.why)}</div>`:''}</div>${_vtBtn(1,'vtUse()','Use')}</div>`:''}
   ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
   <button class="btn btn-p" style="margin-top:12px;font-size:18px;padding:17px;${why?'opacity:.45':''}" onclick="vtStart()">▶ Start set${pr.done>=pr.total?' (extra)':''}</button>
   <div class="vtx-g">${st('reps',s.amrap?'Reps (off)':'Reps',s.amrap?'Max':s.reps)}${st('sets',EX[id].uni?'Sets each side':'Sets',s.sets)}${st('rest','Rest',`${Math.floor(s.rest/60)}:${String(s.rest%60).padStart(2,'0')}`)}${echo?'':st('prog','Change per rep',s.prog?`${s.prog>0?'+':'−'}${unit()==='kg'?Math.abs(s.prog):Math.round(Math.abs(s.prog)/0.45359237*10)/10} ${unit()==='kg'?'kg':'lb'}`:'Off')}</div>
@@ -9496,11 +9615,12 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   <div class="vtx-w" style="margin-top:10px">${_vtBtn(s.amrap,`vtOpt('amrap',${!s.amrap})`,(s.amrap?'✓ ':'')+'As many reps as I can')}</div>
 </div>`;
   }
-  const setOpen=!!(document.getElementById('vtx-set')||{}).open;
+  const setOpen=!!(document.getElementById('vtx-set')||{}).open,other=_vtOther(),lgT=DB.get(_vtToday().key,null),any=Vt.saved||(lgT&&!lgT.completed&&(lgT.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done)));
   el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">Today's list</b>${_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
 ${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
 <div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${_vtBtn(0,'vtReload()',"Use today's plan")}</div></div>
-${Vt.saved?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
+${other.length?`<div class="vtx-c"><b>Not on the Vitruvian</b><div class="vtx-s" style="margin-bottom:8px">Also in today's plan. Log them by hand, or swap for one the machine can do.</div>${other.map(o=>`<div class="vtx-row"><span style="flex:1;min-width:0"><b>${_esc(EX[o.id].n)}</b><br><span class="vtx-s">${o.done>=o.total?'✅ Done':`${o.done}/${o.total} sets`}</span></span>${_vtBtn(0,`vtLog('${o.id}')`,'Log')}${o.done?'':_vtBtn(0,`vtSwap('${o.id}')`,'Swap')}</div>`).join('')}</div>`:''}
+${any?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
 <details class="vtx-c" id="vtx-set"${setOpen?' open':''}><summary style="cursor:pointer;font-weight:700">Settings and safety</summary>
   <div style="display:flex;align-items:center;gap:8px;margin-top:12px"><span style="flex:1;font-size:13px">Never go above<br><span class="vtx-s">per cable, for every exercise</span></span><button class="vtx-pm" onclick="vtMax(-1)" aria-label="Lower limit">−</button><b style="min-width:64px;text-align:center">${_vtW(p.max)}</b><button class="vtx-pm" onclick="vtMax(1)" aria-label="Raise limit">+</button></div>
   <div class="vtx-s" style="margin-top:12px">Countdown before the weight comes on</div><div class="vtx-w">${[3,5,10,15].map(n=>_vtBtn(p.count===n,`vtPref('count',${n})`,n+' s')).join('')}</div>
@@ -11313,6 +11433,7 @@ function rExList(dp,log,opts){
     <button class="ex-busy-btn" style="margin-top:0;flex:1;color:var(--al);border-color:rgba(167,139,250,.3)" onclick="event.stopPropagation();openExLog('${id}',${i},'${dp.date}')">📝 ${_T('log_sets')}</button>
     <button class="ex-busy-btn" style="margin-top:0;flex:1;color:var(--grn);border-color:rgba(16,185,129,.3)" onclick="event.stopPropagation();openExCoach('${id}')">💡 ${_T('coach_btn')}</button>
   </div>
+  ${_vtCardBtn(id,dp.date,!opts?.regen)}
 </div>
 </div>`;
   }).join('')}</div>${opts?.regen?`<button class="ex-busy-btn" style="width:100%;margin-top:2px;text-align:center" onclick="openExAdd('${dp.date}','${dp.type}')">＋ Add an exercise</button>`:''}`;
@@ -14347,6 +14468,7 @@ function rLogEx(le,ei){
   <div style="font-size:11px;color:var(--t2);margin-bottom:8px">${tgt.sets} ${_T('sets_unit')} · ${tgt.reps} ${_T('reps_unit')} · RPE ${tgt.rpe}${tgt.sugW?' · <span style="color:var(--al);font-weight:700">~'+tgt.sugW+unit()+' '+_T('suggested')+'</span>':''}</div>
   ${ex.assist?`<div style="font-size:11px;color:var(--amb);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:6px 10px;margin-bottom:8px;line-height:1.45">⚖️ This is <strong>assistance weight</strong> — how much the machine helps. <strong>Lower = stronger.</strong> Your goal is to reduce it over time toward unassisted.</div>`:''}
   ${setBlockHtml(ei,le,{pre:'sr',ck:'ck',tog:'togSet',wPh,rPh,ds:S.activeLog.date})}
+  ${_vtCardBtn(le.id,S.activeLog.date,(S.activeLogKey||'').startsWith('extralog_'))}
   <div style="display:flex;gap:6px"><button class="add-set" style="flex:1" onclick="removeSet(${ei})">− Remove set</button><button class="add-set" style="flex:2" onclick="addSet(${ei})">+ Add set</button></div>
   <button class="ex-busy-btn" style="margin-top:10px;width:100%;text-align:center" onclick="openExSwap('${le.id}',${ei},'${S.activeLog.date}','${S.activeLog.type}')">🔄 Swap exercise</button>
 </div>
