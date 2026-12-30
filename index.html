@@ -1546,10 +1546,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.33';
+const APP_VERSION='4.34';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.34',dt:'2026-12-30',d:'Vitruvian: 3 calibration reps before any weight, on every set',det:'Every set starts with 3 light calibration reps so the machine learns where you start and finish: every exercise, every mode (Echo too), both sides, and again after each drop or lighter weight. New in this version: (1) The app refuses to send a set that has no calibration reps. (2) If the cables get heavy before the 3 reps are done, the set stops by itself. That check needs more than about 13 lb per cable, or 22 lb in Echo, because calibration has some resistance of its own. (3) The screen now says Calibration rep 1, 2 and 3 of 3. (4) The app now learns your start and finish from those reps, so the spotter and drop sets no longer count from where you picked the handles up. Tested on a simulated machine only.'},
   {v:'4.33',dt:'2026-12-30',d:'Vitruvian: drop sets, a spotter, and hip and knee exercises',det:'(1) Drop set: when your reps are done, or you get stuck, the weight drops 10, 20 or 30% and you go again, up to 3 drops. (2) Spotter: the app times every rep. If you get much slower than your first reps, or get stuck, it takes 10% off, up to 3 times, so you can finish. (3) A Lighter button during a set does the same when you ask for it. Each change lets the cables go light for a moment and starts with three light reps, and it can only lower the weight. These unlock after your first light set on the machine. (4) If you struggled, the next set is offered a bit lighter. Nothing changes unless you tap Use. (5) Twelve hip and knee exercises for the Vitruvian, five of them with an ankle strap (turn that on under Settings and safety). (6) Your mobility routine can now run on the machine: a Vitruvian button on the exercises it fits, including four of your own clips, and a ready-made Vitruvian hip + knee routine. They start at 5 lb per cable, get lighter when you rate your pain 4 or more, tick themselves off, and don\'t count as a gym day.'},
   {v:'4.32',dt:'2026-12-30',d:'Run your Vitruvian from each exercise in today\'s workout',det:'On a workout day, every exercise your Vitruvian can do now has its own Vitruvian button, on the day screen and in the log. It opens that exercise with its sets, reps and weight ready. Nothing loads until you tap Start. (1) The list on the Vitruvian screen follows today\'s plan, in order, also on days not marked as At home, and it keeps up when you swap an exercise. (2) New exercises start with the sets and reps from the plan or your AI coach, and the coach\'s note is shown. (3) Once you have lifted an exercise on the Vitruvian, you get a target for next time: one more rep, or one small step up when you got all the reps. It is lighter when you are tired, sore or back after a break, never goes above your limit, and only applies if you tap Use. (4) Exercises the machine can\'t do are listed too, so you can log them by hand or swap them for one it can. (5) Back returns to where you came from, and Finish workout is still there after a reload.'},
   {v:'4.31',dt:'2026-12-30',d:'Vitruvian: safer release if something goes wrong',det:'A review on a simulated machine found six gaps, all fixed. (1) If Bluetooth freezes, the app keeps sending stop until it gets through, and renews the connection if it has to. (2) If the app reloads or crashes in the middle of a set, it warns you when you come back, and it always tells the machine to let go when it connects. (3) Practice mode can no longer turn into the real machine while the app is reconnecting. (4) The set now stops by itself in the three light reps too: after 20 seconds in one spot, or 90 seconds in all. (5) The app stays in touch with the machine during rests, so it should not disconnect between sets. (6) After every stop the app reads the cable load. If it still looks heavy, it sends stop again, then warns you and asks you to check. Still not tested on a real Vitruvian: keep the first set at 10 lb or less, near the power switch.'},
@@ -9007,6 +9008,9 @@ function _renderInner(){
    DEALINGS IN THE SOFTWARE.
 
    Rules this must keep: weight is PER CABLE; nothing loads without a tap on Start; every
+   set starts with 3 calibration reps (v4.34: the machine is told to stay light until it has
+   seen them, _vtWrite refuses a set without them, and _vtEarly stops the set if the cables get
+   heavy before they are done); every
    set ends with the reset command, whatever happens (finally); a stop that isn't confirmed
    is retried and shown; leaving the screen or the app stops the set. */
 const VT_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',VT_CMD='6e400002-b5a3-f393-e0a9-e50e24dcca9e',
@@ -9075,7 +9079,7 @@ function _vtPut(id,ch){const m=DB.get('vit_settings',null)||{};m[id]=Object.assi
    ones, or you get stuck, take 10% off, up to 3 times, same rep target. 'drop' = Drop set: when
    the reps are done or you can't go on, take off dp% and go again, dn times.
    The machine gets the same two messages as at the start of a set (let go, then the new, always
-   lower weight), so each change begins with three light reps. Nothing here can raise the weight. */
+   lower weight), so each change begins with 3 calibration reps. Nothing here can raise the weight. */
 const VT_HELP={off:'Off',spot:'Spotter',drop:'Drop set'};
 function _vtHelpOk(s){return s.mode!=='echo'&&s.mode!=='ecc'&&!s.prog&&!!(_vtPrefs().checked||(Vt.link&&Vt.link.sim));}
 const _vtHelp=s=>_vtHelpOk(s)&&VT_HELP[s.help]?s.help:'off';
@@ -9109,8 +9113,12 @@ function _vtOp(fn,ms=2500){
   return p;
 }
 const _vtWait=ms=>new Promise(r=>setTimeout(r,ms));
+// The calibration reps in a frame that loads weight (null = a frame that doesn't).
+const _vtCalOf=b=>b[0]===4?b[5]:b[0]===0x4e?b[4]:null;
 function _vtWrite(bytes,link=Vt.link){
   if(!link)return Promise.reject(new Error('not connected'));
+  const cal=_vtCalOf(bytes);
+  if(cal!=null&&cal!==VT_WARM)return Promise.reject(new Error('no calibration reps in this set'));
   return _vtOp(()=>link.write(bytes));
 }
 // tok: a newer connect, or practice, cancels an older attempt that is still on its way (v4.31).
@@ -9495,6 +9503,20 @@ function _vtStill(bottom){
     return l.length?Math.max(0,Math.ceil(Math.min(...l))):null;
   };
 }
+// v4.34: heavy before calibration is done? Three readings in a row over half the set weight (and
+// over 6 kg, because calibration has some resistance of its own; Echo has no set weight: 10 kg).
+function _vtEarly(kg){const lim=kg>0?Math.max(6,kg*.5):10;let n=0;return l=>(n=l>=lim?n+1:0)>=3;}
+// v4.34: where the movement starts and ends, from the turning points of the calibration reps. Without
+// this the lowest point was where you picked the handles up, often far below the real start.
+function _vtRange(){
+  let dir=0,ext=null,a=null;const tops=[],bots=[],mid=l=>{const x=l.slice(-3).sort((m,n)=>m-n);return x[x.length>>1];};
+  return{add(p){
+    if(a==null){a=ext=p;return;}
+    if(!dir){if(Math.abs(p-a)>=30){dir=p>a?1:-1;ext=p;}return;}
+    if((p-ext)*dir>0)ext=p;
+    else if((ext-p)*dir>=30){(dir>0?tops:bots).push(ext);dir=-dir;ext=p;}
+  },get(){if(!tops.length||!bots.length)return null;const lo=mid(bots),hi=mid(tops);return hi-lo>=30?{lo,hi}:null;}};
+}
 // Losing speed: the last two lifts took 1.5 times your best early one, or the last one twice.
 function _vtSlow(l){
   if(l.length<3)return false;
@@ -9521,12 +9543,12 @@ async function vtStart(){
     await _vtWrite(_vtInit(),link);await _vtWait(50);
     if(R.stop)return;
     const help=_vtHelp(s),canDrop=_vtHelpOk(s);let left=_vtHelpN(s),base=0; // base: reps done at earlier weights
-    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp;
+    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp,range,early,cal;
     const load=async()=>{
       if(!link.sim)_vtMark(s.mode==='echo'?-1:R.kg);
       await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(R.goal,VT_WARM,s.amrap,s.mode,R.kg,s.prog),link);
       Vt.repsOn=Date.now()+100;await _vtWait(100);
-      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;
+      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;range=_vtRange();early=_vtEarly(s.mode==='echo'?-1:R.kg);cal=null;R.cal=false;
       R.stages.push({kg:R.kg,r:0});
     };
     // Lighter: let go first, then send the lower weight. A stop pressed meanwhile always wins.
@@ -9537,20 +9559,20 @@ async function vtStart(){
       Vt.repsOn=0;Vt.reps=null;
       await _vtWrite(_vtInit(),link);
       R.warm=0;R.lifts=[];R.pos=0;R.ask=false;R.still=null;base=R.reps;R.kg=kg;R.goal=goal;
-      _vtDraw();_vtSay(`${why==='done'?'Drop.':'Lighter.'} ${_vtW(kg)}. Three light reps`);
+      _vtDraw();_vtSay(`${why==='done'?'Drop.':'Lighter.'} ${_vtW(kg)}. Three light calibration reps`);
       await _vtWait(400);
       if(R.stop)return true;
       await load();return true;
     };
     R.goal=s.reps;await load();
-    _vtSay('Three light reps first');
+    _vtSay('Three calibration reps first. Light, full range');
     while(!R.stop){
       const rc=Vt.reps;
-      if(rc&&rc!==seen){
+      if(rc&&rc!==seen&&!(R.warm===0&&!rc.legacy&&rc.rom>1&&Date.now()-t0<1500)){ // else: a late message from the set before
         let w=R.warm,n=R.reps-base;
-        if(rc.legacy){const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
+        if(rc.legacy){if(up0==null&&rc.up===1)up0=0;const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
         else{w=Math.min(VT_WARM,rc.rom);n=w>=VT_WARM?rc.set:0;}
-        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Full weight now');}
+        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Calibrated. Full weight now');}
         if(base+n>R.reps)_vtSay(!s.amrap&&n===R.goal-1?`${base+n}. One more`:String(base+n));
         R.warm=w;R.reps=base+n;R.stages[R.stages.length-1].r=n;seen=rc;
         if(!s.amrap&&n>=R.goal){
@@ -9563,8 +9585,11 @@ async function vtStart(){
       const now=Date.now();
       if(sm){
         good=now;bad=0;const p=Math.max(sm.a,sm.b);lo=Math.min(lo,p);hi=Math.max(hi,p);
-        const wide=hi-lo>=50;
-        R.pos=hi-lo>20?(p-lo)/(hi-lo):0;R.load=Math.max(sm.la,sm.lb);
+        R.load=Math.max(sm.la,sm.lb);
+        if(R.warm<VT_WARM){range.add(p);if(early(R.load)){R.stop='early';break;}}
+        else if(!cal){cal=range.get()||{lo:0,hi:0,no:1};R.cal=!cal.no;prev=null;tUp=0;}
+        const a0=cal&&!cal.no?cal.lo:lo,b0=cal&&!cal.no?cal.hi:hi,wide=b0-a0>=50;
+        R.pos=b0-a0>20?Math.min(1,Math.max(0,(p-a0)/(b0-a0))):0;
         if(at==null||Math.abs(p-at)>15){at=p;since=now;}
         const warm=R.warm>=VT_WARM;
         // How long each full-weight lift takes, from 20% to 80% of the way up.
@@ -9582,7 +9607,7 @@ async function vtStart(){
           else if(left>0&&help==='drop'){if(stuck||(down&&held>=2500))why='stuck';}
           if(why){if(why!=='ask')left--;if(await lighter(why))continue;R.ask=false;}
         }
-        // Any time: 20 s in one spot (10 s after a drop). Light reps: 90 s in all, also when the reps aren't being counted.
+        // Any time: 20 s in one spot (10 s after a drop). Calibration reps: 90 s in all, also when the reps aren't being counted.
         const a=still(p,now),idle=Math.max(0,Math.ceil(Math.min((base&&!warm?10:20)-(now-since)/1000,warm?99:90-(now-t0)/1000)));
         R.still=warm&&a!=null?Math.min(a,idle):idle<=7?idle:null;
         if(R.still===0){R.stop=warm||base?'still':'warm';break;}
@@ -9609,7 +9634,7 @@ function _vtStop(why){
 }
 function _vtFinish(R,link){
   const n=R.reps,s=R.s,sg=R.stages.filter(x=>x.r>0),first=sg[0]||{kg:s.kg,r:n},drops=sg.slice(1);Vt.ease=null;
-  const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the light reps were not finished',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
+  const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the 3 calibration reps were not finished',early:'Stopped: the cables got heavy before the 3 calibration reps were done. Check the machine before you try again',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
   Vt.note=R.stop==='done'?'':(T[R.stop]||'');
   if(n>0){
     if(link.sim){Vt.last={id:R.id,reps:first.r,w:s.mode==='echo'?'':String(_vtFromKg(first.kg)),mode:s.mode,sim:true,drops};}
@@ -9747,6 +9772,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   ${Vt.ease&&Vt.ease.id===id&&pr.done<pr.total&&s.kg>Vt.ease.kg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(245,158,11,.1)"><div style="flex:1;min-width:0;font-size:13px"><b>Next set lighter: ${_vtW(Vt.ease.kg)} per cable</b><div class="vtx-s">${_esc(Vt.ease.why)}</div></div>${_vtBtn(1,'vtEase()','Use')}</div>`:''}
   ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
   <button class="btn btn-p" style="margin-top:12px;font-size:18px;padding:17px;${why?'opacity:.45':''}" onclick="vtStart()">▶ Start set${pr.done>=pr.total?' (extra)':''}</button>
+  <div class="vtx-s" style="margin-top:8px;text-align:center">Every set starts with 3 light calibration reps, so the machine learns where you start and finish. The weight comes on after rep 3.</div>
   <div class="vtx-g">${st('reps',s.amrap?'Reps (off)':'Reps',s.amrap?'Max':s.reps)}${st('sets',EX[id].uni?'Sets each side':'Sets',s.sets)}${st('rest','Rest',`${Math.floor(s.rest/60)}:${String(s.rest%60).padStart(2,'0')}`)}${echo?'':st('prog','Change per rep',s.prog?`${s.prog>0?'+':'−'}${unit()==='kg'?Math.abs(s.prog):Math.round(Math.abs(s.prog)/0.45359237*10)/10} ${unit()==='kg'?'kg':'lb'}`:'Off')}</div>
   ${s.prog&&!echo&&!s.amrap?`<div class="vtx-s">Last rep: ${_vtW(top)} per cable</div>`:''}
   <div class="vtx-s" style="margin-top:12px">Mode</div><div class="vtx-w">${Object.keys(VT_MODES).map(k=>_vtBtn(s.mode===k,`vtOpt('mode','${k}')`,VT_MODES[k].n)).join('')}</div><div class="vtx-s">${m.d}</div>
@@ -9767,7 +9793,7 @@ ${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()
   <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
   <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
   <div class="vtx-w">${_vtBtn(_homeEquip().has('ankle_strap'),'vtStrap()',(_homeEquip().has('ankle_strap')?'✓ ':'')+'I have an ankle strap')}</div><div class="vtx-s">Adds hip and knee exercises done with a strap on the ankle.</div>
-  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds (20 in the light reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
+  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds (20 in the calibration reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
 }
 function _vtHelpHtml(s){
   if(s.mode==='echo'||s.mode==='ecc')return'';
@@ -9776,7 +9802,7 @@ function _vtHelpHtml(s){
   if(!_vtHelpOk(s))return T+'<div class="vtx-s">The spotter and drop sets unlock after your first light set on the machine.</div>';
   const h=_vtHelp(s),a=[];let k=s.kg;for(let i=0;h==='drop'&&i<_vtHelpN(s);i++){k=_vtLighter(k,s.dp);if(!k)break;a.push(_vtW(k));}
   return T+`<div class="vtx-w">${Object.keys(VT_HELP).map(x=>_vtBtn(h===x,`vtOpt('help','${x}')`,VT_HELP[x])).join('')}</div>
-  <div class="vtx-s">${h==='spot'?'If your reps get much slower or you get stuck, the weight comes down 10%, up to 3 times, and you finish your reps.':h==='drop'?`When your reps are done, or you can't go on: ${a.length?'down to '+a.join(', then '):'this weight is too light to drop'}, ${s.amrap?'as many reps as you can':s.reps+' reps'} each time.`:'The weight stays the same until you stop. You can still tap Lighter during a set.'}${h!=='off'?' Each change starts with three light reps.':''}</div>
+  <div class="vtx-s">${h==='spot'?'If your reps get much slower or you get stuck, the weight comes down 10%, up to 3 times, and you finish your reps.':h==='drop'?`When your reps are done, or you can't go on: ${a.length?'down to '+a.join(', then '):'this weight is too light to drop'}, ${s.amrap?'as many reps as you can':s.reps+' reps'} each time.`:'The weight stays the same until you stop. You can still tap Lighter during a set.'}${h!=='off'?' Each change starts with 3 new calibration reps.':''}</div>
   ${h==='drop'?`<div class="vtx-w">${[10,20,30].map(n=>_vtBtn(s.dp===n,`vtOpt('dp',${n})`,n+'% lighter')).join('')}</div><div class="vtx-w">${[1,2,3].map(n=>_vtBtn(s.dn===n,`vtOpt('dn',${n})`,n+(n>1?' drops':' drop'))).join('')}</div>`:''}`;
 }
 function _vtRunHtml(){
@@ -9793,11 +9819,11 @@ function _vtLive(){
   const c=R.phase==='count',w=!c&&R.warm<VT_WARM;
   $('vtx-n').textContent=c?R.left:w?R.warm:R.reps;
   $('vtx-n').style.color=c?'var(--amb)':w?'var(--t2)':'var(--txt)';
-  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Light rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}: full range`:R.s.amrap?'reps':`of ${(R.goal||R.s.reps)+(R.reps-((R.stages[R.stages.length-1]||{}).r||0))} reps`;
+  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Calibration rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}. Light: go all the way down and up`:R.s.amrap?'reps':`of ${(R.goal||R.s.reps)+(R.reps-((R.stages[R.stages.length-1]||{}).r||0))} reps`;
   $('vtx-t').style.color=R.weak||R.still!=null?'var(--amb)':'var(--t2)';
   $('vtx-p').style.height=Math.round(R.pos*100)+'%';
   if($('vtx-li')){$('vtx-li').style.visibility=c||w?'hidden':'visible';$('vtx-li').textContent=R.ask?'Lower it…':'Lighter';}
-  $('vtx-l').textContent=c?'':`Cable load now: ${_vtW(R.load)}`;
+  $('vtx-l').textContent=c?'Next: 3 light calibration reps, then the weight':w?'The machine is learning where you start and finish. The weight comes on after rep 3.':`${R.cal?'Start and finish set. ':''}Cable load now: ${_vtW(R.load)}`;
 }
 // Lives outside the page content, so a redraw can never take it away under your finger.
 function _vtStopBtn(){
