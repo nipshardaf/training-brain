@@ -677,6 +677,19 @@ const EX = {
   v_hammer:           {n:'Vitruvian Hammer Curl',       g:'bi',       t:'I',sets:3,reps:'10–12',rpe:'7',  m:'Biceps · Forearms'},
   v_tri_ext:          {n:'Vitruvian Overhead Triceps Extension',g:'tri',t:'I',sets:3,reps:'10–12',rpe:'7',m:'Triceps'},
   v_chop:             {n:'Vitruvian Low-to-High Woodchop',g:'core',   t:'I',sets:3,reps:'10/side',rpe:'7',m:'Obliques · Core', uni:true},
+  // v4.33: hips and knees on the Vitruvian, also offered in the mobility routines (start light)
+  vr_goblet:          {n:'Vitruvian Goblet Squat',      g:'quad',     t:'C',sets:3,reps:'10–12',rpe:'6',  m:'Quads · Glutes · Adductors',k:'hip knee rehab'},
+  vr_cossack:         {n:'Vitruvian Cossack Squat',     g:'quad',     t:'C',sets:2,reps:'6–8/side',rpe:'6',m:'Adductors · Quads · Glutes', uni:true,k:'hip knee mobility side squat'},
+  vr_lat_lunge:       {n:'Vitruvian Lateral Lunge',     g:'quad',     t:'C',sets:2,reps:'8–10/side',rpe:'6',m:'Glutes · Quads · Adductors', uni:true,k:'hip knee side lunge'},
+  vr_curtsy:          {n:'Vitruvian Curtsy Squat',      g:'glute',    t:'C',sets:2,reps:'8–10/side',rpe:'6',m:'Glutes · Quads', uni:true,k:'hip knee glute med'},
+  vr_sl_squat:        {n:'Vitruvian Single-Leg Squat to Box',g:'quad',t:'C',sets:2,reps:'6–8/side',rpe:'6',m:'Quads · Glutes', uni:true,k:'knee control'},
+  vr_sl_rdl:          {n:'Vitruvian Single-Leg RDL',    g:'ham',      t:'C',sets:2,reps:'8–10/side',rpe:'6',m:'Hamstrings · Glutes', uni:true,k:'hip knee balance'},
+  vr_sl_bridge:       {n:'Vitruvian Single-Leg Hip Thrust',g:'glute', t:'C',sets:2,reps:'8–10/side',rpe:'6',m:'Glutes · Hamstrings', uni:true,k:'hip knee bridge'},
+  vr_hip_abd:         {n:'Vitruvian Standing Hip Abduction',g:'glute',t:'I',sets:2,reps:'12–15/side',rpe:'6',m:'Glutes', uni:true,k:'hip ankle strap glute med'},
+  vr_hip_add:         {n:'Vitruvian Standing Hip Adduction',g:'quad', t:'I',sets:2,reps:'12–15/side',rpe:'6',m:'Adductors', uni:true,k:'hip ankle strap groin inner thigh'},
+  vr_hip_flex:        {n:'Vitruvian Standing Knee Raise',g:'core',    t:'I',sets:2,reps:'10–12/side',rpe:'6',m:'Hip Flexors · Core', uni:true,k:'hip ankle strap psoas march'},
+  vr_hip_ext:         {n:'Vitruvian Standing Kickback', g:'glute',    t:'I',sets:2,reps:'12–15/side',rpe:'6',m:'Glutes · Hamstrings', uni:true,k:'hip ankle strap extension'},
+  vr_ham_curl:        {n:'Vitruvian Standing Leg Curl', g:'ham',      t:'I',sets:2,reps:'10–12/side',rpe:'6',m:'Hamstrings', uni:true,k:'knee ankle strap'},
   kb_goblet:          {n:'Kettlebell Goblet Squat',     g:'quad',     t:'C',sets:3,reps:'10–12',rpe:'7',  m:'Quads · Glutes · Core'},
   kb_deadlift:        {n:'Kettlebell Deadlift',         g:'ham',      t:'C',sets:3,reps:'10–12',rpe:'7',  m:'Glutes · Hamstrings'},
   kb_sl_rdl:          {n:'Kettlebell Single-Leg RDL',   g:'ham',      t:'C',sets:3,reps:'8–10/side',rpe:'7',m:'Hamstrings · Glutes · Balance', uni:true},
@@ -932,6 +945,8 @@ const EX_EQUIP={
   vt_squat:['vitruvian'],v_deadlift:['vitruvian'],v_rdl:['vitruvian'],v_hip_thrust:['vitruvian'],v_split_squat:['vitruvian'],v_calf:['vitruvian'],
   v_floor_press:['vitruvian'],v_bench:['vitruvian','bench'],v_fly:['vitruvian'],v_ohp:['vitruvian'],v_lat_raise:['vitruvian'],v_rear_fly:['vitruvian'],
   v_row:['vitruvian'],v_1arm_row:['vitruvian'],v_curl:['vitruvian'],v_hammer:['vitruvian'],v_tri_ext:['vitruvian'],v_chop:['vitruvian'],
+  vr_goblet:['vitruvian'],vr_cossack:['vitruvian'],vr_lat_lunge:['vitruvian'],vr_curtsy:['vitruvian'],vr_sl_squat:['vitruvian','bench'],vr_sl_rdl:['vitruvian'],vr_sl_bridge:['vitruvian','bench'],
+  vr_hip_abd:['vitruvian','ankle_strap'],vr_hip_add:['vitruvian','ankle_strap'],vr_hip_flex:['vitruvian','ankle_strap'],vr_hip_ext:['vitruvian','ankle_strap'],vr_ham_curl:['vitruvian','ankle_strap'],
   kb_goblet:['kettlebell'],kb_deadlift:['kettlebell'],kb_sl_rdl:['kettlebell'],kb_row:['kettlebell'],kb_press:['kettlebell'],kb_floor_press:['kettlebell'],kb_rev_lunge:['kettlebell'],kb_carry:['kettlebell'],smith_hip_thrust:['smith','bench'],glute_kick_mach:['machine'],standing_leg_curl:['machine'],
   smith_squat:['smith'],pendulum_squat:['machine'],belt_squat:['machine'],v_squat:['machine'],seated_leg_press:['machine'],
   smith_split_squat:['smith'],leg_press_calf:['machine'],smith_calf:['smith'],
@@ -1099,6 +1114,18 @@ const EX_CUES={
   v_hammer:'Palms facing each other, curl up without swinging, lower slowly.',
   v_tri_ext:'Facing away from the platform with the rope or a handle behind your head, extend the elbows overhead, elbows pointing forward.',
   v_chop:'Side-on to the platform, handle low on the far side, rotate and lift it diagonally across your body to above the opposite shoulder, arms long.',
+  vr_goblet:'Hold both handles together at your chest. Sit down between your hips, heels down, elbows inside the knees. Go only as deep as the hips and knees allow without pain.',
+  vr_cossack:'Wide stance, handles held at your chest. Sit into one side with that heel down and the other leg straight, then push back to the middle. Same side for the whole set.',
+  vr_lat_lunge:'Handles at your chest or by your sides. Step out to one side, push the hips back and bend that knee over the toes, then push back to standing. Clear floor on that side first.',
+  vr_curtsy:'Handles by your sides. Step one foot back and across behind the other, lower straight down, front knee over the toes and not falling in. Push up through the front heel.',
+  vr_sl_squat:'Stand on one leg in front of a box or chair, handles by your sides. Sit back slowly until you touch it, then stand. Keep the knee over the middle of the foot. A higher box makes it easier.',
+  vr_sl_rdl:'Soft knee on the standing leg, handles in front of the thigh. Push the hips back with a flat back as the other leg goes behind you, hips square, then squeeze the glute to stand. Touch a wall if you need to.',
+  vr_sl_bridge:'Upper back on a bench, bar across the hips, one foot on the floor and the other knee up. Drive the hips up through the heel, level hips, ribs down, lower slowly.',
+  vr_hip_abd:'Strap on the ankle, cable running across in front of the standing leg. Hold on to something solid. Lift the leg out to the side without leaning, toes forward, lower slowly.',
+  vr_hip_add:'Strap on the ankle nearest the cable, leg out to the side. Hold on to something solid. Pull the leg in to the standing leg, pause, let it out slowly.',
+  vr_hip_flex:'Strap on the ankle, hold on to something solid. Lift the knee to hip height without leaning back, pause, lower slowly.',
+  vr_hip_ext:'Strap on the ankle, facing what you hold on to. Take the leg back by squeezing the glute, small range, without arching the lower back.',
+  vr_ham_curl:'Strap on the ankle, hold on to something solid, thighs level with each other. Bend the knee to bring the heel up behind you, lower slowly.',
   kb_goblet:'Hold the bell at your chest by the horns, sit down between your hips, elbows inside the knees, chest up.',
   kb_deadlift:'Bell between the feet, hinge with a flat back, grip and stand tall by driving the hips forward.',
   kb_sl_rdl:'Bell in the opposite hand to the standing leg, hinge forward as the back leg rises, hips square, return slowly.',
@@ -1360,6 +1387,7 @@ const EQUIP_ALL=[
   {id:'back_ext',label:'Back Extension Bench'},{id:'band',label:'Resistance Bands'},
   {id:'medicine_ball',label:'Medicine Ball'},{id:'stability_ball',label:'Stability Ball'},
   {id:'vitruvian',label:'Vitruvian Trainer'}, // v4.08
+  {id:'ankle_strap',label:'Ankle strap'}, // v4.33
   {id:'bodyweight',label:'Bodyweight (no equipment)'},
 ];
 // Equipment tier presets
@@ -1518,10 +1546,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.32';
+const APP_VERSION='4.33';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.33',dt:'2026-12-30',d:'Vitruvian: drop sets, a spotter, and hip and knee exercises',det:'(1) Drop set: when your reps are done, or you get stuck, the weight drops 10, 20 or 30% and you go again, up to 3 drops. (2) Spotter: the app times every rep. If you get much slower than your first reps, or get stuck, it takes 10% off, up to 3 times, so you can finish. (3) A Lighter button during a set does the same when you ask for it. Each change lets the cables go light for a moment and starts with three light reps, and it can only lower the weight. These unlock after your first light set on the machine. (4) If you struggled, the next set is offered a bit lighter. Nothing changes unless you tap Use. (5) Twelve hip and knee exercises for the Vitruvian, five of them with an ankle strap (turn that on under Settings and safety). (6) Your mobility routine can now run on the machine: a Vitruvian button on the exercises it fits, including four of your own clips, and a ready-made Vitruvian hip + knee routine. They start at 5 lb per cable, get lighter when you rate your pain 4 or more, tick themselves off, and don\'t count as a gym day.'},
   {v:'4.32',dt:'2026-12-30',d:'Run your Vitruvian from each exercise in today\'s workout',det:'On a workout day, every exercise your Vitruvian can do now has its own Vitruvian button, on the day screen and in the log. It opens that exercise with its sets, reps and weight ready. Nothing loads until you tap Start. (1) The list on the Vitruvian screen follows today\'s plan, in order, also on days not marked as At home, and it keeps up when you swap an exercise. (2) New exercises start with the sets and reps from the plan or your AI coach, and the coach\'s note is shown. (3) Once you have lifted an exercise on the Vitruvian, you get a target for next time: one more rep, or one small step up when you got all the reps. It is lighter when you are tired, sore or back after a break, never goes above your limit, and only applies if you tap Use. (4) Exercises the machine can\'t do are listed too, so you can log them by hand or swap them for one it can. (5) Back returns to where you came from, and Finish workout is still there after a reload.'},
   {v:'4.31',dt:'2026-12-30',d:'Vitruvian: safer release if something goes wrong',det:'A review on a simulated machine found six gaps, all fixed. (1) If Bluetooth freezes, the app keeps sending stop until it gets through, and renews the connection if it has to. (2) If the app reloads or crashes in the middle of a set, it warns you when you come back, and it always tells the machine to let go when it connects. (3) Practice mode can no longer turn into the real machine while the app is reconnecting. (4) The set now stops by itself in the three light reps too: after 20 seconds in one spot, or 90 seconds in all. (5) The app stays in touch with the machine during rests, so it should not disconnect between sets. (6) After every stop the app reads the cable load. If it still looks heavy, it sends stop again, then warns you and asks you to check. Still not tested on a real Vitruvian: keep the first set at 10 lb or less, near the power switch.'},
   {v:'4.30',dt:'2026-12-30',d:'Every update now shows the date it came out',det:'You said that when you look back you can\'t tell when things were updated. Each version in this list now has its date, and older versions were filled in from the project\'s history. About 40 early ones (May 2026) were added in batches, so they have no date: the real one isn\'t known.'},
@@ -8922,6 +8951,7 @@ function render(){
   }
 }
 function _renderInner(){
+  if(!Vt.run&&S.screen!=='vit')Vt.mob='';
   if(Vt.run&&(S.screen!=='vit'||!S.authed))_vtStop('left'); // v4.29: never leave a loaded machine behind another screen
   const el=document.getElementById('app');
   document.documentElement.classList.toggle('lang-zh',DB.get('lang','en')==='zh');
@@ -8993,7 +9023,7 @@ const VT_MODES={
 const VT_ECHO={hard:{n:'Hard',g:1,c:50},harder:{n:'Harder',g:1.25,c:40},hardest:{n:'Hardest',g:1.667,c:30},epic:{n:'Epic',g:3.333,c:15}};
 const Vt={dev:null,link:null,name:'',status:'off',err:'',wmode:'',retry:0,busy:null,
   rc:0,relT:null,keepT:null,heavy:0,loadKg:0,
-  q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false,qDay:'',qPlan:[],from:'week'};
+  q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false,qDay:'',qPlan:[],from:'week',mob:'',ease:null};
 
 // v4.31: remembered on this device while a set is loaded, so a reload or crash mid-set isn't forgotten.
 function _vtMark(kg){Vt.loadKg=kg;try{if(kg)localStorage.setItem('vit_loaded',JSON.stringify({t:Date.now(),kg}));else localStorage.removeItem('vit_loaded');}catch(_){}}
@@ -9036,11 +9066,26 @@ const _vtStep=()=>unit()==='kg'?1:2;
 const _vtW=k=>`${_vtFromKg(k)} ${unit()==='kg'?'kg':'lb'}`;
 function _vtSet(id){
   const s=(DB.get('vit_settings',null)||{})[id]||{},t=_vtPlanFor(id);
-  const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100},s);
+  const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100,help:'off',dp:20,dn:2},id.startsWith('vr_')?{kg:unit()==='kg'?2:2.268}:{},s);
   if(!VT_MODES[r.mode])r.mode='old';
   return r;
 }
 function _vtPut(id,ch){const m=DB.get('vit_settings',null)||{};m[id]=Object.assign(_vtSet(id),ch);DB.set('vit_settings',m);debouncedSync();}
+/* v4.33 lighter during a set. 'spot' = Spotter: when your reps get much slower than your first
+   ones, or you get stuck, take 10% off, up to 3 times, same rep target. 'drop' = Drop set: when
+   the reps are done or you can't go on, take off dp% and go again, dn times.
+   The machine gets the same two messages as at the start of a set (let go, then the new, always
+   lower weight), so each change begins with three light reps. Nothing here can raise the weight. */
+const VT_HELP={off:'Off',spot:'Spotter',drop:'Drop set'};
+function _vtHelpOk(s){return s.mode!=='echo'&&s.mode!=='ecc'&&!s.prog&&!!(_vtPrefs().checked||(Vt.link&&Vt.link.sim));}
+const _vtHelp=s=>_vtHelpOk(s)&&VT_HELP[s.help]?s.help:'off';
+const _vtHelpN=s=>({off:0,spot:3,drop:Math.min(4,Math.max(1,parseInt(s.dn)||2))})[_vtHelp(s)];
+// pct lighter, in whole steps, always at least one step down. null = can't go lower.
+function _vtLighter(kg,pct){
+  const st=_vtStep(),w=_vtFromKg(kg);let n=Math.floor(w*(1-pct/100)/st)*st;if(n>=w)n=w-st;
+  const k=+_vtToKg(n).toFixed(3);return k>=1&&k<kg-.2?k:null;
+}
+const _vtDropsTxt=d=>(d||[]).map(x=>`${x.r} at ${_vtW(x.kg)}`).join(', then ');
 // Why this set can't start yet ('' = fine). The heaviest rep counts, not just the first.
 function _vtBlock(s){
   const p=_vtPrefs(),top=s.kg+Math.max(0,s.prog)*(s.reps-1);
@@ -9201,7 +9246,9 @@ function vtPractice(){
   if(Vt.link&&!Vt.link.sim)return;
   Vt.rc++;clearInterval(Vt.keepT); // drop any reconnect on its way: practice must never turn into the real machine
   let p=null; // {t0,total,kg}
-  const pos=()=>{if(!p)return 0;const t=(Date.now()-p.t0)/2500;return t>=p.total?0:(1-Math.cos(2*Math.PI*t))/2;};
+  // From the 5th full rep each rep is slower, so the spotter can be tried; a lighter weight is fresh again.
+  const dur=k=>2500*Math.min(3,Math.max(1,1.35**(k-6))),at=()=>{let t=Date.now()-p.t0,k=0;while(k<p.total&&t>=dur(k)){t-=dur(k);k++;}return k>=p.total?p.total:k+Math.max(0,t)/dur(k);};
+  const pos=()=>{if(!p)return 0;const t=at();return t>=p.total?0:(1-Math.cos(2*Math.PI*t))/2;};
   let iv=null,sent=0;
   Vt.link={sim:true,resp:true,
     write:async b=>{
@@ -9210,7 +9257,7 @@ function vtPractice(){
       const v=new DataView(b.buffer),echo=b[0]===0x4e;
       p={t0:Date.now()+900,total:b[echo?5:4]===0xff?15:b[echo?5:4]+(echo?b[4]:0),kg:echo?15:v.getFloat32(0x58,true)+v.getFloat32(0x5c,true)};
       iv=setInterval(()=>{
-        const n=Math.min(p.total,Math.max(0,Math.floor((Date.now()-p.t0)/2500)));if(n===sent)return;sent=n;
+        const n=Math.min(p.total,Math.max(0,Math.floor(at())));if(n===sent)return;sent=n;
         const r=new DataView(new ArrayBuffer(24));r.setInt32(0,n,true);r.setInt32(4,n,true);r.setUint16(16,Math.min(3,n),true);r.setUint16(20,Math.max(0,n-3),true);
         _vtOnReps(_vtReps(r));
       },100);
@@ -9235,8 +9282,14 @@ function _vtUnlock(){ // iPhone only lets sound start from a tap
 
 /* ── the day's list and log ── */
 const _vtIsOwn=id=>(EX_EQUIP[id]||[]).includes('vitruvian'); // not by name: v_squat is a gym machine
-function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsOwn(id)||_vitDoable(id,H)).sort((a,b)=>(_vtIsOwn(b)-_vtIsOwn(a))||String(EX[a].n).localeCompare(EX[b].n));}
+function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsOwn(id)?_vtStrapOk(id,H):_vitDoable(id,H)).sort((a,b)=>(_vtIsOwn(b)-_vtIsOwn(a))||String(EX[a].n).localeCompare(EX[b].n));}
+// v4.33: Vt.mob = a date while the machine runs that day's mobility routine. Those sets are kept in
+// mob_<date>, not in the gym log, so a rehab set never counts as a gym day.
 function _vtToday(){
+  if(Vt.mob){
+    const m=_mobDay(Vt.mob,false);
+    return{ds:Vt.mob,key:'mob_'+Vt.mob,type:'MOBILITY',dp:null,ids:[...new Set((m?m.ex:[]).map(x=>(MOB_EX[x]||{}).vit).filter(x=>x&&EX[x]))]};
+  }
   const ds=fd(new Date()),key=_vitruvianLogKeyFor(new Date()),dp=(DB.get(DB.pk(getMon(new Date())),null)||[]).find(d=>d.date===ds),extra=key.startsWith('extralog_');
   const type=(extra?dp&&dp.extraGym&&dp.extraGym.type:dp&&dp.type)||'PUSH',ids=(extra?dp&&dp.extraGym&&dp.extraGym.exercises:dp&&dp.exercises)||[];
   return{ds,key,type,dp,ids:ids.filter(id=>EX[id])};
@@ -9246,15 +9299,16 @@ function _vtDayIds(){
   const t=_vtToday(),lg=DB.get(t.key,null),did=(lg&&lg.exercises||[]).filter(e=>EX[e.id]&&(e.sets||[]).some(x=>x.done)).map(e=>e.id);
   return[...new Set([...t.ids,...did])];
 }
-function _vtCan(id){const H=_homeEquip();return H.has('vitruvian')&&!!EX[id]&&(_vtIsOwn(id)||_vitDoable(id,H));}
+function _vtCan(id){const H=_homeEquip();return H.has('vitruvian')&&!!EX[id]&&(_vtIsOwn(id)?_vtStrapOk(id,H):_vitDoable(id,H));}
+const _vtStrapOk=(id,H)=>!(EX_EQUIP[id]||[]).includes('ankle_strap')||H.has('ankle_strap');
 function _vtPlanIds(){return _vtDayIds().filter(_vtCan);}
 // The list follows today's plan: a new day starts over, a swapped exercise is swapped here too,
 // and what you added, moved or removed by hand stays.
 function _vtLoadQ(){
   if(Vt.run)return;
-  const ds=fd(new Date()),pl=_vtPlanIds();
+  const ds=fd(new Date())+(Vt.mob?'|mob':''),pl=_vtPlanIds();
   if(Vt.qDay!==ds){
-    const old=DB.get('vit_queue',null);
+    const old=Vt.mob?null:DB.get('vit_queue',null);
     Vt.q=pl.length?[...pl]:(Array.isArray(old)?old.filter(id=>EX[id]):[]);Vt.i=0;Vt.qDay=ds;Vt.qPlan=pl;
     const n=Vt.q.findIndex(id=>{const p=_vtProg(id);return p.done<p.total;});if(n>0)Vt.i=n;
     return;
@@ -9269,6 +9323,10 @@ function _vtLoadQ(){
 }
 // What today's plan asks for: the coach's sets and reps when it set them, else the usual target.
 function _vtPlanFor(id){
+  if(Vt.mob){
+    const m=(_mobDay(Vt.mob,false)||{ex:[]}).ex.map(x=>MOB_EX[x]).find(x=>x&&x.vit===id),d=/(\d+) × (\d+)(?!\d* ?s)/.exec(m&&m.d||'');
+    if(d)return{sets:+d[1],reps:+d[2],hi:Math.min(30,+d[2]+2),note:''};
+  }
   const t=energyTargets(id,(S.energy||_checkin())||'okay')||{},dp=_vtToday().dp,c=dp&&dp.exPlan&&dp.exPlan[id]||null;
   const reps=c&&parseInt(c.reps)?c.reps:t.reps,n=(String(reps||'').match(/\d+/g)||['10']).map(Number),lo=Math.min(30,Math.max(1,n[0]));
   return{sets:c&&parseInt(c.sets)||t.sets,reps:lo,hi:Math.min(30,Math.max(lo,n[1]||lo)),note:c&&c.note||''};
@@ -9277,7 +9335,7 @@ function _vtPlanFor(id){
 function _vtLastSets(id){
   const m=_vtMach(id),k=EX[id].uni?1:2,near=(a,b)=>Math.abs(a-b)<1.1;
   for(let i=1;i<=45;i++){const ds=fd(addDays(new Date(),-i));
-    for(const key of['log_'+ds,'extralog_'+ds]){
+    for(const key of['log_'+ds,'extralog_'+ds,'mob_'+ds]){
       const le=(DB.get(key,null)||{}).exercises;if(!Array.isArray(le))continue;
       const x=le.filter(e=>e.id===id&&(e.mach||'')===m).flatMap(e=>e.sets||[]).filter(x=>x.done&&x._vk>0&&parseInt(x.r)>0&&x.u===unit()&&(near(x.w,_vtFromKg(x._vk))||near(x.w,_vtFromKg(x._vk*k))));
       if(x.length)return x;
@@ -9297,6 +9355,8 @@ function _vtSuggest(id){
     else{out.reps=Math.min(p.hi,Math.max(p.reps,low+1));out.why=was+(low<p.reps?', so same weight, aim for the full reps.':', so same weight, one more rep.');}
     const e=S.energy||_checkin(),f=Math.min(_returnFactor(),_deloadNow()||e==='tired'||e==='sore'?0.9:1);
     if(f<1){w=Math.max(st,Math.floor(_vtFromKg(kg)*f/st)*st);out.reps=p.reps;out.why=was+(_returnFactor()<1?', lighter after your break.':', a bit lighter today.');}
+    const pain=Vt.mob?(_mobDay(Vt.mob,false)||{}).p0:null;
+    if(pain>=4){w=Math.min(w,Math.max(st,Math.floor(_vtFromKg(kg)*.8/st)*st));out.reps=p.reps;out.why=was+`, lighter because your pain is ${pain} out of 10 today.`;}
     const lim=pr.checked?Math.min(pr.max,VT_KG_MAX):VT_CHECK_KG;
     out.kg=+Math.max(1,Math.min(_vtToKg(w),lim)).toFixed(3);
   }
@@ -9310,14 +9370,31 @@ function vtUse(){
 // Open one exercise of today's session on the machine. Only opens it: nothing loads before Start.
 function vtGo(id){
   if(Vt.run||!_vtCan(id))return;
+  Vt.mob='';
   _vtLoadQ();
   let i=Vt.q.indexOf(id);
   if(i<0){const o=_vtDayIds(),after=Vt.q.findIndex(x=>o.indexOf(x)>o.indexOf(id));i=after<0?Vt.q.length:after;Vt.q.splice(i,0,id);_vtSaveQ();}
   Vt.i=i;Vt.last=null;Vt.note='';_vtOpen();
 }
-function _vtOpen(){document.getElementById('exlog-modal')?.remove();if(S.screen!=='vit')Vt.from=S.screen==='log'||S.screen==='day'?S.screen:'week';go('vit',{_dir:'fwd'});}
+function _vtMobBtn(ds,id,m){
+  const v=(MOB_EX[id]||{}).vit;if(!v||ds!==fd(new Date())||!_vtCan(v))return'';
+  const n=((m.exercises||[]).find(e=>e.id===v)||{sets:[]}).sets.filter(x=>x.done).length;
+  return`<button onclick="vtGoMob('${ds}','${id}')" style="margin-top:7px;border:0;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:8px 11px;cursor:pointer">🏋️ ${(MOB_EX[id]||{}).own?'Add weight on the Vitruvian':'Start on the Vitruvian'}${n?` · ${n} set${n>1?'s':''} done`:''}</button>`;
+}
+// One exercise of today's mobility routine on the machine. Opens it; nothing loads before Start.
+function vtGoMob(ds,id){
+  const v=(MOB_EX[id]||{}).vit;if(Vt.run||!v||!_vtCan(v)||!_mobDay(ds,true))return;
+  document.getElementById('mob-modal')?.remove();
+  if(S.screen!=='vit')Vt.from=S.screen==='day'?'day':'week';
+  Vt.mob=ds;_vtLoadQ();if(!Vt.q.includes(v))Vt.q.push(v);
+  Vt.i=Vt.q.indexOf(v);Vt.last=null;Vt.note='';Vt.ease=null;go('vit',{_dir:'fwd'});
+}
+function vtEase(){const e=Vt.ease;if(Vt.run||!e||_vtSet(e.id).kg<=e.kg)return;_vtPut(e.id,{kg:e.kg});Vt.ease=null;_vtDraw();}
+function vtStrap(){const h=new Set(_homeEquip());h.has('ankle_strap')?h.delete('ankle_strap'):h.add('ankle_strap');h.delete('bodyweight');DB.set('home_equip',[...h]);debouncedSync();_vtDraw();}
+function _vtOpen(){if(!Vt.run&&S.screen!=='vit')Vt.mob='';document.getElementById('exlog-modal')?.remove();if(S.screen!=='vit')Vt.from=S.screen==='log'||S.screen==='day'?S.screen:'week';go('vit',{_dir:'fwd'});}
 function vtBack(){
   const f=Vt.from;
+  if(Vt.mob){const ds=Vt.mob;go(f==='day'&&S.viewDate?'day':'week',{_dir:'back'});if(!Vt.run)Vt.mob='';render();openMob(ds);return;}
   if(f==='log'&&S.activeLog)go('log',{_dir:'back'});
   else if(f==='day'&&S.viewDate)go('day',{_dir:'back'});
   else go('week',{_dir:'back'});
@@ -9331,6 +9408,7 @@ function _vtCardBtn(id,ds,extra){
 }
 // Today's exercises the machine can't do: log them by hand, or swap for one it can.
 function _vtOther(){
+  if(Vt.mob)return[];
   const t=_vtToday(),lg=DB.get(t.key,null);
   return t.ids.filter(id=>!_vtCan(id)).map(id=>{
     const x=(lg&&lg.exercises||[]).filter(e=>e.id===id).flatMap(e=>e.sets||[]),done=x.filter(y=>y.done).length,total=x.length||(parseInt(energyTargets(id,'okay').sets)||3)*(EX[id].uni?2:1);
@@ -9355,7 +9433,7 @@ function _vtSwapTo(id,x){
   doExSwap(id,t.ids.indexOf(id),t.ds,t.type,x);
   _vtLoadQ();const i=Vt.q.indexOf(x);if(i>=0)Vt.i=i;_vtDraw();
 }
-function _vtSaveQ(){DB.set('vit_queue',Vt.q);debouncedSync();}
+function _vtSaveQ(){if(Vt.mob)return;DB.set('vit_queue',Vt.q);debouncedSync();}
 const _vtMach=id=>_vtIsOwn(id)?'':'Vitruvian';
 function _vtFind(lg,id){
   const a=(lg&&lg.exercises||[]).filter(e=>e.id===id),m=_vtMach(id),dn=e=>(e.sets||[]).some(s=>s.done);
@@ -9366,16 +9444,16 @@ function _vtProg(id){
   const s=_vtSet(id),uni=!!EX[id].uni,k=uni?2:1,le=_vtFind(DB.get(_vtToday().key,null),id),done=(le&&le.sets||[]).filter(x=>x.done).length;
   return{total:Math.max(s.sets*k,done),done,uni,side:uni?(done%2?'R':'L'):'',no:Math.floor(done/k)+1,of:Math.max(s.sets,Math.ceil(done/k))};
 }
-function _vtLogSet(id,s,reps){
+function _vtLogSet(id,s,reps,kg=s.kg,drops=[]){
   const t=_vtToday();
-  let lg=DB.get(t.key,null)||_freshLog(t.ds,t.type,t.ids,S.energy);
+  let lg=DB.get(t.key,null)||(Vt.mob?_mobDay(t.ds,true):null)||(Vt.mob?{ex:[],done:[],p0:null,p1:null}:_freshLog(t.ds,t.type,t.ids,S.energy));
   if(!Array.isArray(lg.exercises))lg.exercises=[];
   const mach=_vtMach(id);let le=_vtFind(lg,id);
   if(!le){le={id,sets:[]};lg.exercises.push(le);}
   if(!Array.isArray(le.sets))le.sets=[];
   le.mach=mach;
   const uni=!!EX[id].uni,k=uni?2:1,echo=s.mode==='echo';
-  const w=echo?'':String(_vtFromKg(s.kg*(_vtPrefs().total&&!uni?2:1)));
+  const w=echo?'':String(_vtFromKg(kg*(_vtPrefs().total&&!uni?2:1)));
   let done=le.sets.filter(x=>x.done).length;
   while(le.sets.length<Math.max(s.sets*k,done+1))le.sets.push({w:'',r:'',done:false,u:unit()});
   while(le.sets.length>Math.max(s.sets*k,done+1)&&!le.sets[le.sets.length-1].done)le.sets.pop();
@@ -9383,18 +9461,22 @@ function _vtLogSet(id,s,reps){
   const si=le.sets.findIndex(x=>!x.done),st=le.sets[si],was=JSON.parse(JSON.stringify(st));
   delete st._ai;delete st._tgt;
   Object.assign(st,{w,r:String(reps),done:true,u:unit(),_edited:true,_vit:s.mode});
-  if(echo)delete st._vk;else st._vk=s.kg;
+  if(echo)delete st._vk;else st._vk=kg;
+  if(drops.length)st._drops=drops.map(x=>({kg:x.kg,r:x.r}));else delete st._drops;
   const store=mach?'prs_mach':'prs',pk=mach?id+'@'+mach:id,pr=(DB.get(store,{})||{})[pk]||null;
+  const mob=Vt.mob?(lg.ex||[]).filter(x=>(MOB_EX[x]||{}).vit===id):[],full=le.sets.filter(x=>x.done).length>=s.sets*k;
+  if(Vt.mob&&full)lg.done=[...new Set([...(lg.done||[]),...mob])]; // ticks it in the routine
   DB.set(t.key,lg);if(S.activeLogKey===t.key)S.activeLog=lg;
-  if(w)checkPR(id,parseFloat(w),reps,mach);
-  Vt.last={id,reps,w,mode:s.mode,key:t.key,si,mach,was,store,pk,pr};Vt.saved++;
+  if(w&&!Vt.mob)checkPR(id,parseFloat(w),reps,mach);
+  Vt.last={id,reps,w,mode:s.mode,key:t.key,si,mach,was,store:Vt.mob?'':store,pk,pr,drops,mob};if(!Vt.mob)Vt.saved++;
   debouncedSync();
 }
 function vtUndoSet(){
   const u=Vt.last;if(!u||!u.key||Vt.run)return;
   const lg=DB.get(u.key,null),le=lg&&(lg.exercises||[]).find(e=>e.id===u.id&&(e.mach||'')===u.mach);
-  if(le&&le.sets[u.si]){le.sets[u.si]=u.was;DB.set(u.key,lg);if(S.activeLogKey===u.key)S.activeLog=lg;}
-  const m=DB.get(u.store,{})||{};if(u.pr)m[u.pk]=u.pr;else delete m[u.pk];DB.set(u.store,m);
+  if(le&&le.sets[u.si]){le.sets[u.si]=u.was;if(u.mob&&u.mob.length)lg.done=(lg.done||[]).filter(x=>!u.mob.includes(x));DB.set(u.key,lg);if(S.activeLogKey===u.key)S.activeLog=lg;}
+  if(u.store){const m=DB.get(u.store,{})||{};if(u.pr)m[u.pk]=u.pr;else delete m[u.pk];DB.set(u.store,m);}
+  Vt.ease=null;
   Vt.last=null;Vt.saved=Math.max(0,Vt.saved-1);restStop();debouncedSync();_vtDraw();showToast('Set taken out of the log');
 }
 
@@ -9413,13 +9495,20 @@ function _vtStill(bottom){
     return l.length?Math.max(0,Math.ceil(Math.min(...l))):null;
   };
 }
+// Losing speed: the last two lifts took 1.5 times your best early one, or the last one twice.
+function _vtSlow(l){
+  if(l.length<3)return false;
+  const b=Math.min(l[0],l[1]),a=l[l.length-1],c=l[l.length-2];
+  return b>=200&&(a>=b*2||(l.length>=4&&a>=b*1.5&&c>=b*1.5));
+}
+function vtLighterNow(){const R=Vt.run;if(R&&R.phase==='lift'&&R.warm>=VT_WARM&&!R.stop){R.ask=true;_vtLive();}}
 async function vtStart(){
   if(Vt.run)return;
   const id=Vt.q[Vt.i];if(!id)return;
   const s=_vtSet(id),why=_vtBlock(s);if(why){showToast(why,'var(--amb)');return;}
   _vtUnlock();restStop();Vt.last=null;Vt.note='';Vt.edit=false;
   const link=Vt.link,pr=_vtProg(id);
-  const R=Vt.run={id,s,phase:'count',left:_vtPrefs().count,warm:0,reps:0,pos:0,load:0,still:null,stop:'',weak:false,pr};
+  const R=Vt.run={id,s,phase:'count',left:_vtPrefs().count,warm:0,reps:0,pos:0,load:0,still:null,stop:'',weak:false,pr,kg:s.kg,stages:[],ask:false,lifts:[],slowAt:0,mob:Vt.mob};
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{Vt.wake=w;if(!Vt.run)_vtUnwake();}).catch(()=>{});}catch(_){}
   _vtDraw();window.scrollTo(0,0);
   _vtSay(`${EX[id].n}. ${pr.uni?(pr.side==='L'?'Left side. ':'Right side. '):''}Get ready.`);
@@ -9431,33 +9520,72 @@ async function vtStart(){
     Vt.reps=null;Vt.repsOn=0;sent=true;
     await _vtWrite(_vtInit(),link);await _vtWait(50);
     if(R.stop)return;
-    if(!link.sim)_vtMark(s.mode==='echo'?-1:s.kg);
-    await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(s.reps,VT_WARM,s.amrap,s.mode,s.kg,s.prog),link);
-    Vt.repsOn=Date.now()+100;await _vtWait(100);
+    const help=_vtHelp(s),canDrop=_vtHelpOk(s);let left=_vtHelpN(s),base=0; // base: reps done at earlier weights
+    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp;
+    const load=async()=>{
+      if(!link.sim)_vtMark(s.mode==='echo'?-1:R.kg);
+      await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(R.goal,VT_WARM,s.amrap,s.mode,R.kg,s.prog),link);
+      Vt.repsOn=Date.now()+100;await _vtWait(100);
+      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;
+      R.stages.push({kg:R.kg,r:0});
+    };
+    // Lighter: let go first, then send the lower weight. A stop pressed meanwhile always wins.
+    const lighter=async why=>{
+      const kg=_vtLighter(R.kg,why==='ask'?10:help==='drop'?s.dp:10);
+      const goal=help==='drop'&&why!=='ask'?s.reps:s.reps-R.reps;
+      if(!canDrop||kg==null||R.stages.length>5||(!s.amrap&&goal<1))return false;
+      Vt.repsOn=0;Vt.reps=null;
+      await _vtWrite(_vtInit(),link);
+      R.warm=0;R.lifts=[];R.pos=0;R.ask=false;R.still=null;base=R.reps;R.kg=kg;R.goal=goal;
+      _vtDraw();_vtSay(`${why==='done'?'Drop.':'Lighter.'} ${_vtW(kg)}. Three light reps`);
+      await _vtWait(400);
+      if(R.stop)return true;
+      await load();return true;
+    };
+    R.goal=s.reps;await load();
     _vtSay('Three light reps first');
-    let lo=1e9,hi=-1e9,seen=null,up0=null,good=Date.now(),bad=0,at=null,since=Date.now();const still=_vtStill(s.amrap),t0=Date.now();
     while(!R.stop){
       const rc=Vt.reps;
       if(rc&&rc!==seen){
-        let w=R.warm,n=R.reps;
+        let w=R.warm,n=R.reps-base;
         if(rc.legacy){const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
         else{w=Math.min(VT_WARM,rc.rom);n=w>=VT_WARM?rc.set:0;}
-        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay('Full weight now');}
-        if(n>R.reps)_vtSay(!s.amrap&&n===s.reps-1?`${n}. One more`:String(n));
-        R.warm=w;R.reps=n;seen=rc;
-        if(!s.amrap&&n>=s.reps){R.stop='done';break;}
+        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Full weight now');}
+        if(base+n>R.reps)_vtSay(!s.amrap&&n===R.goal-1?`${base+n}. One more`:String(base+n));
+        R.warm=w;R.reps=base+n;R.stages[R.stages.length-1].r=n;seen=rc;
+        if(!s.amrap&&n>=R.goal){
+          if(help==='drop'&&left>0){left--;if(await lighter('done'))continue;}
+          R.stop=R.stop||'done';break;
+        }
       }
       let sm=null;
       try{sm=_vtSample(await _vtOp(()=>link.read(),1500));}catch(_){}
       const now=Date.now();
       if(sm){
         good=now;bad=0;const p=Math.max(sm.a,sm.b);lo=Math.min(lo,p);hi=Math.max(hi,p);
+        const wide=hi-lo>=50;
         R.pos=hi-lo>20?(p-lo)/(hi-lo):0;R.load=Math.max(sm.la,sm.lb);
         if(at==null||Math.abs(p-at)>15){at=p;since=now;}
-        // Any time: 20 s in one spot. Light reps: 90 s in all, also when the reps aren't being counted.
-        const a=still(p,now),warm=R.warm>=VT_WARM,idle=Math.max(0,Math.ceil(Math.min(20-(now-since)/1000,warm?99:90-(now-t0)/1000)));
+        const warm=R.warm>=VT_WARM;
+        // How long each full-weight lift takes, from 20% to 80% of the way up.
+        if(prev&&wide&&R.pos>prev.x){
+          const cross=c=>prev.t+(now-prev.t)*(c-prev.x)/(R.pos-prev.x);
+          if(prev.x<.2&&R.pos>=.2)tUp=cross(.2);
+          if(tUp&&prev.x<.8&&R.pos>=.8){if(warm){R.lifts.push(cross(.8)-tUp);if(!R.slowAt&&_vtSlow(R.lifts))R.slowAt=R.reps+1;}tUp=0;}
+        }
+        if(wide)prev={x:R.pos,t:now};
+        if(canDrop&&warm&&!R.stop){
+          const held=now-since,stuck=wide&&R.pos>.1&&R.pos<.85&&held>=3000,down=wide&&R.pos<=.1,more=s.amrap||R.goal-(R.reps-base)>=2;
+          let why='';
+          if(R.ask){if(down||held>=1000)why='ask';}
+          else if(left>0&&help==='spot'){if(stuck)why='stuck';else if(down&&more&&_vtSlow(R.lifts))why='slow';}
+          else if(left>0&&help==='drop'){if(stuck||(down&&held>=2500))why='stuck';}
+          if(why){if(why!=='ask')left--;if(await lighter(why))continue;R.ask=false;}
+        }
+        // Any time: 20 s in one spot (10 s after a drop). Light reps: 90 s in all, also when the reps aren't being counted.
+        const a=still(p,now),idle=Math.max(0,Math.ceil(Math.min((base&&!warm?10:20)-(now-since)/1000,warm?99:90-(now-t0)/1000)));
         R.still=warm&&a!=null?Math.min(a,idle):idle<=7?idle:null;
-        if(R.still===0){R.stop=warm?'still':'warm';break;}
+        if(R.still===0){R.stop=warm||base?'still':'warm';break;}
       }else{bad++;if(bad>=5&&now-good>7500){R.stop='signal';break;}}
       R.weak=now-good>3000;
       _vtLive();
@@ -9466,7 +9594,7 @@ async function vtStart(){
   }catch(e){R.stop=R.stop||'error';Vt.err=String(e&&e.message||e);}
   finally{
     Vt.repsOn=0;
-    if(sent){R.phase='release';if(!(await _vtRelease()))R.stop=R.stop||'error';else try{await _vtCheckLoad(s.mode==='echo'?-1:s.kg,link);}catch(_){}}
+    if(sent){R.phase='release';if(!(await _vtRelease()))R.stop=R.stop||'error';else try{await _vtCheckLoad(s.mode==='echo'?-1:R.kg,link);}catch(_){}}
     Vt.run=null;_vtUnwake();
     _vtFinish(R,link);
   }
@@ -9480,18 +9608,26 @@ function _vtStop(why){
   _vtDraw();
 }
 function _vtFinish(R,link){
-  const n=R.reps,s=R.s,T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the light reps were not finished',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
+  const n=R.reps,s=R.s,sg=R.stages.filter(x=>x.r>0),first=sg[0]||{kg:s.kg,r:n},drops=sg.slice(1);Vt.ease=null;
+  const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the light reps were not finished',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
   Vt.note=R.stop==='done'?'':(T[R.stop]||'');
   if(n>0){
-    if(link.sim){Vt.last={id:R.id,reps:n,w:s.mode==='echo'?'':String(_vtFromKg(s.kg)),mode:s.mode,sim:true};}
+    if(link.sim){Vt.last={id:R.id,reps:first.r,w:s.mode==='echo'?'':String(_vtFromKg(first.kg)),mode:s.mode,sim:true,drops};}
     else{
-      _vtLogSet(R.id,s,n);
+      _vtLogSet(R.id,s,first.r,first.kg,drops);
       if(!_vtPrefs().checked&&!Vt.pendingStop&&!Vt.heavy){const p=_vtPrefs();p.checked=true;DB.set('vit_prefs',p);debouncedSync();}
+    }
+    // Struggled at a fixed weight: offer a lighter next set. Only a tap changes it.
+    const short=!s.amrap&&n<s.reps&&(R.stop==='still'||R.stop==='you'),slow=!s.amrap&&R.slowAt&&s.reps-R.slowAt>=2;
+    if(s.mode!=='echo'&&!s.prog&&(short||slow||(drops.length&&_vtHelp(s)==='spot'))){
+      const k=_vtLighter(s.kg,10);
+      if(k)Vt.ease={id:R.id,kg:k,why:short?`You got ${n} of ${s.reps} reps.`:slow?`Your reps slowed down a lot from rep ${R.slowAt}.`:'The weight had to come down during that set.'};
     }
     // next: same exercise until its sets are done, then the next one with sets left
     let nx=Vt.i;
     if(!link.sim&&_vtProg(R.id).done>=_vtProg(R.id).total){nx=-1;for(let k=1;k<Vt.q.length;k++){const j=(Vt.i+k)%Vt.q.length,p=_vtProg(Vt.q[j]);if(p.done<p.total){nx=j;break;}}}
-    if(nx<0){
+    if(nx<0&&Vt.mob){Vt.note='Vitruvian part done. Go back to your routine for the rest.';_vtSay('Vitruvian part done.');}
+    else if(nx<0){
       const o=_vtOther().filter(x=>x.done<x.total);
       Vt.note=o.length?`Vitruvian sets done. Still in today's plan: ${o.map(x=>EX[x.id].n).join(', ')}.`:'All sets done. Tap Finish workout when you are ready.';
       _vtSay(o.length?'Vitruvian sets done.':'All sets done. Nice work.');
@@ -9503,6 +9639,7 @@ function _vtFinish(R,link){
     }
   }else if(R.phase!=='count'&&R.stop!=='you')_vtSay('Set stopped');
   _vtDraw();
+  if(R.mob&&S.screen!=='vit')render();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&Vt.run)_vtStop('hidden');});
 window.addEventListener('pagehide',()=>{if(Vt.run)_vtStop('hidden');});
@@ -9574,11 +9711,12 @@ function _vitEntryHtml(){
 }
 function rVit(){
   return`<div class="screen vtx">
-<div class="day-hdr"><button class="back-btn" onclick="vtBack()">← Back</button><div class="day-hdr-r">🏋️ Vitruvian</div></div>
+<div class="day-hdr"><button class="back-btn" onclick="vtBack()">← Back</button><div class="day-hdr-r">🏋️ Vitruvian${Vt.mob?' · mobility':''}</div></div>
 <div id="vtx-body"></div></div>`;
 }
 function _vtBtn(on,call,label){return`<button class="vtx-b${on?' on':''}" onclick="${call}">${label}</button>`;}
 function _vtDraw(){
+  if(S.screen!=='vit'&&!Vt.run)Vt.mob='';
   _vtStopBtn();
   const en=document.getElementById('vtx-entry');if(en)en.innerHTML=_vitEntryHtml();
   const el=document.getElementById('vtx-body');if(!el||S.screen!=='vit')return;
@@ -9597,7 +9735,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
     const s=_vtSet(id),pr=_vtProg(id),m=VT_MODES[s.mode],why=_vtBlock(s),echo=s.mode==='echo',top=s.kg+s.prog*(s.reps-1);
     const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'',plan=_vtPlanFor(id),sg=pr.done?null:_vtSuggest(id);
     const st=(k,label,val)=>`<div class="vtx-st"><div class="vtx-s">${label}</div><div style="display:flex;align-items:center;gap:6px"><button class="vtx-pm" onclick="vtNudge('${k}',-1)" aria-label="Less ${label}">−</button><b style="flex:1;text-align:center;font-size:17px;white-space:nowrap">${val}</b><button class="vtx-pm" onclick="vtNudge('${k}',1)" aria-label="More ${label}">+</button></div></div>`;
-    main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}</div>`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
+    main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}${(Vt.last.drops||[]).length?', then '+_vtDropsTxt(Vt.last.drops):''}</div>`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
 <div class="vtx-c">
   <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
   <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
@@ -9606,6 +9744,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   ${last.length?`<div class="vtx-s">Last time: ${last.slice(0,6).map(x=>`${x.w?_esc(x.w)+'×':''}${_esc(x.r)}`).join(', ')}</div>`:''}
   ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><div style="flex:1;text-align:center"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div></div><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div>`}
   ${sg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(124,58,237,.08)"><div style="flex:1;min-width:0;font-size:13px"><b>Today's target: ${sg.sets} × ${sg.reps}${sg.kg!=null?` at ${_vtW(sg.kg)} per cable`:''}</b>${sg.why?`<div class="vtx-s">${_esc(sg.why)}</div>`:''}</div>${_vtBtn(1,'vtUse()','Use')}</div>`:''}
+  ${Vt.ease&&Vt.ease.id===id&&pr.done<pr.total&&s.kg>Vt.ease.kg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(245,158,11,.1)"><div style="flex:1;min-width:0;font-size:13px"><b>Next set lighter: ${_vtW(Vt.ease.kg)} per cable</b><div class="vtx-s">${_esc(Vt.ease.why)}</div></div>${_vtBtn(1,'vtEase()','Use')}</div>`:''}
   ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
   <button class="btn btn-p" style="margin-top:12px;font-size:18px;padding:17px;${why?'opacity:.45':''}" onclick="vtStart()">▶ Start set${pr.done>=pr.total?' (extra)':''}</button>
   <div class="vtx-g">${st('reps',s.amrap?'Reps (off)':'Reps',s.amrap?'Max':s.reps)}${st('sets',EX[id].uni?'Sets each side':'Sets',s.sets)}${st('rest','Rest',`${Math.floor(s.rest/60)}:${String(s.rest%60).padStart(2,'0')}`)}${echo?'':st('prog','Change per rep',s.prog?`${s.prog>0?'+':'−'}${unit()==='kg'?Math.abs(s.prog):Math.round(Math.abs(s.prog)/0.45359237*10)/10} ${unit()==='kg'?'kg':'lb'}`:'Off')}</div>
@@ -9613,38 +9752,51 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   <div class="vtx-s" style="margin-top:12px">Mode</div><div class="vtx-w">${Object.keys(VT_MODES).map(k=>_vtBtn(s.mode===k,`vtOpt('mode','${k}')`,VT_MODES[k].n)).join('')}</div><div class="vtx-s">${m.d}</div>
   ${echo?`<div class="vtx-s" style="margin-top:10px">Level</div><div class="vtx-w">${Object.keys(VT_ECHO).map(k=>_vtBtn(s.echo===k,`vtOpt('echo','${k}')`,VT_ECHO[k].n)).join('')}</div><div class="vtx-s" style="margin-top:10px">Weight on the way down</div><div class="vtx-w">${[50,75,100,125].map(k=>_vtBtn(s.ecc===k,`vtOpt('ecc',${k})`,k+'%')).join('')}</div>`:''}
   <div class="vtx-w" style="margin-top:10px">${_vtBtn(s.amrap,`vtOpt('amrap',${!s.amrap})`,(s.amrap?'✓ ':'')+'As many reps as I can')}</div>
+  ${_vtHelpHtml(s)}
 </div>`;
   }
   const setOpen=!!(document.getElementById('vtx-set')||{}).open,other=_vtOther(),lgT=DB.get(_vtToday().key,null),any=Vt.saved||(lgT&&!lgT.completed&&(lgT.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done)));
-  el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">Today's list</b>${_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
-${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
+  el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">${Vt.mob?"Today's mobility routine":"Today's list"}</b>${Vt.mob?'':_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
+${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}${_vtHelp(s)==='off'?'':' · '+VT_HELP[s.help]}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
 <div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${_vtBtn(0,'vtReload()',"Use today's plan")}</div></div>
 ${other.length?`<div class="vtx-c"><b>Not on the Vitruvian</b><div class="vtx-s" style="margin-bottom:8px">Also in today's plan. Log them by hand, or swap for one the machine can do.</div>${other.map(o=>`<div class="vtx-row"><span style="flex:1;min-width:0"><b>${_esc(EX[o.id].n)}</b><br><span class="vtx-s">${o.done>=o.total?'✅ Done':`${o.done}/${o.total} sets`}</span></span>${_vtBtn(0,`vtLog('${o.id}')`,'Log')}${o.done?'':_vtBtn(0,`vtSwap('${o.id}')`,'Swap')}</div>`).join('')}</div>`:''}
-${any?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
+${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()">Back to my routine</button>`:any?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
 <details class="vtx-c" id="vtx-set"${setOpen?' open':''}><summary style="cursor:pointer;font-weight:700">Settings and safety</summary>
   <div style="display:flex;align-items:center;gap:8px;margin-top:12px"><span style="flex:1;font-size:13px">Never go above<br><span class="vtx-s">per cable, for every exercise</span></span><button class="vtx-pm" onclick="vtMax(-1)" aria-label="Lower limit">−</button><b style="min-width:64px;text-align:center">${_vtW(p.max)}</b><button class="vtx-pm" onclick="vtMax(1)" aria-label="Raise limit">+</button></div>
   <div class="vtx-s" style="margin-top:12px">Countdown before the weight comes on</div><div class="vtx-w">${[3,5,10,15].map(n=>_vtBtn(p.count===n,`vtPref('count',${n})`,n+' s')).join('')}</div>
   <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
   <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
+  <div class="vtx-w">${_vtBtn(_homeEquip().has('ankle_strap'),'vtStrap()',(_homeEquip().has('ankle_strap')?'✓ ':'')+'I have an ankle strap')}</div><div class="vtx-s">Adds hip and knee exercises done with a strap on the ankle.</div>
   <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds (20 in the light reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
+}
+function _vtHelpHtml(s){
+  if(s.mode==='echo'||s.mode==='ecc')return'';
+  const T='<div class="vtx-s" style="margin-top:12px">When I get tired</div>';
+  if(s.prog)return T+'<div class="vtx-s">Set "Change per rep" to Off to use the spotter or drop sets.</div>';
+  if(!_vtHelpOk(s))return T+'<div class="vtx-s">The spotter and drop sets unlock after your first light set on the machine.</div>';
+  const h=_vtHelp(s),a=[];let k=s.kg;for(let i=0;h==='drop'&&i<_vtHelpN(s);i++){k=_vtLighter(k,s.dp);if(!k)break;a.push(_vtW(k));}
+  return T+`<div class="vtx-w">${Object.keys(VT_HELP).map(x=>_vtBtn(h===x,`vtOpt('help','${x}')`,VT_HELP[x])).join('')}</div>
+  <div class="vtx-s">${h==='spot'?'If your reps get much slower or you get stuck, the weight comes down 10%, up to 3 times, and you finish your reps.':h==='drop'?`When your reps are done, or you can't go on: ${a.length?'down to '+a.join(', then '):'this weight is too light to drop'}, ${s.amrap?'as many reps as you can':s.reps+' reps'} each time.`:'The weight stays the same until you stop. You can still tap Lighter during a set.'}${h!=='off'?' Each change starts with three light reps.':''}</div>
+  ${h==='drop'?`<div class="vtx-w">${[10,20,30].map(n=>_vtBtn(s.dp===n,`vtOpt('dp',${n})`,n+'% lighter')).join('')}</div><div class="vtx-w">${[1,2,3].map(n=>_vtBtn(s.dn===n,`vtOpt('dn',${n})`,n+(n>1?' drops':' drop'))).join('')}</div>`:''}`;
 }
 function _vtRunHtml(){
   const R=Vt.run,s=R.s;
   return`<div style="text-align:center;padding-bottom:120px"><div class="vtx-s">Set ${R.pr.no} of ${R.pr.of}${R.pr.uni?` · <b style="color:var(--al)">${R.pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
 <div style="font-size:20px;font-weight:800">${_esc(EX[R.id].n)}</div>
-<div style="font-size:14px;color:var(--t2);margin-bottom:12px">${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:`${_vtW(s.kg)} per cable`} · ${VT_MODES[s.mode].n==='Echo'?'':VT_MODES[s.mode].n+' · '}${s.amrap?'as many as you can':s.reps+' reps'}</div>
+<div style="font-size:14px;color:var(--t2);margin-bottom:12px">${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:`<b>${_vtW(R.kg)}</b> per cable`} · ${VT_MODES[s.mode].n==='Echo'?'':VT_MODES[s.mode].n+' · '}${s.amrap?'as many as you can':s.reps+' reps'}</div>
 <div style="display:flex;justify-content:center;gap:22px;align-items:stretch"><div style="min-width:170px"><div id="vtx-n" style="font-size:112px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums"></div><div id="vtx-t" style="font-size:16px;font-weight:700;min-height:44px"></div></div>
 <div style="width:30px;height:180px;border-radius:15px;background:var(--s2);position:relative;overflow:hidden" aria-hidden="true"><div id="vtx-p" style="position:absolute;left:0;right:0;bottom:0;background:var(--acc);height:0;transition:height .12s linear"></div></div></div>
-<div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div></div>`;
+<div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div>${_vtHelpOk(s)?'<button id="vtx-li" class="vtx-b" style="margin-top:14px;min-width:170px;min-height:54px;font-size:16px" onclick="vtLighterNow()">Lighter</button>':''}</div>`;
 }
 function _vtLive(){
   const R=Vt.run,$=i=>document.getElementById(i);if(!R||!$('vtx-n'))return;
   const c=R.phase==='count',w=!c&&R.warm<VT_WARM;
   $('vtx-n').textContent=c?R.left:w?R.warm:R.reps;
   $('vtx-n').style.color=c?'var(--amb)':w?'var(--t2)':'var(--txt)';
-  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Light rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}: full range`:R.s.amrap?'reps':`of ${R.s.reps} reps`;
+  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Light rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}: full range`:R.s.amrap?'reps':`of ${(R.goal||R.s.reps)+(R.reps-((R.stages[R.stages.length-1]||{}).r||0))} reps`;
   $('vtx-t').style.color=R.weak||R.still!=null?'var(--amb)':'var(--t2)';
   $('vtx-p').style.height=Math.round(R.pos*100)+'%';
+  if($('vtx-li')){$('vtx-li').style.visibility=c||w?'hidden':'visible';$('vtx-li').textContent=R.ask?'Lower it…':'Lighter';}
   $('vtx-l').textContent=c?'':`Cable load now: ${_vtW(R.load)}`;
 }
 // Lives outside the page content, so a redraw can never take it away under your finger.
@@ -11635,23 +11787,34 @@ const MOB_OWN={
   mv_airplane: {own:1,vid:'07-Hip-Airplane-Rotation-Stability.mp4',n:'Hip Airplane',a:['hip','knee'],k:'act',d:'2 × 5 each side, slow',eq:[],eqL:'None',p:'Rotation and single-leg stability'},
   mv_psoas:    {own:1,vid:'08-Psoas-Stretch-Hip-Flexor-Release.mp4',n:'Psoas Hip Flexor Stretch',a:['hip','back'],k:'stretch',d:'hold 45 s each side',eq:[],eqL:'Wall or bench',p:'Psoas and hip flexor release'},
   mv_kbshift:  {own:1,vid:'09-Kettlebell-Weight-Shift-Squat-Mobility.mp4',n:'Kettlebell Weight Shift',a:['hip','ankle'],k:'mob',d:'2 × 10 shifts',eq:['kettlebell'],eqL:'Kettlebell or dumbbell',p:'Bottom-squat mobility'},
-  mv_slbridge: {own:1,vid:'10-Single-Leg-Bridge-With-Band.mp4',n:'Single Leg Bridge with Band',a:['knee','hip'],k:'str',d:'2 × 10 each side',eq:['band|mini_band'],eqL:'Resistance band',p:'Glute and hamstring strength for knee stability'},
+  mv_slbridge: {own:1,vit:'vr_sl_bridge',vid:'10-Single-Leg-Bridge-With-Band.mp4',n:'Single Leg Bridge with Band',a:['knee','hip'],k:'str',d:'2 × 10 each side',eq:['band|mini_band'],eqL:'Resistance band',p:'Glute and hamstring strength for knee stability'},
   mv_dnsstar:  {own:1,vid:'11-DNS-Star.mp4',n:'DNS Star',a:['knee','hip','back'],k:'act',d:'2 × 5 each side',eq:[],eqL:'None (bodyweight)',p:'Core and hip stability for knee alignment'},
-  mv_cossack:  {own:1,vid:'12-Cossack-Squat.mp4',n:'Cossack Squat',a:['knee','hip'],k:'mob',d:'2 × 6 each side',eq:[],eqL:'None',p:'Hip and knee mobility, adductor stretch'},
+  mv_cossack:  {own:1,vit:'vr_cossack',vid:'12-Cossack-Squat.mp4',n:'Cossack Squat',a:['knee','hip'],k:'mob',d:'2 × 6 each side',eq:[],eqL:'None',p:'Hip and knee mobility, adductor stretch'},
   mv_touchdown:{own:1,vid:'13-Touchdown-Squat.mp4',n:'Touchdown Squat',a:['knee'],k:'str',d:'2 × 8 each side',eq:[],eqL:'None',p:'Single-leg knee control and strength'},
-  mv_slsquat:  {own:1,vid:'14-Single-Leg-Squat.mp4',n:'Single Leg Squat',a:['knee'],k:'str',d:'2 × 6-8 each side',eq:[],eqL:'None (chair optional)',p:'Knee and quad strength'},
+  mv_slsquat:  {own:1,vit:'vr_sl_squat',vid:'14-Single-Leg-Squat.mp4',n:'Single Leg Squat',a:['knee'],k:'str',d:'2 × 6-8 each side',eq:[],eqL:'None (chair optional)',p:'Knee and quad strength'},
   mv_cac:      {own:1,vid:'15-CAC-Squat.mp4',n:'CAC Squat',a:['knee'],k:'str',d:'2 × 10',eq:[],eqL:'None',p:'Knee-friendly squat pattern'},
-  mv_curtsy:   {own:1,vid:'16-Curtsy-Squat.mp4',n:'Curtsy Squat',a:['knee','hip'],k:'str',d:'2 × 10 each side',eq:[],eqL:'None',p:'Knee and glute med strength'},
+  mv_curtsy:   {own:1,vit:'vr_curtsy',vid:'16-Curtsy-Squat.mp4',n:'Curtsy Squat',a:['knee','hip'],k:'str',d:'2 × 10 each side',eq:[],eqL:'None',p:'Knee and glute med strength'},
   mv_spanish:  {own:1,vid:'17-Spanish-Squat.mp4',n:'Spanish Squat',a:['knee'],k:'str',v:'spanish',d:'3 × 30-45 s hold',eq:['band|bench'],eqL:'Resistance band (or bench)',p:'Quad and knee strength (patellar tendon)'},
   mv_ankle:    {own:1,vid:'18-Ankle-Mobility.mp4',n:'Ankle Mobility (dorsiflexion)',a:['ankle','knee'],k:'mob',v:'ankledf',d:'2 × 10 each side',eq:[],eqL:'Resistance band (or wall)',p:'Ankle mobility for knee pain'},
 };
 // Ready-made days from your clips (loosen, wake up, strengthen, stretch order)
 const MOB_PRESETS=[
+  {id:'p_vit',name:'🏋️ Vitruvian hip + knee',ex:['mv_ankle','mv_9090','mvt_goblet','mv_cossack','mvt_slrdl','mvt_abd','mvt_flex','mv_slsquat','mvt_hamcurl','mv_pigeon']},
   {id:'p_hip',name:'Hip reset',ex:['mv_capsule','mv_distract','mv_9090','mv_kbshift','mv_goblet','mv_airplane','mv_box','mv_psoas','mv_pigeon']},
   {id:'p_knee',name:'Knee strength',ex:['mv_ankle','mv_dnsstar','mv_slbridge','mv_cac','mv_touchdown','mv_curtsy','mv_spanish','mv_slsquat']},
   {id:'p_both',name:'Hip + knee',ex:['mv_capsule','mv_9090','mv_ankle','mv_airplane','mv_slbridge','mv_spanish','mv_cossack','mv_pigeon']},
 ];
 const MOB_EX={
+  // v4.33: light cable work on the Vitruvian (vit = the exercise the machine runs)
+  mvt_goblet:   {vit:'vr_goblet',n:'Vitruvian goblet squat',a:['hip','knee'],k:'str',d:'2 × 10',eq:['vitruvian'],c:'Both handles at your chest, heels down, slow on the way down. Only as deep as feels fine.'},
+  mvt_slrdl:    {vit:'vr_sl_rdl',n:'Vitruvian single-leg RDL',a:['hip','knee','back'],k:'str',d:'2 × 8 each side',eq:['vitruvian'],c:'Soft knee, hips back and square, flat back. Touch a wall for balance.'},
+  mvt_latlunge: {vit:'vr_lat_lunge',n:'Vitruvian lateral lunge',a:['hip','knee'],k:'str',d:'2 × 8 each side',eq:['vitruvian'],c:'Step to the side, hips back, knee over the toes, push back to standing.'},
+  mvt_calf:     {vit:'v_calf',n:'Vitruvian calf raise',a:['ankle','knee'],k:'str',d:'2 × 12',eq:['vitruvian'],c:'Handles at your sides, up onto your toes, pause, 3 seconds down.'},
+  mvt_abd:      {vit:'vr_hip_abd',n:'Vitruvian hip abduction',a:['hip','knee'],k:'act',d:'2 × 12 each side',eq:['vitruvian','ankle_strap'],c:'Ankle strap, hold on to something solid. Leg out to the side without leaning.'},
+  mvt_add:      {vit:'vr_hip_add',n:'Vitruvian hip adduction',a:['hip'],k:'act',d:'2 × 12 each side',eq:['vitruvian','ankle_strap'],c:'Ankle strap, hold on to something solid. Pull the leg in, let it out slowly.'},
+  mvt_flex:     {vit:'vr_hip_flex',n:'Vitruvian standing knee raise',a:['hip'],k:'act',d:'2 × 10 each side',eq:['vitruvian','ankle_strap'],c:'Ankle strap, hold on to something solid. Knee to hip height without leaning back.'},
+  mvt_ext:      {vit:'vr_hip_ext',n:'Vitruvian standing kickback',a:['hip','back'],k:'act',d:'2 × 12 each side',eq:['vitruvian','ankle_strap'],c:'Ankle strap. Squeeze the glute to take the leg back, small range, no arching.'},
+  mvt_hamcurl:  {vit:'vr_ham_curl',n:'Vitruvian standing leg curl',a:['knee'],k:'str',d:'2 × 10 each side',eq:['vitruvian','ankle_strap'],c:'Ankle strap, thighs level, heel up behind you, slow on the way down.'},
   m_hip_9090:   {v:'9090',n:'90/90 hip switches',a:['hip'],k:'mob',d:'2 × 8 each side',eq:['mat'],c:'Sit tall with both knees bent to one side, then rotate both knees to the other side slowly. Use your hands behind you if you need to.'},
   m_hip_cars:   {n:'Hip circles (CARs)',a:['hip'],k:'mob',d:'5 slow circles each way, each leg',eq:[],c:'Hold a wall. Lift the knee and draw the biggest slow circle you can with it without your pelvis moving.'},
   m_adductor:   {n:'Adductor rock-back',a:['hip'],k:'mob',d:'2 × 10',eq:['mat'],c:'On hands and knees with one leg straight out to the side, sit your hips back slowly until you feel the inner thigh, then return.'},
@@ -11714,7 +11877,7 @@ const MOB_EX={
 };
 Object.assign(MOB_EX,MOB_OWN); // v4.13
 // a kit item 'a|b' is either; your gym kettlebell at home counts too
-function _mobHas(kit,e){return String(e).split('|').some(x=>kit.has(x)||(x==='kettlebell'&&typeof _homeEquip==='function'&&_homeEquip().has('kettlebell')));}
+function _mobHas(kit,e){return String(e).split('|').some(x=>kit.has(x)||(['kettlebell','vitruvian','ankle_strap'].includes(x)&&typeof _homeEquip==='function'&&_homeEquip().has(x)));}
 function _rehab(){return DB.get('rehab',null);}
 function _mobOn(){const r=_rehab();return!!(r&&r.on!==false&&(r.areas||[]).length);}
 function _mobAreaTxt(){const r=_rehab()||{};return(r.areas||[]).map(a=>MOB_AREAS[a]).filter(Boolean).join(' & ')||'Mobility';}
@@ -11805,14 +11968,15 @@ function _mobSheetHtml(ds){
   <div style="font-size:12px;font-weight:700;margin-top:2px">How does it feel right now? <span style="font-weight:400;color:var(--t2)">0 = no pain, 10 = worst</span></div>
   ${_painRow(ds,'p0',m.p0)}
   ${tr.length?`<div style="font-size:11px;color:var(--t2);margin-top:6px">Before your last sessions: ${tr.map(t=>t[1]).join(' → ')}</div>`:''}
-  <div style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px">${_mobTemplates().map(t=>`<button onclick="mobUseTemplate('${ds}','${t.id}')" style="flex:0 0 auto;border:1px solid ${m.tpl===t.id?'#14b8a6':'var(--bord)'};background:${m.tpl===t.id?'rgba(20,184,166,.18)':'var(--s2)'};color:${m.tpl===t.id?'#14b8a6':'var(--t2)'};border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer">${_esc(t.name)}</button>`).join('')}<button onclick="openMobLibrary('${ds}')" style="flex:0 0 auto;border:1px solid var(--bord);background:var(--s2);color:var(--al);border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer">📚 Library</button></div>
+  <div style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px">${_mobTemplates().filter(t=>t.id!=='p_vit'||_homeEquip().has('vitruvian')).map(t=>`<button onclick="mobUseTemplate('${ds}','${t.id}')" style="flex:0 0 auto;border:1px solid ${m.tpl===t.id?'#14b8a6':'var(--bord)'};background:${m.tpl===t.id?'rgba(20,184,166,.18)':'var(--s2)'};color:${m.tpl===t.id?'#14b8a6':'var(--t2)'};border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer">${_esc(t.name)}</button>`).join('')}<button onclick="openMobLibrary('${ds}')" style="flex:0 0 auto;border:1px solid var(--bord);background:var(--s2);color:var(--al);border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer">📚 Library</button></div>
   <div style="margin-top:8px">${m.ex.map(id=>{const i=_mobInfo(id);if(!i)return'';const on=done.has(id);
     return`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bord)">
       <button onclick="mobTick('${ds}','${id}')" style="flex-shrink:0;width:30px;height:30px;border-radius:50%;border:2px solid ${on?'#14b8a6':'var(--bord)'};background:${on?'#14b8a6':'none'};color:#fff;font-size:15px;font-weight:800;cursor:pointer">${on?'✓':''}</button>
       <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;${on?'color:var(--t2)':''}">${_esc(i.n)}</div>
         <div style="font-size:12px;color:#14b8a6;font-weight:700;margin-top:1px">${_esc(i.d)}<span style="color:var(--t2);font-weight:400"> · ${_esc(i.k)}${i.own?' · 🎥 your clip':''}</span></div>
         ${i.own&&i.eqL?`<div style="font-size:11px;color:var(--t2);margin-top:2px">Equipment: ${_esc(i.eqL)}</div>`:''}
-        ${i.c?`<div style="font-size:12px;color:var(--t2);line-height:1.45;margin-top:3px">${_esc(i.c)}</div>`:''}</div>
+        ${i.c?`<div style="font-size:12px;color:var(--t2);line-height:1.45;margin-top:3px">${_esc(i.c)}</div>`:''}
+        ${_vtMobBtn(ds,id,m)}</div>
       <button onclick="openVid('${id}')" style="flex-shrink:0;background:var(--s2);border:1px solid var(--bord);border-radius:8px;color:var(--al);font-size:12px;padding:5px 8px;cursor:pointer">▶</button>
     </div>`;}).join('')}</div>
   ${done.size?`<div style="font-size:12px;font-weight:700;margin-top:10px">And now?</div>${_painRow(ds,'p1',m.p1)}`:''}
@@ -11874,7 +12038,7 @@ function mobSet(what,k){
   const a=new Set(r[what]||[]);a.has(k)?a.delete(k):a.add(k);r[what]=[...a];
   DB.set('rehab',r);
   // v4.04: today's routine follows the new areas / kit if you haven't started it
-  const tk='mob_'+fd(new Date()),tm=DB.get(tk,null);if(tm&&!(tm.done||[]).length&&tm.p0==null)DB.set(tk,null);
+  const tk='mob_'+fd(new Date()),tm=DB.get(tk,null);if(tm&&!(tm.done||[]).length&&!(tm.exercises||[]).length&&tm.p0==null)DB.set(tk,null);
   _mobSetupRedraw();
 }
 function mobChiroAdd(){
@@ -11894,7 +12058,8 @@ function _mobTemplates(){return[...MOB_PRESETS,...((DB.get('mob_templates',[])||
 function mobUseTemplate(ds,tid){
   const t=_mobTemplates().find(x=>x.id===tid);if(!t)return;
   const m=_mobDay(ds,true)||{ex:[],done:[],p0:null,p1:null};
-  m.ex=t.ex.filter(id=>MOB_EX[id]||((_rehab()||{}).chiro||[]).some(c=>c.id===id));m.done=(m.done||[]).filter(id=>m.ex.includes(id));m.tpl=t.id;
+  const kit=new Set((_rehab()||{}).kit||['mat']);
+  m.ex=t.ex.filter(id=>(MOB_EX[id]&&(!MOB_EX[id].eq.includes('vitruvian')||MOB_EX[id].eq.every(e=>_mobHas(kit,e))))||((_rehab()||{}).chiro||[]).some(c=>c.id===id));m.done=(m.done||[]).filter(id=>m.ex.includes(id));m.tpl=t.id;
   DB.set('mob_'+ds,m);_mobRedraw(ds);showToast(`🧘 ${t.name}: ${m.ex.length} exercises`,'#14b8a6');
 }
 // Browse every mobility exercise, filter by area and equipment, and build a routine.
@@ -11909,12 +12074,13 @@ function _mobLibRedraw(){const sh=document.querySelector('#moblib-modal .swap-sh
 function closeMobLibrary(){const md=document.getElementById('moblib-modal');if(md){md.classList.remove('on');setTimeout(()=>md.remove(),300);}}
 function mobLibSet(k,v){S.mobLib[k]=v;_mobLibRedraw();}
 function mobLibToggle(id){const b=S.mobLib.build,i=b.indexOf(id);if(i>=0)b.splice(i,1);else b.push(id);_mobLibRedraw();}
-const _MOB_EQF={any:'Any equipment',none:'No equipment',band:'Band',kettlebell:'Kettlebell',bench:'Bench or box'};
+const _MOB_EQF={any:'Any equipment',none:'No equipment',band:'Band',kettlebell:'Kettlebell',bench:'Bench or box',vitruvian:'🏋️ Vitruvian'};
 function _mobLibHtml(){
   const L=S.mobLib,chip=(on,label,fn)=>`<button onclick="${fn}" style="flex:0 0 auto;border:1px solid ${on?'#14b8a6':'var(--bord)'};background:${on?'rgba(20,184,166,.18)':'var(--s2)'};color:${on?'#14b8a6':'var(--t2)'};border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;cursor:pointer">${label}</button>`;
   const ids=Object.keys(MOB_EX).filter(id=>{const m=MOB_EX[id];
-    if(L.own&&!m.own)return false;
+    if(L.own&&!m.own&&L.eq!=='vitruvian')return false;
     if(L.area!=='all'&&!m.a.includes(L.area))return false;
+    if(L.eq==='vitruvian')return!!m.vit;
     if(L.eq==='none')return!m.eq.length;
     if(L.eq!=='any')return m.eq.some(e=>String(e).split('|').some(x=>x===L.eq||(L.eq==='band'&&x==='mini_band')));
     return true;}).sort((x,y)=>['mob','act','str','stretch'].indexOf(MOB_EX[x].k)-['mob','act','str','stretch'].indexOf(MOB_EX[y].k));
@@ -11927,7 +12093,7 @@ function _mobLibHtml(){
     <button onclick="openVid('${id}')" style="flex-shrink:0;width:44px;height:44px;border-radius:10px;border:1px solid var(--bord);background:var(--s2);color:var(--al);font-size:16px;cursor:pointer">▶</button>
     <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${_esc(m.n)}${m.own?' <span style="font-size:10px;color:#14b8a6">🎥 YOURS</span>':''}</div>
       <div style="font-size:12px;color:var(--t2);line-height:1.4;margin-top:2px">${_esc(m.own?m.p:m.c)}</div>
-      <div style="font-size:11px;color:#14b8a6;font-weight:700;margin-top:3px">${_esc(m.d)} · ${MOB_KIND[m.k]} · ${_esc(m.eqL||(m.eq.length?m.eq.map(e=>String(e).split('|').map(x=>MOB_KIT[x]||x).join(' or ')).join(', '):'No equipment'))}</div></div>
+      <div style="font-size:11px;color:#14b8a6;font-weight:700;margin-top:3px">${_esc(m.d)} · ${MOB_KIND[m.k]} · ${_esc(m.eqL||(m.eq.length?m.eq.map(e=>String(e).split('|').map(x=>MOB_KIT[x]||({vitruvian:'Vitruvian',ankle_strap:'Ankle strap'})[x]||x).join(' or ')).join(', '):'No equipment'))}</div></div>
     <button onclick="mobLibToggle('${id}')" style="flex-shrink:0;border:1px solid ${on?'#14b8a6':'var(--bord)'};background:${on?'#14b8a6':'var(--s2)'};color:${on?'#fff':'var(--al)'};border-radius:9px;font-size:13px;font-weight:800;padding:6px 10px;cursor:pointer">${on?'✓':'＋'}</button>
   </div>`;}).join('')}
   <div style="position:sticky;bottom:0;background:var(--s1);padding-top:10px;border-top:1px solid var(--bord)">
@@ -13137,7 +13303,7 @@ const COACH_TOOL_HANDLERS={
       const r={kit:['mat'],chiro:[],...(_rehab()||{}),on:true};
       r.areas=[...new Set([...(r.areas||[]),area])];
       DB.set('rehab',r);
-      const tk='mob_'+fd(new Date()),tm=DB.get(tk,null);if(tm&&!(tm.done||[]).length&&tm.p0==null)DB.set(tk,null);
+      const tk='mob_'+fd(new Date()),tm=DB.get(tk,null);if(tm&&!(tm.done||[]).length&&!(tm.exercises||[]).length&&tm.p0==null)DB.set(tk,null);
       syncUp();
       return{ok:true,msg:`${MOB_AREAS[area]} added to your mobility routine (Today's mobility card)`};
     }
@@ -14468,6 +14634,7 @@ function rLogEx(le,ei){
   <div style="font-size:11px;color:var(--t2);margin-bottom:8px">${tgt.sets} ${_T('sets_unit')} · ${tgt.reps} ${_T('reps_unit')} · RPE ${tgt.rpe}${tgt.sugW?' · <span style="color:var(--al);font-weight:700">~'+tgt.sugW+unit()+' '+_T('suggested')+'</span>':''}</div>
   ${ex.assist?`<div style="font-size:11px;color:var(--amb);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:6px 10px;margin-bottom:8px;line-height:1.45">⚖️ This is <strong>assistance weight</strong> — how much the machine helps. <strong>Lower = stronger.</strong> Your goal is to reduce it over time toward unassisted.</div>`:''}
   ${setBlockHtml(ei,le,{pre:'sr',ck:'ck',tog:'togSet',wPh,rPh,ds:S.activeLog.date})}
+  ${le.sets.some(x=>x._drops)?`<div style="font-size:11px;color:var(--t2);margin:6px 0">${le.sets.map((x,i)=>x.done&&x._drops?`Set ${i+1}, then lighter: ${_vtDropsTxt(x._drops)}`:'').filter(Boolean).join('<br>')}</div>`:''}
   ${_vtCardBtn(le.id,S.activeLog.date,(S.activeLogKey||'').startsWith('extralog_'))}
   <div style="display:flex;gap:6px"><button class="add-set" style="flex:1" onclick="removeSet(${ei})">− Remove set</button><button class="add-set" style="flex:2" onclick="addSet(${ei})">+ Add set</button></div>
   <button class="ex-busy-btn" style="margin-top:10px;width:100%;text-align:center" onclick="openExSwap('${le.id}',${ei},'${S.activeLog.date}','${S.activeLog.type}')">🔄 Swap exercise</button>
