@@ -19,7 +19,9 @@ chats work on this repo (the PC chat and the cloud chat) and the "Current state"
 2. **Bump the version and add a changelog entry** in `index.html`:
    - `const APP_VERSION='3.99';` becomes the next number (3.99 then 4.00 style; ask if unsure).
    - Add one object at the TOP of `const CHANGELOG=[`:
-     `{v:'X.YZ',d:'one-line summary',det:'what changed and why, in plain words'},`
+     `{v:'X.YZ',dt:'YYYY-MM-DD',d:'one-line summary',det:'what changed and why, in plain words'},`
+   - `dt` is REQUIRED: the date it ships, Hugo's local date (Toronto). He asked for a date on every
+     version (30 Dec 2026). Also give the date with the version number when you report to him.
    - `d` and `det` are shown to Hugo in the app ("What's new"), so write them for him:
      plain words, no jargon, no em dashes (see the my-writing-style skill), escape `'` as `\'`.
    - The service worker compares `APP_VERSION`, so a bump is what shows the
