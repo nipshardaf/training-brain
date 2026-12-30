@@ -1277,6 +1277,406 @@ const EX_CUES_ZH={
   crunch:'雙手輕放頸後，手肘向外，捲起上背 — 感受腹肌縮短，勿拉扯頸部。',
   burpee:'雙手放地，腳後跳，胸口觸地（或伏地挺身），腳前跳，站起，跳躍舉臂，保持節奏。',
 };
+/* ── VITRUVIAN'S OWN EXERCISE LIBRARY (v4.35) ──
+   Names, attachments and muscles from a copy of Vitruvian's library dated Jan 2024 (in the MIT repo
+   NielsNotsmurf/Cable-4-Vitruvian): 413 names = the lines below + VL_SAME (already in the app) +
+   Just Lift, which is a free mode, not an exercise. Cues are our own.
+   id|name|group|type|kind|muscles|attachments|flags|official name when it differs
+   attachments: h handles, b bar, s short bar, r rope, a ankle strap, t belt, n bench. None (or only a
+   bench) = no weight, logged by hand. flags: u one side at a time, h a hold (logged by hand: the
+   machine stops a set that isn't moving).
+   e.vl = 1: left out of the planner, the AI coach's menus, "similar exercises" and name guessing, so
+   nothing you didn't pick shows up in your plan. */
+const VL_ATT={h:'handles',b:'bar',s:'short bar',r:'rope',a:'ankle strap',t:'belt',n:'bench'};
+const _vlAtt=a=>{const l=[...a].filter(c=>c!=='n').map(c=>VL_ATT[c]),t=l.length>1?l.slice(0,-1).join(', ')+' or '+l[l.length-1]:l[0]||'';return[t,a.includes('n')?'bench':''].filter(Boolean).join(' + ');};
+const VL_SAME={arnold:['arnold press','h'],bayesian_curl:['bayesian curl','h'],v_bench:['bench press','bhn'],v_row:['bent over row','bhrs'],rev_grip_row:['bent over row - reverse grip','bhs'],v_1arm_row:['bent over row sa sa bent over row','h'],v_curl:['bicep curl','bhs'],reverse_curl:['bicep curl - pronated','bhs'],bicycle_crunch:['bicycle crunch',''],bss:['bulgarian split squat','bhnt'],burpee:['burpee',''],v_calf:['calf raise','bhst'],close_grip_bench:['close grip bench press','bn'],concentration_curl:['concentration curl','h'],v_deadlift:['conventional deadlift','b'],vr_cossack:['cossack squat','h'],decline_bench:['decline bench press','bhn'],decline_pu:['decline push up',''],diamond_pu:['diamond push up',''],leg_raise_floor:['double leg raise',''],v_floor_press:['floor press','h'],front_raise:['front raise','bhrs'],front_squat:['front squat','bhs'],vr_goblet:['goblet squat','hr'],good_morning:['good morning','bt'],v_hammer:['hammer curl','hr'],vt_squat:['high bar squat squat','bt'],v_hip_thrust:['hip thrust','bnst'],incline_bb:['incline bench press','bhn'],incline_db_fly:['incline fly incline pec fly','hn'],v_lat_raise:['lateral raise','ah'],v_fly:['lying flys','h'],mountain_climber:['mountain climber',''],v_ohp:['overhead press shoulder press','bh'],v_tri_ext:['overhead tricep extension','bhr'],pike_pu:['pike push up',''],plank:['plank',''],cable_pull_through:['pull through','hr'],db_pullover:['pullover','hnrs'],v_rear_fly:['rear delt fly','h'],v_rdl:['romanian deadlift','bhs'],russian_twist:['russian twist',''],vr_sl_bridge:['sl hip thrust','bnst'],vr_sl_rdl:['sl romanian deadlift','bhrs'],cable_row:['seated row','bhnrs'],bb_shrug:['shrug','bhs'],vr_lat_lunge:['side lunge','h'],side_plank:['side plank',''],skull:['skull crusher','hnrs'],jump_squat:['squat jumps',''],vr_hip_abd:['standing abduction','a'],vr_hip_ext:['standing glute kickback','a'],vr_ham_curl:['standing hamstring curl','a'],vr_hip_flex:['standing sl hip flexor march','a'],sumo_dl:['sumo deadlift','b'],trap_bar_dl:['trap bar deadlift','h'],db_kickback:['tricep kick back','h'],upright_row:['upright row','bhrs'],v_chop:['wood chop','r']};
+const VL_KIND={ // sets, compound reps, cue
+  press:[3,'8–12','Shoulder blades back and down. Press until the arms are straight, lower slowly.'],
+  fly:[3,'10–15','Soft elbows. Bring the hands together in a wide arc, open only as far as the shoulders like.'],
+  pushup:[3,'8–12','Body in one line from head to heels. Chest close to the floor, then push away.'],
+  row:[3,'8–12','Flat back, ribs down. Pull the elbow back towards the hip, pause, lower slowly.'],
+  pulldown:[3,'8–12','Start from straight arms. Drive the elbows down to the ribs, no swinging.'],
+  pullover:[3,'10–15','Elbows slightly bent and still. Move only at the shoulders, ribs down.'],
+  reardelt:[3,'12–15','Lead with the elbows, out and back. Squeeze between the shoulder blades, no shrugging.'],
+  rotator:[2,'12–15','Elbow bent and still at your side or on its support. Rotate the forearm slowly. Keep it very light.'],
+  raise:[3,'12–15','Soft elbows, lift to shoulder height, lower slowly. No swinging.'],
+  ohp:[3,'8–12','Ribs down, glutes tight. Press overhead without leaning back.'],
+  shrug:[3,'12–15','Arms straight. Lift the shoulders straight up, pause, lower slowly.'],
+  upright:[3,'10–12','Pull with the elbows, hands close to the body, no higher than the shoulders like.'],
+  curl:[3,'10–12','Elbows still. Curl without swinging, lower all the way.'],
+  wrist:[2,'15–20','Forearms supported. Move only at the wrist, slowly.'],
+  triceps:[3,'10–15','Upper arms still. Straighten the elbows fully, come back slowly.'],
+  squat:[3,'8–12','Whole foot down, knees in line with the toes. Go as deep as you control, then stand tall.'],
+  hinge:[3,'8–12','Soft knees, flat back. Push the hips back, then drive them forward to stand.'],
+  bridge:[3,'10–15','Feet flat, ribs down. Push through the heels and squeeze the glutes at the top.'],
+  kickback:[2,'12–15','Belly tight, lower back still. Move the leg from the hip and squeeze the glute.'],
+  hipside:[2,'12–15','Hips still, toes forward. Move the leg slowly out and back.'],
+  legcurl:[3,'10–15','Hips still. Bend the knee fully, straighten slowly.'],
+  legext:[3,'10–15','Thigh still. Straighten the knee, squeeze, lower slowly.'],
+  calf:[3,'12–20','All the way up onto the toes, pause, then a full stretch down.'],
+  core:[3,'10–15','Ribs down, belly tight, slow and controlled. Stop when the lower back takes over.'],
+  cardio:[3,'30s','Land softly and keep a pace you can hold.'],
+  stretch:[2,'30s','Ease in until you feel a mild stretch and breathe. No pain, no bouncing.'],
+};
+const VL_MOD=[[/crossover/i,'Cross the cables: left cable in the right hand and right cable in the left.'],[/single cable/i,'Use one cable only.'],[/deficit/i,'Stand on something raised for a deeper range.'],
+  [/front rack/i,'Hold the weight at the front of the shoulders, elbows up.'],[/suitcase/i,'Arms straight at your sides.'],[/goblet/i,'Hold it close to the chest.'],[/zercher/i,'Bar in the crook of the elbows.'],
+  [/puls/i,'Small moves at the bottom of the range.'],[/half kneeling/i,'One knee down.'],[/split stance|b-stance|staggered/i,'Most of the weight on the front leg.'],[/^alternating|^kneeling alternating/i,'Switch sides every rep.'],
+  [/neutral/i,'Palms face each other.'],[/reverse grip|supinated/i,'Palms up.'],[/pronated/i,'Palms down.'],[/eccentric/i,'Take 3 to 4 seconds on the way down.'],[/isometric|hold$/i,'Hold still and keep breathing.']];
+const VL_LIGHT=new Set(['rotator','wrist','raise','reardelt','hipside','kickback','legcurl','legext']); // start at 5 lb
+`hundreds|Hundreds|core|I|core|Core · Obliques|||100s
+active_copenhagen_plank|Active Copenhagen Plank|core|I|core|Core · Abductors · Obliques|n|u|
+alternating_bench_press|Alternating Bench Press|chest|C|press|Chest|hn||
+alternating_bent_over_row|Alternating Bent Over Row|hback|C|row|Mid Back · Lats|h||
+alternating_bicep_curls|Alternating Bicep Curls|bi|I|curl|Biceps|h||
+alternating_crossover_punch|Alternating Crossover Punch|core|I|core|Core · Shoulders|h||
+alternating_curtsy_lunge|Alternating Curtsy Lunge|quad|C|squat|Quads · Glutes · Hamstrings|h||
+alternating_deficit_lunges|Alternating Deficit Lunges|quad|C|squat|Quads|||
+alternating_front_rack_curtsy_lunge|Alternating Front Rack Curtsy Lunge|quad|C|squat|Quads · Abductors · Glutes|h||
+alternating_hammer_curl|Alternating Hammer Curl|bi|I|curl|Biceps|h||
+alternating_lunges|Alternating Lunges|quad|C|squat|Quads · Glutes|bt||
+alternating_oblique_punch|Alternating Oblique Punch|core|I|core|Core · Obliques · Shoulders|h||
+alternating_plank_dips|Alternating Plank Dips|core|I|core|Core · Obliques|||
+alternating_renegade_row|Alternating Renegade Row|hback|C|row|Mid Back · Biceps · Core|h||
+alternating_reverse_lunge|Alternating Reverse Lunge|quad|C|squat|Quads · Glutes · Hamstrings|||
+alternating_side_lunge|Alternating Side Lunge|quad|C|squat|Quads · Glutes · Hamstrings|||
+alternating_suitcase_curtsy_lunge|Alternating Suitcase Curtsy Lunge|quad|C|squat|Quads · Glutes|h||
+alternating_suitcase_deficit_lunge|Alternating Suitcase Deficit Lunge|quad|C|squat|Quads · Glutes|h||
+arms_crossed_front_squat|Arms Crossed Front Squat|quad|C|squat|Quads · Abductors · Calves|s||
+arnold_press_out_and_up|Arnold Press (Out & Up)|shoulder|C|ohp|Shoulders · Triceps|h||
+assisted_inchworm|Assisted Inchworm|core|I|core|Core · Hamstrings · Shoulders|||
+b_stance_bar_rotation|B-Stance Bar Rotation|core|I|core|Core · Obliques · Shoulders|b|u|B Stance Bar Rotation
+balance_press|Balance Press|shoulder|C|ohp|Shoulders · Core|h|u|
+bar_rotation|Bar Rotation|core|I|core|Core · Shoulders|b|u|
+bat_crusher|Bat Crusher|tri|I|triceps|Triceps|rn||
+bear_crawl|Bear Crawl|core|I|core|Core · Obliques|||
+bear_cross_crunch|Bear Cross Crunch|core|I|core|Core · Obliques||u|
+bear_shoulder_tap|Bear Shoulder Tap|core|I|core|Core · Obliques · Shoulders|||
+bench_press_wide_grip|Bench Press, Wide Grip|chest|C|press|Chest|bn||Bench Press - Wide Grip
+bent_over_crossover_neutral_grip_row|Bent Over Crossover Neutral Grip Row|hback|C|row|Mid Back · Lats|h||
+bent_over_crossover_rear_delt_row|Bent Over Crossover Rear Delt Row|rdelt|I|reardelt|Rear Delts · Mid Back|h||
+bent_over_crossover_row|Bent Over Crossover Row|hback|C|row|Mid Back|h||
+bent_over_crossover_upright_row|Bent Over Crossover Upright Row|shoulder|C|upright|Shoulders · Biceps · Traps|h||
+bent_over_row_single_cable|Bent Over Row (Single Cable)|hback|C|row|Mid Back · Lats · Biceps|h||Bent Over Row (SC)
+bent_over_row_reverse_grip_single_cable|Bent Over Row, Reverse Grip (Single Cable)|hback|C|row|Mid Back · Biceps · Lats|h||Bent Over Row - Reverse Grip (SC)
+bent_over_row_wide_grip|Bent Over Row, Wide Grip|hback|C|row|Mid Back · Lats · Shoulders|hb||Bent Over Row - Wide Grip
+bent_over_single_arm_lateral_raise|Bent Over Single-Arm Lateral Raise|sdelt|I|raise|Side Delts|h|u|Bent Over SA Lateral Raise
+bent_over_shrug|Bent Over Shrug|shoulder|I|shrug|Traps · Shoulders|b||
+bent_over_tricep_extension|Bent Over Tricep Extension|tri|I|triceps|Triceps|h|u|
+bicep_curl_single_cable|Bicep Curl (Single Cable)|bi|I|curl|Biceps|h||Bicep Curl (SC)
+bird_dog|Bird Dog|core|I|core|Core · Lower Back · Mid Back|||
+bird_dog_row|Bird Dog Row|hback|C|row|Mid Back · Core · Lower Back|h|u|
+bulgarian_split_squat_pulse|Bulgarian Split Squat Pulse|quad|C|squat|Quads · Glutes · Hamstrings|hbn|u|
+bulgarian_split_squat_single_cable|Bulgarian Split Squat (Single Cable)|quad|C|squat|Quads · Calves · Glutes|hn|u|Bulgarian Split Squat SC
+burpee_jump_over_machine|Burpee Jump Over Machine|quad|C|cardio|Quads · Calves · Chest|||
+burpee_with_push_up|Burpee with Push-up|quad|C|cardio|Quads · Calves · Chest|||
+butt_kicks|Butt Kicks|quad|C|cardio|Quads · Hamstrings|||
+cable_fly|Vitruvian Cable Fly|chest|I|fly|Chest|h||Cable Fly
+calf_raise_single_cable|Calf Raise (Single Cable)|calf|I|calf|Calves|h||Calf Raise (SC)
+chest_press_gym_ball|Chest Press, Gym Ball|chest|C|press|Chest|h||Chest Press - Gym Ball
+clam_hip_raise|Clam Hip Raise|glute|I|hipside|Glutes · Abductors · Core||u|
+close_grip_pronated_bicep_curl|Close Grip Pronated Bicep Curl|bi|I|curl|Biceps|b||
+close_grip_pulldown|Close Grip Pulldown|vback|C|pulldown|Lats · Traps · Mid Back|b||
+close_grip_push_up|Close Grip Push Up|chest|C|pushup|Chest · Triceps|t||
+close_grip_supinated_bicep_curl|Close Grip Supinated Bicep Curl|bi|I|curl|Biceps|b||
+commandos|Commandos|core|I|core|Core · Obliques · Shoulders|||
+concentration_curl_deep_squat|Concentration Curl Deep Squat|bi|I|curl|Biceps · Calves · Glutes|bs||
+copenhagen_plank|Copenhagen Plank|core|I|core|Core · Abductors|n|uh|
+copenhagen_plank_from_knee|Copenhagen Plank from Knee|core|I|core|Core · Abductors · Obliques|n|uh|
+copenhagen_plank_with_knee_drive|Copenhagen Plank with Knee Drive|core|I|core|Core · Abductors · Obliques|n|u|Copenhagen Plank w Knee Drive
+crossover_deadlift_to_upright_row|Crossover Deadlift to Upright Row|ham|C|hinge|Hamstrings · Glutes · Lats|h||
+crossover_lateral_raise|Crossover Lateral Raise|sdelt|I|raise|Side Delts|ha||
+crossover_mountain_climber|Crossover Mountain Climber|core|I|core|Core · Obliques|||
+crossover_rdl|Crossover RDL|ham|C|hinge|Hamstrings · Glutes · Lats|h||
+crossover_rear_delt_fly|Crossover Rear Delt Fly|rdelt|I|reardelt|Rear Delts · Mid Back|h||
+crossover_rear_delt_fly_chest_supported|Crossover Rear Delt Fly (Chest supported)|rdelt|I|reardelt|Rear Delts · Traps · Mid Back|hn||
+crossover_rear_delt_row_single_arm|Crossover Rear Delt Row, Single-Arm|rdelt|I|reardelt|Rear Delts · Mid Back|h|u|Crossover Rear Delt Row - Single Arm
+crossover_single_arm_punch|Crossover Single-Arm Punch|core|I|core|Core · Shoulders|h|u|Crossover Single Arm Punch
+crossover_sumo_squat|Crossover Sumo Squat|quad|C|squat|Quads · Abductors · Glutes|h||
+crossover_sumo_squat_to_upright_row|Crossover Sumo Squat to Upright Row|quad|C|squat|Quads · Abductors · Glutes|h||
+crossover_upright_row|Crossover Upright Row|shoulder|C|upright|Shoulders · Traps · Mid Back|h||
+crunch|Vitruvian Crunch|core|I|core|Core · Obliques|h||Crunch
+crunch_and_press|Crunch & Press|core|I|core|Core · Chest · Shoulders|h||
+crunch_isometric_hold|Crunch Isometric Hold|core|I|core|Core · Obliques|h|h|
+curl_and_press|Curl and Press|shoulder|C|ohp|Shoulders · Biceps|h||
+curtsy_lunge_front_rack|Curtsy Lunge (Front Rack)|quad|C|squat|Quads · Glutes · Hamstrings|h||
+dead_bug_single_arm_press|Dead Bug Single-Arm Press|core|I|core|Core · Chest · Shoulders|h|u|Dead Bug SA Press
+dead_bug_single_arm_press_staggered|Dead Bug Single-Arm Press (Staggered)|core|I|core|Core · Triceps|h|u|Dead Bug SA Press (Staggered)
+deadlift_to_row|Deadlift to Row|ham|C|hinge|Hamstrings · Glutes · Lats|hbs||
+decline_close_grip_bench_press|Decline Close Grip Bench Press|chest|C|press|Chest · Triceps|bn||
+deficit_lateral_lunge|Deficit Lateral Lunge|quad|C|squat|Quads · Abductors · Glutes|hs|u|
+deficit_lunge|Deficit Lunge|quad|C|squat|Quads · Glutes · Hamstrings|b|u|
+deficit_lunge_with_knee_drive|Deficit Lunge with Knee Drive|quad|C|squat|Quads||u|Deficit Lunge w/ Knee Drive
+deficit_reverse_lunge|Deficit Reverse Lunge|quad|C|squat|Quads · Glutes|b|u|
+dive_push_up|Dive Push Up|chest|C|pushup|Chest|||
+donkey_kicks|Donkey Kicks|glute|I|kickback|Glutes · Core|a|u|
+double_arm_front_raise|Double Arm Front Raise|shoulder|I|raise|Shoulders · Chest|h||
+double_leg_raise_bench_supported|Double Leg Raise (Bench Supported)|core|I|core|Core · Obliques|n||
+double_leg_raise_eccentric|Double Leg Raise (Eccentric)|core|I|core|Core · Obliques|||
+double_leg_raise_with_reverse_crunch|Double Leg Raise with Reverse Crunch|core|I|core|Core · Obliques|||Double Leg Raise w/ Reverse Crunch
+double_leg_raise_with_reverse_crunch_bench_supported|Double Leg Raise with Reverse Crunch (Bench Supported)|core|I|core|Core · Obliques|an||Double Leg Raise w/ Reverse Crunch (Bench Supported)
+down_dog_calf_stretch|Down Dog Calf Stretch|core|I|stretch|Calves · Hamstrings||h|
+face_pull|Vitruvian Face Pull|rdelt|I|reardelt|Rear Delts · Mid Back|r||Face Pull
+feet_raised_glute_bridge_one_and_a_half|Feet Raised Glute Bridge One and a Half|glute|C|bridge|Glutes · Hamstrings|||Feet Raised 1 + 1/2 Glute Bridge
+feet_raised_glute_bridge|Feet Raised Glute Bridge|glute|C|bridge|Glutes · Hamstrings|||
+fire_hydrant|Fire Hydrant|glute|I|hipside|Glutes · Abductors · Core|a|u|
+floor_press_with_glute_bridge|Floor Press with Glute Bridge|chest|C|press|Chest · Glutes · Hamstrings|h||Floor Press w/ Glute Bridge
+frog_glute_bridge|Frog Glute Bridge|glute|C|bridge|Glutes|||
+frog_squats_partial|Frog Squats (Partial)|quad|C|squat|Quads · Glutes · Hamstrings|||
+front_rack_alternating_lunge|Front Rack Alternating Lunge|quad|C|squat|Quads · Glutes|hbs||
+front_rack_bulgarian_split_squat|Front Rack Bulgarian Split Squat|quad|C|squat|Quads · Glutes|hsn|u|
+front_rack_curtsy_lunge|Front Rack Curtsy Lunge|quad|C|squat|Quads · Abductors · Glutes|h|u|
+front_rack_deficit_lunge|Front Rack Deficit Lunge|quad|C|squat|Quads · Glutes|hs|u|
+front_rack_deficit_reverse_lunge|Front Rack Deficit Reverse Lunge|quad|C|squat|Quads · Glutes|hb|u|
+front_rack_lunge|Front Rack Lunge|quad|C|squat|Quads · Glutes · Calves|hs|u|
+front_rack_lunge_pulse|Front Rack Lunge Pulse|quad|C|squat|Quads · Glutes|hs|u|
+front_rack_reverse_lunge|Front Rack Reverse Lunge|quad|C|squat|Quads · Glutes|b|u|
+front_rack_side_bend|Front Rack Side Bend|core|I|core|Core · Obliques|h|u|
+front_rack_sit_to_stand|Front Rack Sit to Stand|quad|C|squat|Quads · Glutes|hbsn||
+front_rack_squat|Front Rack Squat|quad|C|squat|Quads · Glutes|h||
+front_rack_squat_pulses|Front Rack Squat Pulses|quad|C|squat|Quads · Glutes|s||
+front_rack_sumo_squat|Front Rack Sumo Squat|quad|C|squat|Quads · Glutes|s||
+front_raise_single_cable|Front Raise (Single Cable)|shoulder|I|raise|Shoulders|h||Front Raise (SC)
+forward_hold_single_leg_hamstring_stretch|Forward Hold Single-Leg Hamstring Stretch|core|I|stretch|Mobility||uh|Fwd Hold SL Hamstring Stretch
+glute_bridge|Vitruvian Glute Bridge|glute|C|bridge|Glutes · Hamstrings|bst||Glute Bridge
+glute_bridge_hold|Glute Bridge Hold|glute|C|bridge|Glutes · Hamstrings||h|
+glute_bridge_isometric_hold|Glute Bridge Isometric Hold|glute|C|bridge|Glutes · Hamstrings||h|
+glute_kickbacks|Glute Kickbacks|glute|I|kickback|Glutes · Core|a|u|
+goblet_bulgarian_split_squat|Goblet Bulgarian Split Squat|quad|C|squat|Quads · Glutes · Hamstrings|rn|u|
+goblet_lunge|Goblet Lunge|quad|C|squat|Quads · Glutes|r|u|
+goblet_reverse_lunge|Goblet Reverse Lunge|quad|C|squat|Quads · Glutes|r|u|
+gorilla_row|Gorilla Row|hback|C|row|Mid Back · Biceps · Lats|h||
+half_burpee|Half Burpee|quad|C|cardio|Quads · Chest · Core|||
+half_kneeling_punch|Half Kneeling Punch|core|I|core|Core · Obliques · Shoulders|h|u|
+half_kneeling_single_arm_low_row|Half Kneeling Single-Arm Low Row|hback|C|row|Mid Back · Biceps|h|u|Half Kneeling SA Low Row
+half_kneeling_single_arm_press|Half Kneeling Single-Arm Press|shoulder|C|ohp|Shoulders|h|u|Half Kneeling SA Press
+half_kneeling_single_arm_rear_delt_row|Half Kneeling Single-Arm Rear Delt Row|rdelt|I|reardelt|Rear Delts · Mid Back|h|u|Half Kneeling SA Rear Delt Row
+half_kneeling_single_arm_tricep_extension|Half Kneeling Single-Arm Tricep Extension|tri|I|triceps|Triceps|h|u|Half Kneeling SA Tricep Extension
+half_kneeling_shoulder_press|Half Kneeling Shoulder Press|shoulder|C|ohp|Shoulders|b||
+hammer_curl_single_cable|Hammer Curl (Single Cable)|bi|I|curl|Biceps|h||Hammer Curl (SC)
+hammer_curl_single_arm|Hammer Curl Single-Arm|bi|I|curl|Biceps|h|u|Hammer Curl SA
+hamstring_bridge|Hamstring Bridge|ham|C|bridge|Hamstrings · Glutes|n||
+heel_taps|Heel Taps|core|I|core|Core · Abductors|||
+high_crunch|High Crunch|core|I|core|Core|r||
+high_knees|High Knees|quad|C|cardio|Quads|||
+high_knees_with_heel_tap|High Knees with Heel Tap|quad|C|cardio|Quads · Abductors · Core|||High Knees w/Heel Tap
+high_plank_and_alternating_row|High Plank & Alternating Row|hback|C|row|Mid Back · Core · Lats|h|u|
+high_plank_and_row|High Plank & Row|hback|C|row|Mid Back · Core · Lats|h|u|
+high_plank_down_dog_opposite_toe_touch|High Plank Down Dog Opposite Toe Touch|core|I|core|Core · Calves · Hamstrings|||High Plank Down Dog Opp Toe Touch
+high_plank_to_down_dog|High Plank to Down Dog|core|I|core|Core · Calves · Hamstrings|||
+hip_extension|Hip Extension|glute|I|kickback|Glutes|a|u|
+hip_flexor_stretch|Hip Flexor Stretch|core|I|stretch|Quads||uh|
+hip_flexor_stretch_with_side_bend|Hip Flexor Stretch with Side Bend|core|I|stretch|Obliques · Quads||uh|Hip Flexor Stretch w/ Side Bend
+hip_lifts|Hip Lifts|core|I|core|Core · Obliques|||
+hip_thrust_single_cable|Hip Thrust (Single Cable)|glute|C|bridge|Glutes · Hamstrings|sn||Hip Thrust (SC)
+hip_thrust_shoulders_elevated|Hip Thrust, Shoulders Elevated|glute|C|bridge|Glutes · Hamstrings|||Hip Thrust - Shoulders Elevated
+hip_thrust_pulses|Hip Thrust Pulses|glute|C|bridge|Glutes|bn||
+inchworm|Inchworm|core|I|core|Core · Hamstrings|||
+incline_sit_to_stand|Incline Sit to Stand|quad|C|squat|Quads · Glutes · Calves|hn||
+jim_clarry_face_pull|Jim Clarry Face Pull|rdelt|I|reardelt|Rear Delts|h||Jim Clarrys Face Pulls
+jump_lunges|Jump Lunges|quad|C|cardio|Quads · Calves · Glutes|||
+jumping_jacks|Jumping Jacks|quad|C|cardio|Quads · Calves · Core|||
+kneeling_angled_kickback|Kneeling Angled Kickback|glute|I|kickback|Glutes · Abductors|a|u|Kneeling 45 Degree Kickback
+kneeling_abduction|Kneeling Abduction|glute|I|hipside|Glutes · Abductors · Core|a|u|
+kneeling_alternating_crossover_punch|Kneeling Alternating Crossover Punch|core|I|core|Core · Obliques · Shoulders|h||
+kneeling_kickback|Kneeling Kickback|glute|I|kickback|Glutes|an|u|
+kneeling_overhead_tricep_extension|Kneeling Overhead Tricep Extension|tri|I|triceps|Triceps|hs||
+kneeling_pull_through|Kneeling Pull Through|ham|C|hinge|Hamstrings · Glutes|hr||
+kneeling_row|Kneeling Row|hback|C|row|Mid Back · Biceps · Lats|hn|u|
+kneeling_squat|Kneeling Squat|quad|C|squat|Quads · Glutes · Hamstrings|h||
+kneeling_upward_chop|Kneeling Upward Chop|core|I|core|Core · Obliques · Shoulders|hb|u|
+kneeling_upward_press|Kneeling Upward Press|shoulder|C|ohp|Shoulders · Core|h|u|
+kneeling_upward_twist|Kneeling Upward Twist|core|I|core|Core · Shoulders|h|u|
+lat_pullover|Lat Pullover|vback|I|pullover|Lats · Chest · Triceps|br||
+lateral_jumps_over_trainer|Lateral Jumps Over Trainer|quad|C|cardio|Quads · Calves · Glutes|||
+lateral_shoot_through|Lateral Shoot Through|core|I|core|Core · Shoulders|||
+lawnmower_single_arm_row|Lawnmower Single-Arm Row|hback|C|row|Mid Back|h|u|Lawnmower SA Row
+leg_lower|Leg Lower|core|I|core|Core · Obliques|||
+leg_lower_with_press|Leg Lower with Press|core|I|core|Core · Chest · Triceps|h|u|Leg Lower w Press
+leg_lower_with_isometric_press|Leg Lower with Isometric Press|core|I|core|Core · Triceps|h|h|Leg Lower w/ Isometric Press
+low_bar_squat|Low Bar Squat|quad|C|squat|Quads · Glutes · Hamstrings|b||
+lunge|Lunge|quad|C|squat|Quads · Glutes · Hamstrings|t|u|
+lunge_pulses|Lunge Pulses|quad|C|squat|Quads · Calves · Glutes|b|u|
+lunge_with_bicep_curl|Lunge with Bicep Curl|quad|C|squat|Quads · Biceps · Calves|h||Lunge w/ Bicep Curl
+lunge_with_knee_drive|Lunge with Knee Drive|quad|C|squat|Quads · Glutes||u|Lunge w/ Knee Drive
+lunge_with_shoulder_press|Lunge with Shoulder Press|quad|C|squat|Quads · Glutes · Hamstrings|h||Lunge w/ Shoulder Press
+lying_external_shoulder_rotation|Lying External Shoulder Rotation|rdelt|I|rotator|Rotator Cuff · Shoulders|ha|u|
+lying_glute_kickback|Lying Glute Kickback|glute|I|kickback|Glutes · Hamstrings|a|u|
+lying_hamstring_curl|Lying Hamstring Curl|ham|I|legcurl|Hamstrings|a||
+lying_leg_extension|Lying Leg Extension|quad|I|legext|Quads|sa|u|
+lying_pec_fly|Lying Pec Fly|chest|I|fly|Chest · Shoulders|hn||
+medial_delt_twist|Medial Delt Twist|sdelt|I|raise|Side Delts · Core · Obliques|||
+muscle_clean_and_press|Muscle Clean & Press|shoulder|C|ohp|Shoulders · Traps · Triceps|b||
+neutral_grip_bench_press|Neutral Grip Bench Press|chest|C|press|Chest · Triceps|hn||
+neutral_grip_floor_press_with_glute_bridge|Neutral Grip Floor Press with Glute Bridge|chest|C|press|Chest · Glutes · Hamstrings|h||Neutral Grip Floor Press w/ Glute Bridge
+neutral_grip_single_arm_row|Neutral Grip Single-Arm Row|hback|C|row|Mid Back · Biceps · Lats|h|u|Neutral Grip SA Row
+neutral_single_arm_shoulder_press_inside|Neutral Single-Arm Shoulder Press (Inside)|shoulder|C|ohp|Shoulders|h|u|Neutral SA Shoulder Press (Inside)
+outward_bicep_curl|Outward Bicep Curl|bi|I|curl|Biceps|h||
+outward_single_arm_bicep_curl|Outward Single-Arm Bicep Curl|bi|I|curl|Biceps|h|u|Outward SA Bicep Curl
+overhead_squat|Overhead Squat|quad|C|squat|Quads · Calves · Core|h||
+overhead_tricep_bar_extension|Overhead Tricep Bar Extension|tri|I|triceps|Triceps|s||
+pallof_press|Vitruvian Pallof Press|core|I|core|Core · Shoulders · Triceps|h|u|Pallof Press
+pigeon_stretch|Pigeon Stretch|core|I|stretch|Abductors · Glutes · Quads||uh|Pidgeon Stretch
+pigeon_assisted|Pigeon (Assisted)|core|I|stretch|Mobility||uh|
+pistol_squat|Pistol Squat|quad|C|squat|Quads · Glutes|ht|u|
+plank_and_rotation|Plank & Rotation|core|I|core|Core · Glutes · Lats|||
+plank_jacks|Plank Jacks|quad|C|cardio|Quads · Biceps · Core|||
+plank_with_shoulder_tap|Plank with Shoulder Tap|core|I|core|Core · Lats · Obliques|||Plank w/ Shoulder Tap
+preacher_curl|Vitruvian Preacher Curl|bi|I|curl|Biceps|hn|u|Preacher Curl
+progressed_inchworm|Progressed Inchworm|core|I|core|Core|||
+pronated_seated_wrist_curls|Pronated Seated Wrist Curls|bi|I|wrist|Forearms|sn||
+pronated_wrist_curls|Pronated Wrist Curls|bi|I|wrist|Forearms · Biceps|s||
+prone_lat_pullover|Prone Lat Pullover|vback|I|pullover|Lats · Triceps|hn|u|
+pull_ups|Vitruvian Pull-ups|vback|C|pulldown|Lats · Mid Back|t||Pull-ups
+push_up|Push Up|chest|C|pushup|Chest · Triceps · Core|t||
+quadruped_oblique_crunch|Quadruped Oblique Crunch|core|I|core|Core · Obliques|||
+quadruped_shoulder_taps|Quadruped Shoulder Taps|core|I|core|Core · Obliques|||
+rack_pull|Vitruvian Rack Pull|ham|C|hinge|Hamstrings|b||Rack Pull
+rafs_core_exercise|Rafs Core Exercise|core|I|core|Core · Obliques|an||
+rear_delt_row|Rear Delt Row|rdelt|I|reardelt|Rear Delts · Traps · Mid Back|b||
+renegade_row|Renegade Row|hback|C|row|Mid Back · Biceps · Core|h|u|
+reverse_crunch|Reverse Crunch|core|I|core|Core · Obliques|||
+reverse_lunge|Vitruvian Reverse Lunge|quad|C|squat|Quads · Glutes|||Reverse Lunge
+reverse_lunge_single_cable|Reverse Lunge (Single Cable)|quad|C|squat|Quads · Calves · Glutes|h|u|Reverse Lunge (SC)
+reverse_lunge_with_shoulder_press|Reverse Lunge with Shoulder Press|quad|C|squat|Quads · Glutes · Hamstrings|h|u|Reverse Lunge w/ Shoulder Press
+single_arm_bench_press|Single-Arm Bench Press|chest|C|press|Chest · Triceps|hn|u|SA Bench Press
+single_arm_bent_over_row_reverse_grip|Single-Arm Bent Over Row, Reverse Grip|hback|C|row|Mid Back · Biceps · Lats|h|u|SA Bent Over Row - Reverse Grip
+single_arm_bicep_curl|Single-Arm Bicep Curl|bi|I|curl|Biceps|h|u|SA Bicep Curl
+single_arm_bicycle_crunch|Single-Arm Bicycle Crunch|core|I|core|Core · Obliques|h|u|SA Bicycle Crunch
+single_arm_crossover_squat_and_press|Single-Arm Crossover Squat & Press|quad|C|squat|Quads · Glutes · Hamstrings|h|u|SA Crossover Squat & Press
+single_arm_curl_and_press|Single-Arm Curl and Press|shoulder|C|ohp|Shoulders · Biceps|h|u|SA Curl and Press
+single_arm_floor_press|Single-Arm Floor Press|chest|C|press|Chest · Triceps|h|u|SA Floor Press
+single_arm_hammer_curl|Single-Arm Hammer Curl|bi|I|curl|Biceps|r|u|SA Hammer Curl
+single_arm_punch|Single-Arm Punch|core|I|core|Core · Obliques · Shoulders|h|u|SA Punch
+single_arm_rear_delt_fly_bench_supported|Single-Arm Rear Delt Fly Bench Supported|rdelt|I|reardelt|Rear Delts · Mid Back|hn|u|SA Rear Delt Fly Bench Supported
+single_arm_shoulder_press|Single-Arm Shoulder Press|shoulder|C|ohp|Shoulders|h|u|SA Shoulder Press
+single_arm_shoulder_press_inside|Single-Arm Shoulder Press (Inside)|shoulder|C|ohp|Shoulders|h|u|SA Shoulder Press (Inside)
+single_arm_shoulder_press_lunge_hold|Single-Arm Shoulder Press, Lunge Hold|shoulder|C|ohp|Shoulders · Calves · Glutes|h|u|SA Shoulder Press - Lunge Hold
+single_arm_thruster|Single-Arm Thruster|quad|C|squat|Quads · Glutes · Shoulders|h|u|SA Thruster
+single_arm_upper_cut|Single-Arm Upper Cut|core|I|core|Core · Biceps · Chest|h|u|SA Upper Cut
+single_arm_wrist_curl|Single-Arm Wrist Curl|bi|I|wrist|Forearms|h|u|SA Wrist Curl
+single_leg_bent_over_single_arm_row|Single-Leg Bent Over Single-Arm Row|hback|C|row|Mid Back · Calves · Core|h|u|SL Bent Over SA Row
+single_leg_bicycle_crunch|Single-Leg Bicycle Crunch|core|I|core|Core · Obliques|an|u|SL Bicycle Crunch
+single_leg_calf_raise|Vitruvian Single-Leg Calf Raise|calf|I|calf|Calves|s|u|SL Calf Raise
+single_leg_glute_bridge|Vitruvian Single-Leg Glute Bridge|glute|C|bridge|Glutes · Hamstrings|bst|u|SL Glute Bridge
+single_leg_hamstring_curl|Single-Leg Hamstring Curl|ham|I|legcurl|Hamstrings|a|u|SL Hamstring Curl
+single_leg_leg_lower|Single-Leg Leg Lower|core|I|core|Core · Obliques|an|u|SL Leg Lower
+single_leg_rdl_with_knee_raise|Single-Leg RDL with Knee Raise|ham|C|hinge|Hamstrings · Glutes · Core|h|u|SL RDL w/ Knee Raise
+single_leg_stability_plank|Single-Leg Stability Plank|core|I|core|Core · Glutes · Hamstrings||uh|SL Stability Plank
+scorpion_stretch|Scorpion Stretch|core|I|stretch|Chest||uh|
+seated_bicep_curl|Seated Bicep Curl|bi|I|curl|Biceps|hn|u|
+seated_calf_raise|Vitruvian Seated Calf Raise|calf|I|calf|Calves|bsn||Seated Calf Raise
+seated_concentration_curl|Seated Concentration Curl|bi|I|curl|Biceps|hn|u|
+seated_leg_extension|Seated Leg Extension|quad|I|legext|Quads|an|u|
+seated_overhead_tricep_extension|Seated Overhead Tricep Extension|tri|I|triceps|Triceps|hs||
+seated_rear_delt_row|Seated Rear Delt Row|rdelt|I|reardelt|Rear Delts · Lats · Traps|hn||
+seated_single_arm_lateral_raise|Seated Single-Arm Lateral Raise|sdelt|I|raise|Side Delts|an|u|Seated SA Lateral Raise
+seated_single_arm_oblique_press|Seated Single-Arm Oblique Press|shoulder|C|ohp|Shoulders · Core · Triceps|h|u|Seated SA Oblique Press
+seated_single_arm_overhead_tricep_extension|Seated Single-Arm Overhead Tricep Extension|tri|I|triceps|Triceps|hn|u|Seated SA Overhead Tricep Extension
+seated_single_arm_rear_delt_row|Seated Single-Arm Rear Delt Row|rdelt|I|reardelt|Rear Delts · Mid Back|hn|u|Seated SA Rear Delt Row
+seated_single_arm_row|Seated Single-Arm Row|hback|C|row|Mid Back · Biceps · Lats|hn|u|Seated SA Row
+seated_single_arm_shoulder_press|Seated Single-Arm Shoulder Press|shoulder|C|ohp|Shoulders|h|u|Seated SA Shoulder Press
+seated_shoulder_press|Seated Shoulder Press|shoulder|C|ohp|Shoulders · Triceps|h||
+seated_spinal_twist|Seated Spinal Twist|core|I|stretch|Abductors · Glutes · Lats||uh|
+shoot_throughs|Shoot Throughs|core|I|core|Core · Calves · Glutes|||
+shoulder_external_rotator|Shoulder External Rotator|rdelt|I|rotator|Rotator Cuff · Shoulders|h|u|
+shoulder_press_inside|Shoulder Press (Inside)|shoulder|C|ohp|Shoulders|h||
+shoulder_press_neutral_grip|Shoulder Press, Neutral Grip|shoulder|C|ohp|Shoulders · Triceps|h||Shoulder Press - Neutral Grip
+shuffle|Shuffle|quad|C|cardio|Quads|||
+side_bend|Side Bend|core|I|core|Core · Obliques|h|u|
+side_clam_hip_dips|Side Clam Hip Dips|glute|I|hipside|Glutes · Abductors · Core||u|
+side_jumps|Side Jumps|quad|C|cardio|Quads · Calves · Glutes|||
+side_lying_abduction|Side Lying Abduction|glute|I|hipside|Glutes · Abductors|a|u|
+side_lying_hip_adduction|Side Lying Hip Adduction|quad|I|hipside|Adductors · Glutes|a|u|
+side_plank_clam|Side Plank Clam|core|I|core|Core · Abductors · Glutes|||
+side_plank_hip_abduction|Side Plank Hip Abduction|core|I|core|Core · Abductors · Glutes||u|
+side_plank_hip_dips|Side Plank Hip Dips|core|I|core|Core · Obliques||u|
+side_shuffle|Side Shuffle|quad|C|cardio|Quads · Calves · Glutes|||
+single_leg_step_downs|Single-Leg Step Downs|quad|C|squat|Quads · Glutes · Calves|htn|u|Single Leg Step Downs
+sit_up|Sit Up|core|I|core|Core · Obliques|||
+sit_to_stand|Sit to Stand|quad|C|squat|Quads · Calves · Glutes|btn||
+skaters|Skaters|quad|C|cardio|Quads · Calves · Glutes|||
+skullcrusher_with_leg_lower|Skullcrusher with Leg Lower|tri|I|triceps|Triceps · Core|h||Skullcrusher w/ Leg Lower
+snatch_grip_deadlift|Snatch Grip Deadlift|ham|C|hinge|Hamstrings · Glutes · Lats|b||
+snatch_grip_rdl|Snatch Grip RDL|ham|C|hinge|Hamstrings · Lats|b||
+spiderman_plank|Spiderman Plank|core|I|core|Core · Glutes · Quads|||
+spiderman_push_up|Spiderman Push Up|chest|C|pushup|Chest · Core · Glutes|||
+split_stance_deficit_rdl|Split Stance Deficit RDL|ham|C|hinge|Hamstrings · Glutes · Lats|b|u|
+split_stance_rdl|Split Stance RDL|ham|C|hinge|Hamstrings · Glutes · Lats|hbs|u|
+split_stance_rdl_single_cable|Split Stance RDL (Single Cable)|ham|C|hinge|Hamstrings|h|u|Split Stance RDL (SC)
+split_stance_rdl_to_bicep_curl|Split Stance RDL to Bicep Curl|ham|C|hinge|Hamstrings · Biceps · Glutes|h|u|
+split_stance_rdl_to_row|Split Stance RDL to Row|ham|C|hinge|Hamstrings · Lats|h|u|
+split_stance_rdl_to_single_arm_row|Split Stance RDL to Single-Arm Row|ham|C|hinge|Hamstrings · Glutes · Lats|h|u|Split Stance RDL to SA Row
+squat_and_press|Squat & Press|quad|C|squat|Quads · Glutes · Hamstrings|h||
+squat_in_and_out_jumps|Squat In & Out Jumps|quad|C|cardio|Quads · Calves · Glutes|||
+squat_jumps_with_heel_tap|Squat Jumps with Heel Tap|quad|C|cardio|Quads · Calves · Glutes|||Squat Jumps w/ Heel Tap
+squat_pulses|Squat Pulses|quad|C|squat|Quads · Glutes · Hamstrings|hbt||
+squat_to_bicep_curl|Squat to Bicep Curl|quad|C|squat|Quads · Biceps · Core|h||
+squat_to_calf_raise|Squat to Calf Raise|quad|C|squat|Quads · Calves|hb||
+squat_to_shrug|Squat to Shrug|quad|C|squat|Quads · Glutes · Traps|s||
+squat_to_sumo_squat_pulse|Squat to Sumo Squat Pulse|quad|C|squat|Quads · Glutes|b||
+squat_to_wood_chop|Squat to Wood Chop|core|I|core|Core · Quads · Shoulders|h|u|
+squat_with_cross_knee_drive|Squat with Cross Knee Drive|quad|C|squat|Quads · Core|||Squat w/ Cross Knee Drive
+standing_angled_kickback|Standing Angled Kickback|glute|I|kickback|Glutes · Abductors|a|u|Standing 45 Degree Kickback
+standing_cable_fly|Standing Cable Fly|chest|I|fly|Chest|h||Standing Cable Flys
+standing_rotation|Standing Rotation|core|I|core|Core · Obliques|r|u|
+standing_upward_twist|Standing Upward Twist|core|I|core|Core · Biceps · Shoulders|h||
+step_downs|Step Downs|quad|C|squat|Quads · Glutes · Hamstrings|hn|u|
+step_overs|Step Overs|quad|C|cardio|Quads · Hamstrings|||
+step_up_with_knee_raise|Step Up with Knee Raise|quad|C|squat|Quads · Glutes · Hamstrings|h||Step Up w/ Knee Raise
+stiff_leg_deadlift|Stiff Leg Deadlift|ham|C|hinge|Hamstrings · Lower Back|b||
+suitcase_deadlift|Suitcase Deadlift|ham|C|hinge|Hamstrings · Lower Back|h||
+suitcase_deficit_reverse_lunge|Suitcase Deficit Reverse Lunge|quad|C|squat|Quads · Glutes|h|u|
+suitcase_single_leg_rdl|Suitcase Single-Leg RDL|ham|C|hinge|Hamstrings · Lower Back|h|u|Suitcase SL RDL
+suitcase_sit_to_stand|Suitcase Sit to Stand|quad|C|squat|Quads · Glutes|hn||
+suitcase_squat|Suitcase Squat|quad|C|squat|Quads · Glutes|h||
+sumo_back_squat|Sumo Back Squat|quad|C|squat|Quads · Glutes|b||
+sumo_belt_squat|Sumo Belt Squat|quad|C|squat|Quads · Glutes|t||
+sumo_single_arm_high_pull|Sumo Single-Arm High Pull|shoulder|C|upright|Shoulders · Quads · Traps|h|u|Sumo SA High Pull
+superman|Vitruvian Superman|core|I|core|Core · Lats · Lower Back|h||Superman
+superman_wipers|Superman Wipers|core|I|core|Core · Lower Back · Mid Back|||
+supinated_wrist_curls|Supinated Wrist Curls|bi|I|wrist|Forearms|s||
+supine_spinal_twist|Supine Spinal Twist|core|I|stretch|Lower Back · Mid Back||uh|
+table_top|Table Top|core|I|core|Core · Glutes · Shoulders||h|
+table_top_hip_thrust|Table Top Hip Thrust|glute|C|bridge|Glutes|t||
+table_top_single_arm_press|Table Top Single-Arm Press|core|I|core|Core · Chest · Obliques|h|u|Table Top SA Press
+three_stance_calf_raise|Three Stance Calf Raise|calf|I|calf|Calves|b||
+three_stance_squat|Three Stance Squat|quad|C|squat|Quads · Abductors · Glutes|h||
+thruster|Thruster|quad|C|squat|Quads · Shoulders|hb||
+toe_touches|Toe Touches|core|I|core|Core · Obliques|||
+torso_twist|Torso Twist|core|I|core|Core|h|u|
+tricep_dip|Tricep Dip|tri|I|triceps|Triceps|tn||
+tricep_kick_back_supported|Tricep Kick Back, Supported|tri|I|triceps|Triceps|hn|u|Tricep Kick Back - Supported
+tricep_push_up|Tricep Push Up|chest|C|pushup|Chest · Core · Triceps|||
+tricep_pushdown|Vitruvian Tricep Pushdown|tri|I|triceps|Triceps|s||Tricep Pushdown
+tricep_stretch|Tricep Stretch|core|I|stretch|Mobility||uh|
+tuck_jump|Tuck Jump|quad|C|cardio|Quads|||
+upright_row_single_cable|Upright Row (Single Cable)|shoulder|C|upright|Shoulders · Traps|h||Upright Row (SC)
+upright_row_to_shoulder_press|Upright Row to Shoulder Press|shoulder|C|upright|Shoulders · Traps|b||
+upright_shoulder_external_rotator|Upright Shoulder External Rotator|rdelt|I|rotator|Rotator Cuff|h||
+v_sit_press|V-Sit Press|core|I|core|Core · Chest · Obliques|h||
+v_tucks|V-Tucks|core|I|core|Core|a||
+v_up|V-Up|core|I|core|Core|||
+walking_hamstring_scoop|Walking Hamstring Scoop|core|I|stretch|Calves · Hamstrings|||
+wide_grip_bicep_curl|Wide Grip Bicep Curl|bi|I|curl|Biceps|b||
+wide_grip_pronated_bicep_curl|Wide Grip Pronated Bicep Curl|bi|I|curl|Biceps|b||
+wide_grip_pulldown|Wide Grip Pulldown|vback|C|pulldown|Lats · Mid Back|b||
+wide_grip_supinated_bicep_curl|Wide Grip Supinated Bicep Curl|bi|I|curl|Biceps|b||
+windmill|Windmill|core|I|core|Core · Obliques · Shoulders|h||
+worlds_greatest_stretch|Worlds Greatest Stretch|core|I|stretch|Core · Quads · Shoulders||uh|
+z_press|Z-Press|shoulder|C|ohp|Shoulders|h||
+zercher_good_morning|Zercher Good Morning|ham|C|hinge|Hamstrings · Glutes|s||
+zercher_lunge|Zercher Lunge|quad|C|squat|Quads · Glutes · Hamstrings|s|u|
+zercher_squat|Zercher Squat|quad|C|squat|Quads|s||`.split('\n').forEach(l=>{
+  const[k,n,g,t,kd,m,att,f,off]=l.split('|'),id='vl_'+k,K=VL_KIND[kd],hold=f.includes('h'),uni=f.includes('u'),load=/[^n]/.test(att)&&!hold;
+  const reps=(hold?'30s':K[1])+(uni?'/side':'');
+  EX[id]={n,g,t,sets:K[0],reps,rpe:'7',m,vl:1,kd,att,k:[off.toLowerCase(),'vitruvian',_vlAtt(att)].filter(Boolean).join(' ')};
+  if(uni)EX[id].uni=true;if(!load)EX[id].bw=true;
+  EX_EQUIP[id]=load?['vitruvian',...(/^a+n?$/.test(att)?['ankle_strap']:[]),...(att.includes('n')?['bench']:[])]:att.includes('n')?['bodyweight','bench']:['bodyweight'];
+  EX_EN_NAMES[id]=n;
+  EX_CUES[id]=[K[2],...VL_MOD.filter(([re])=>re.test(n)).map(x=>x[1]),att?`Attachment: ${_vlAtt(att)}.`:''].filter(Boolean).join(' ');
+});
+for(const[id,[k]]of Object.entries(VL_SAME))if(EX[id])EX[id].k=[EX[id].k,k].filter(Boolean).join(' ');
+
 // Snapshot original English cues so the language can switch both ways
 const EX_CUES_EN={};
 Object.keys(EX_CUES).forEach(id=>{EX_CUES_EN[id]=EX_CUES[id];});
@@ -1546,10 +1946,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.34';
+const APP_VERSION='4.35';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.35',dt:'2026-12-30',d:'Vitruvian: the spotter is always on, and its own exercise library is in the app',det:'(1) 344 exercises from the Vitruvian library are now in the app, on top of 63 it already had. Tap + Add exercise on the Vitruvian screen, then search by name, muscle or attachment. They only show up in your plan if you pick them. The source is a copy from January 2024, so anything newer is missing. (2) Moves without weight, and holds, are logged by hand: the machine stops a set that is not moving. (3) Your ankle strap is switched on. You can turn it off in Settings and safety. (4) Calibration: for calf raises, hip thrusts, glute bridges and shrugs the app now says to stop just short of the top, as Vitruvian advises, and it warns you when your range was short for that exercise. (5) The spotter is now always on. If you are stuck for 3 seconds, partway up or at the bottom with the weight on, it lets go and gives you a lighter weight to finish with. You choose how much it takes off: 5, 10, 20 or 30%. It helps up to 3 times. After that, or in Echo and on your very first set, it lets go completely and ends the set. It works over Bluetooth, so it cannot help if the connection is gone. (6) After a set you see how heavy the cables got in reps 1, 2 and 3, so you can check that the weight comes on gradually. The spotter no longer uses reps 1 and 2 to judge your speed. Tested on a simulated machine only.'},
   {v:'4.34',dt:'2026-12-30',d:'Vitruvian: 3 calibration reps before any weight, on every set',det:'Every set starts with 3 light calibration reps so the machine learns where you start and finish: every exercise, every mode (Echo too), both sides, and again after each drop or lighter weight. New in this version: (1) The app refuses to send a set that has no calibration reps. (2) If the cables get heavy before the 3 reps are done, the set stops by itself. That check needs more than about 13 lb per cable, or 22 lb in Echo, because calibration has some resistance of its own. (3) The screen now says Calibration rep 1, 2 and 3 of 3. (4) The app now learns your start and finish from those reps, so the spotter and drop sets no longer count from where you picked the handles up. Tested on a simulated machine only.'},
   {v:'4.33',dt:'2026-12-30',d:'Vitruvian: drop sets, a spotter, and hip and knee exercises',det:'(1) Drop set: when your reps are done, or you get stuck, the weight drops 10, 20 or 30% and you go again, up to 3 drops. (2) Spotter: the app times every rep. If you get much slower than your first reps, or get stuck, it takes 10% off, up to 3 times, so you can finish. (3) A Lighter button during a set does the same when you ask for it. Each change lets the cables go light for a moment and starts with three light reps, and it can only lower the weight. These unlock after your first light set on the machine. (4) If you struggled, the next set is offered a bit lighter. Nothing changes unless you tap Use. (5) Twelve hip and knee exercises for the Vitruvian, five of them with an ankle strap (turn that on under Settings and safety). (6) Your mobility routine can now run on the machine: a Vitruvian button on the exercises it fits, including four of your own clips, and a ready-made Vitruvian hip + knee routine. They start at 5 lb per cable, get lighter when you rate your pain 4 or more, tick themselves off, and don\'t count as a gym day.'},
   {v:'4.32',dt:'2026-12-30',d:'Run your Vitruvian from each exercise in today\'s workout',det:'On a workout day, every exercise your Vitruvian can do now has its own Vitruvian button, on the day screen and in the log. It opens that exercise with its sets, reps and weight ready. Nothing loads until you tap Start. (1) The list on the Vitruvian screen follows today\'s plan, in order, also on days not marked as At home, and it keeps up when you swap an exercise. (2) New exercises start with the sets and reps from the plan or your AI coach, and the coach\'s note is shown. (3) Once you have lifted an exercise on the Vitruvian, you get a target for next time: one more rep, or one small step up when you got all the reps. It is lighter when you are tired, sore or back after a break, never goes above your limit, and only applies if you tap Use. (4) Exercises the machine can\'t do are listed too, so you can log them by hand or swap them for one it can. (5) Back returns to where you came from, and Finish workout is still there after a reload.'},
@@ -7163,7 +7564,7 @@ async function aiCoachWeek(pk,opts={}){
   const days=plan.filter(d=>d&&SLOTS[d.type]&&!_dayWasDone(d)&&!d.locked&&d.date>=todayStr&&(opts.dates?opts.dates.includes(d.date):true));
   if(!days.length)return false;
   const _hd=days.some(d=>DB.get('home_day_'+d.date,false)); // v4.08: home days can use the home kit
-  const avail=Object.keys(EX).filter(id=>!EX[id].x&&!EX[id].hide&&(exAvail(id)||(_hd&&_homeAvail(id))));
+  const avail=Object.keys(EX).filter(id=>!EX[id].x&&!EX[id].vl&&!EX[id].hide&&(exAvail(id)||(_hd&&_homeAvail(id))));
   S._coachBusy=true;if(opts.ui){S._coachErr=null;render();}
   try{
     const r=await _proxyFetch({method:'POST',headers:{'Content-Type':'application/json'},
@@ -9062,7 +9463,7 @@ function _vtReps(v){
 }
 
 /* ── your settings (synced) ── */
-function _vtPrefs(){return Object.assign({max:22.7,count:5,voice:true,total:false,checked:false},DB.get('vit_prefs',null)||{});}
+function _vtPrefs(){return Object.assign({max:22.7,count:5,voice:true,total:false,checked:false,sp:10},DB.get('vit_prefs',null)||{});}
 function vtPref(k,v){const p=_vtPrefs();p[k]=v;DB.set('vit_prefs',p);debouncedSync();_vtDraw();}
 const _vtToKg=w=>unit()==='kg'?w:w*0.45359237;
 const _vtFromKg=k=>unit()==='kg'?Math.round(k*2)/2:Math.round(k/0.45359237);
@@ -9070,20 +9471,47 @@ const _vtStep=()=>unit()==='kg'?1:2;
 const _vtW=k=>`${_vtFromKg(k)} ${unit()==='kg'?'kg':'lb'}`;
 function _vtSet(id){
   const s=(DB.get('vit_settings',null)||{})[id]||{},t=_vtPlanFor(id);
-  const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100,help:'off',dp:20,dn:2},id.startsWith('vr_')?{kg:unit()==='kg'?2:2.268}:{},s);
+  const r=Object.assign({kg:unit()==='kg'?4:4.536,reps:Math.min(30,Math.max(1,parseInt(t.reps)||10)),sets:Math.min(8,Math.max(1,parseInt(t.sets)||3)),mode:'old',prog:0,rest:_restSecs(id),amrap:false,echo:'hard',ecc:100,help:'spot',dp:20,dn:2},id.startsWith('vr_')||(EX[id]&&VL_LIGHT.has(EX[id].kd))?{kg:unit()==='kg'?2:2.268}:{},s);
   if(!VT_MODES[r.mode])r.mode='old';
   return r;
 }
 function _vtPut(id,ch){const m=DB.get('vit_settings',null)||{};m[id]=Object.assign(_vtSet(id),ch);DB.set('vit_settings',m);debouncedSync();}
-/* v4.33 lighter during a set. 'spot' = Spotter: when your reps get much slower than your first
-   ones, or you get stuck, take 10% off, up to 3 times, same rep target. 'drop' = Drop set: when
-   the reps are done or you can't go on, take off dp% and go again, dn times.
-   The machine gets the same two messages as at the start of a set (let go, then the new, always
-   lower weight), so each change begins with 3 calibration reps. Nothing here can raise the weight. */
-const VT_HELP={off:'Off',spot:'Spotter',drop:'Drop set'};
-function _vtHelpOk(s){return s.mode!=='echo'&&s.mode!=='ecc'&&!s.prog&&!!(_vtPrefs().checked||(Vt.link&&Vt.link.sim));}
-const _vtHelp=s=>_vtHelpOk(s)&&VT_HELP[s.help]?s.help:'off';
-const _vtHelpN=s=>({off:0,spot:3,drop:Math.min(4,Math.max(1,parseInt(s.dn)||2))})[_vtHelp(s)];
+/* Lighter during a set (v4.33; always on since v4.35, Hugo: "I can't have myself not being strong
+   enough and can't push it back up"). Struggling = 3 s stuck partway up, 3 s with the weight on at the
+   bottom, a lift that takes far too long, a rep that sinks back before the top, or reps that got much
+   slower (_vtSlow). Then:
+   - the spotter takes vit_prefs.sp % off, up to VT_SPOTS times, same rep target;
+   - when it can't go lower, has helped VT_SPOTS times, or isn't allowed to change the weight (Echo, and
+     the first check set), it lets go completely: R.stop='stuck'. There is NO off switch. Keep it so.
+   'drop' = Drop set: when the reps are done, or you struggle, take off dp% and go again, dn times,
+   then the same let-go. The machine gets the same two messages as at the start of a set (let go, then
+   the new, always lower weight), so each change is a full release and 3 calibration reps. Nothing here
+   can raise the weight. */
+const VT_HELP={spot:'Normal set',drop:'Drop set'},VT_SPOTS=3;
+const _vtSpotPct=()=>[5,10,20,30].includes(_vtPrefs().sp)?_vtPrefs().sp:10;
+function _vtHelpOk(s){return s.mode!=='echo'&&!!(_vtPrefs().checked||(Vt.link&&Vt.link.sim));}
+const _vtHelp=s=>!_vtHelpOk(s)?'off':s.help==='drop'&&s.mode!=='ecc'&&!s.prog?'drop':'spot'; // off = can only let go
+const _vtHelpN=s=>({off:0,spot:VT_SPOTS,drop:Math.min(4,Math.max(1,parseInt(s.dn)||2))})[_vtHelp(s)];
+// What counts as struggling. o: pos (0-1 in your calibrated range), held (ms in one spot), load, kg
+// (0 = Echo), wide (range known), base (20-80% time of a normal lift). '' = fine.
+function _vtStruggle(){
+  let from=0,top=0,out=0,last=0,t0=0,gap=0;
+  return(o,now)=>{
+    if(last&&now-last>300)gap=1;last=now; // a pause in the readings can hide the top of a rep
+    if(!o.wide)return o.held>=3000&&o.load>=(o.kg?o.kg*.25:3)?'pinned':''; // range not known: any 3 s in one spot with the weight on
+    const low=o.pos<=.1;
+    if(low){
+      const missed=out&&!gap&&now-t0>=600&&top>=.3&&top<.75;from=0;out=0;top=0;gap=0;
+      if(missed)return'missed';
+      return o.held>=3000&&o.load>=(o.kg?o.kg*.25:3)?'pinned':'';
+    }
+    if(!out){out=1;from=t0=now;}
+    if(o.pos>=.85){top=1;from=0;return'';}
+    top=Math.max(top,o.pos);
+    if(o.held>=3000)return'stuck';
+    return top<.85&&from&&now-from>Math.max(6000,(o.base||0)*4)?'grind':'';
+  };
+}
 // pct lighter, in whole steps, always at least one step down. null = can't go lower.
 function _vtLighter(kg,pct){
   const st=_vtStep(),w=_vtFromKg(kg);let n=Math.floor(w*(1-pct/100)/st)*st;if(n>=w)n=w-st;
@@ -9290,7 +9718,7 @@ function _vtUnlock(){ // iPhone only lets sound start from a tap
 
 /* ── the day's list and log ── */
 const _vtIsOwn=id=>(EX_EQUIP[id]||[]).includes('vitruvian'); // not by name: v_squat is a gym machine
-function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsOwn(id)?_vtStrapOk(id,H):_vitDoable(id,H)).sort((a,b)=>(_vtIsOwn(b)-_vtIsOwn(a))||String(EX[a].n).localeCompare(EX[b].n));}
+function _vtPool(){const H=_homeEquip();return Object.keys(EX).filter(id=>_vtIsOwn(id)?_vtStrapOk(id,H):_vitDoable(id,H)).sort((a,b)=>(!!EX[a].vl-!!EX[b].vl)||(_vtIsOwn(b)-_vtIsOwn(a))||String(EX[a].n).localeCompare(EX[b].n));}
 // v4.33: Vt.mob = a date while the machine runs that day's mobility routine. Those sets are kept in
 // mob_<date>, not in the gym log, so a rehab set never counts as a gym day.
 function _vtToday(){
@@ -9424,9 +9852,13 @@ function _vtOther(){
   });
 }
 function vtLog(id){if(!Vt.run)openExLog(id,_vtToday().ids.indexOf(id),_vtToday().ds);}
+// v4.35: the closest move in Vitruvian's library for gym moves the machine can't copy one to one.
+const VL_FOR={lat_pull:'wide_grip_pulldown close_grip_pulldown lat_pullover',cg_lat_pull:'close_grip_pulldown wide_grip_pulldown',neutral_pulldown:'close_grip_pulldown wide_grip_pulldown',sa_pulldown:'close_grip_pulldown prone_lat_pullover',straight_arm_pull:'lat_pullover prone_lat_pullover',pullup:'pull_ups wide_grip_pulldown',
+  face_pull:'face_pull jim_clarry_face_pull',tri_push:'tricep_pushdown kneeling_overhead_tricep_extension',rope_pushdown:'tricep_pushdown bent_over_tricep_extension',cable_tri_1arm:'bent_over_tricep_extension',cable_crunch:'crunch high_crunch',cable_crossover:'standing_cable_fly cable_fly',pec_deck:'standing_cable_fly lying_pec_fly',
+  pallof:'pallof_press standing_rotation',woodchop:'kneeling_upward_chop squat_to_wood_chop',lunge:'alternating_lunges lunge',step_up:'step_up_with_knee_raise step_downs',preacher:'preacher_curl',rack_pull:'rack_pull',cable_ext_rot:'shoulder_external_rotator',leg_curl:'lying_hamstring_curl single_leg_hamstring_curl',leg_ext:'seated_leg_extension lying_leg_extension',seated_calf:'seated_calf_raise'};
 function vtSwap(id){
   if(Vt.run)return;
-  const t=_vtToday(),pool=[],sl=SLOTS[t.type]||[];
+  const t=_vtToday(),pool=(VL_FOR[id]||'').split(' ').filter(Boolean).map(x=>'vl_'+x),sl=SLOTS[t.type]||[];
   for(let i=0;i<sl.length;i++){const o=[..._slotMore(t.type,i),...sl[i]];if(o.includes(id))pool.push(...o);}
   const all=_vtPool(),ms=String(EX[id].m||'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
   pool.push(...all.filter(x=>EX[x].g===EX[id].g),...all.map(x=>{const m=String(EX[x].m||'').toLowerCase(),hit=ms.filter(w=>m.includes(w)).length;return{x,k:hit?(m.includes(ms[0])?3:0)+(EX[x].t===EX[id].t?2:0)+hit:0};}).filter(o=>o.k).sort((a,b)=>b.k-a.k).map(o=>o.x));
@@ -9517,12 +9949,23 @@ function _vtRange(){
     else if((ext-p)*dir>=30){(dir>0?tops:bots).push(ext);dir=-dir;ext=p;}
   },get(){if(!tops.length||!bots.length)return null;const lo=mid(bots),hi=mid(tops);return hi-lo>=30?{lo,hi}:null;}};
 }
-// Losing speed: the last two lifts took 1.5 times your best early one, or the last one twice.
+// Losing speed: the last two lifts took 1.5 times your rep 3, or the last one twice. Reps 1 and 2 don't
+// count (v4.35): the machine brings the weight on over them, so they are faster than a full-weight rep.
 function _vtSlow(l){
-  if(l.length<3)return false;
-  const b=Math.min(l[0],l[1]),a=l[l.length-1],c=l[l.length-2];
-  return b>=200&&(a>=b*2||(l.length>=4&&a>=b*1.5&&c>=b*1.5));
+  if(l.length<4)return false;
+  const b=l[2],a=l[l.length-1],c=l[l.length-2];
+  return b>=200&&(a>=b*2||(l.length>=5&&a>=b*1.5&&c>=b*1.5));
 }
+// v4.35: how the weight came on, measured: the heaviest reading in reps 1, 2 and 3 after calibration.
+// Kept on this device (vit_ramp) and shown after the set. The app can't set this: it is the machine's own.
+function _vtRampTxt(R){const l=(R&&R.ramp||[]).filter(x=>x>0);return l.length>1?`Heaviest cable load in reps 1 to ${l.length}: ${l.map(x=>_vtW(x)).join(', ')}.`:'';}
+// v4.35: what Vitruvian does differently per exercise. The 3 reps are always the same, but its help
+// pages say to calibrate short moves just under the top (you reach less high with weight on, and then
+// reps don't count), and its library has a smallest range per exercise: 25 or 15 here, else 5. No unit
+// is given (cm fits), so a short range only warns.
+const VT_MINR=Object.fromEntries([[25,'v_bench incline_bb close_grip_bench v_floor_press v_row cable_row v_curl arnold v_ohp v_lat_raise upright_row vl_half_kneeling_single_arm_low_row vl_kneeling_row vl_lawnmower_single_arm_row vl_seated_shoulder_press'],[15,'v_deadlift v_rdl vt_squat vr_goblet vl_front_rack_squat vl_low_bar_squat vl_suitcase_deadlift vl_suitcase_squat']].flatMap(([n,l])=>l.split(' ').map(id=>[id,n])));
+const _vtShort=id=>{const e=EX[id]||{};return e.g==='calf'||['calf','bridge','shrug'].includes(e.kd)||/calf raise|hip thrust|glute bridge|shrug/i.test(EX_EN_NAMES[id]||'');};
+const _vtCalTip=id=>_vtShort(id)?'Go all the way down, but stop just short of the top':'Go all the way down and up';
 function vtLighterNow(){const R=Vt.run;if(R&&R.phase==='lift'&&R.warm>=VT_WARM&&!R.stop){R.ask=true;_vtLive();}}
 async function vtStart(){
   if(Vt.run)return;
@@ -9530,7 +9973,7 @@ async function vtStart(){
   const s=_vtSet(id),why=_vtBlock(s);if(why){showToast(why,'var(--amb)');return;}
   _vtUnlock();restStop();Vt.last=null;Vt.note='';Vt.edit=false;
   const link=Vt.link,pr=_vtProg(id);
-  const R=Vt.run={id,s,phase:'count',left:_vtPrefs().count,warm:0,reps:0,pos:0,load:0,still:null,stop:'',weak:false,pr,kg:s.kg,stages:[],ask:false,lifts:[],slowAt:0,mob:Vt.mob};
+  const R=Vt.run={id,s,phase:'count',left:_vtPrefs().count,warm:0,reps:0,pos:0,load:0,still:null,stop:'',weak:false,pr,kg:s.kg,stages:[],ask:false,lifts:[],slowAt:0,ramp:[],mob:Vt.mob};
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{Vt.wake=w;if(!Vt.run)_vtUnwake();}).catch(()=>{});}catch(_){}
   _vtDraw();window.scrollTo(0,0);
   _vtSay(`${EX[id].n}. ${pr.uni?(pr.side==='L'?'Left side. ':'Right side. '):''}Get ready.`);
@@ -9543,36 +9986,36 @@ async function vtStart(){
     await _vtWrite(_vtInit(),link);await _vtWait(50);
     if(R.stop)return;
     const help=_vtHelp(s),canDrop=_vtHelpOk(s);let left=_vtHelpN(s),base=0; // base: reps done at earlier weights
-    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp,range,early,cal;
+    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp,range,early,cal,strug,prog=s.prog;
     const load=async()=>{
       if(!link.sim)_vtMark(s.mode==='echo'?-1:R.kg);
-      await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(R.goal,VT_WARM,s.amrap,s.mode,R.kg,s.prog),link);
+      await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(R.goal,VT_WARM,s.amrap,s.mode,R.kg,prog),link);
       Vt.repsOn=Date.now()+100;await _vtWait(100);
-      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;range=_vtRange();early=_vtEarly(s.mode==='echo'?-1:R.kg);cal=null;R.cal=false;
+      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;range=_vtRange();early=_vtEarly(s.mode==='echo'?-1:R.kg);cal=null;R.cal=false;R.short=false;strug=_vtStruggle();
       R.stages.push({kg:R.kg,r:0});
     };
     // Lighter: let go first, then send the lower weight. A stop pressed meanwhile always wins.
     const lighter=async why=>{
-      const kg=_vtLighter(R.kg,why==='ask'?10:help==='drop'?s.dp:10);
+      const kg=_vtLighter(R.kg+prog*Math.max(0,R.reps-base),why!=='ask'&&help==='drop'?s.dp:_vtSpotPct()); // with a change per rep: from the weight now, then steady
       const goal=help==='drop'&&why!=='ask'?s.reps:s.reps-R.reps;
-      if(!canDrop||kg==null||R.stages.length>5||(!s.amrap&&goal<1))return false;
+      if(!canDrop||kg==null||R.stages.length>7||(!s.amrap&&goal<1))return false;
       Vt.repsOn=0;Vt.reps=null;
       await _vtWrite(_vtInit(),link);
-      R.warm=0;R.lifts=[];R.pos=0;R.ask=false;R.still=null;base=R.reps;R.kg=kg;R.goal=goal;
-      _vtDraw();_vtSay(`${why==='done'?'Drop.':'Lighter.'} ${_vtW(kg)}. Three light calibration reps`);
+      R.warm=0;R.lifts=[];R.pos=0;R.ask=false;R.still=null;base=R.reps;R.kg=kg;R.goal=goal;prog=0;
+      _vtDraw();_vtSay(`${why==='done'?'Drop.':why==='ask'?'Lighter.':'I got you. Lighter.'} ${_vtW(kg)}. Three light calibration reps`);
       await _vtWait(400);
       if(R.stop)return true;
       await load();return true;
     };
     R.goal=s.reps;await load();
-    _vtSay('Three calibration reps first. Light, full range');
+    _vtSay('Three light calibration reps first. '+_vtCalTip(id));
     while(!R.stop){
       const rc=Vt.reps;
       if(rc&&rc!==seen&&!(R.warm===0&&!rc.legacy&&rc.rom>1&&Date.now()-t0<1500)){ // else: a late message from the set before
         let w=R.warm,n=R.reps-base;
         if(rc.legacy){if(up0==null&&rc.up===1)up0=0;const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
         else{w=Math.min(VT_WARM,rc.rom);n=w>=VT_WARM?rc.set:0;}
-        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Calibrated. Full weight now');}
+        if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Calibrated. The weight is coming on');}
         if(base+n>R.reps)_vtSay(!s.amrap&&n===R.goal-1?`${base+n}. One more`:String(base+n));
         R.warm=w;R.reps=base+n;R.stages[R.stages.length-1].r=n;seen=rc;
         if(!s.amrap&&n>=R.goal){
@@ -9587,8 +10030,9 @@ async function vtStart(){
         good=now;bad=0;const p=Math.max(sm.a,sm.b);lo=Math.min(lo,p);hi=Math.max(hi,p);
         R.load=Math.max(sm.la,sm.lb);
         if(R.warm<VT_WARM){range.add(p);if(early(R.load)){R.stop='early';break;}}
-        else if(!cal){cal=range.get()||{lo:0,hi:0,no:1};R.cal=!cal.no;prev=null;tUp=0;}
-        const a0=cal&&!cal.no?cal.lo:lo,b0=cal&&!cal.no?cal.hi:hi,wide=b0-a0>=50;
+        else if(R.stages.length===1&&R.reps<3)R.ramp[R.reps]=Math.max(R.ramp[R.reps]||0,R.load);
+        if(R.warm>=VT_WARM&&!cal){cal=range.get()||{lo:0,hi:0,no:1};R.cal=!cal.no;prev=null;tUp=0;if(!cal.no&&cal.hi-cal.lo<(VT_MINR[id]||5)*10){R.short=true;_vtSay('Your range was short. Stop and start again if that was not your full movement');}}
+        const a0=cal&&!cal.no?cal.lo:lo,b0=cal&&!cal.no?cal.hi:hi,wide=b0-a0>=(cal&&!cal.no?30:50);
         R.pos=b0-a0>20?Math.min(1,Math.max(0,(p-a0)/(b0-a0))):0;
         if(at==null||Math.abs(p-at)>15){at=p;since=now;}
         const warm=R.warm>=VT_WARM;
@@ -9599,13 +10043,18 @@ async function vtStart(){
           if(tUp&&prev.x<.8&&R.pos>=.8){if(warm){R.lifts.push(cross(.8)-tUp);if(!R.slowAt&&_vtSlow(R.lifts))R.slowAt=R.reps+1;}tUp=0;}
         }
         if(wide)prev={x:R.pos,t:now};
-        if(canDrop&&warm&&!R.stop){
-          const held=now-since,stuck=wide&&R.pos>.1&&R.pos<.85&&held>=3000,down=wide&&R.pos<=.1,more=s.amrap||R.goal-(R.reps-base)>=2;
+        if(warm&&!R.stop){
+          const held=now-since,down=wide&&R.pos<=.1,more=s.amrap||R.goal-(R.reps-base)>=2,bad3=strug({pos:R.pos,held,load:R.load,kg:s.mode==='echo'?0:R.kg,wide:!!(cal&&!cal.no),base:R.lifts[1]||R.lifts[0]},now);
           let why='';
-          if(R.ask){if(down||held>=1000)why='ask';}
-          else if(left>0&&help==='spot'){if(stuck)why='stuck';else if(down&&more&&_vtSlow(R.lifts))why='slow';}
-          else if(left>0&&help==='drop'){if(stuck||(down&&held>=2500))why='stuck';}
-          if(why){if(why!=='ask')left--;if(await lighter(why))continue;R.ask=false;}
+          if(bad3)why=bad3;
+          else if(R.ask&&canDrop){if(down||held>=1000)why='ask';}
+          else if(left>0&&help==='spot'&&s.mode!=='ecc'&&down&&more&&_vtSlow(R.lifts))why='slow';
+          if(why==='ask'){if(await lighter(why))continue;R.ask=false;}
+          else if(why){
+            if(left>0){left--;if(await lighter(why))continue;}
+            // Nothing lighter to offer: let go of everything. A sunk rep alone isn't enough for that.
+            if(bad3&&why!=='missed'){R.stop='stuck';break;}
+          }
         }
         // Any time: 20 s in one spot (10 s after a drop). Calibration reps: 90 s in all, also when the reps aren't being counted.
         const a=still(p,now),idle=Math.max(0,Math.ceil(Math.min((base&&!warm?10:20)-(now-since)/1000,warm?99:90-(now-t0)/1000)));
@@ -9634,8 +10083,9 @@ function _vtStop(why){
 }
 function _vtFinish(R,link){
   const n=R.reps,s=R.s,sg=R.stages.filter(x=>x.r>0),first=sg[0]||{kg:s.kg,r:n},drops=sg.slice(1);Vt.ease=null;
-  const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the 3 calibration reps were not finished',early:'Stopped: the cables got heavy before the 3 calibration reps were done. Check the machine before you try again',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
+  const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the 3 calibration reps were not finished',early:'Stopped: the cables got heavy before the 3 calibration reps were done. Check the machine before you try again',stuck:'You were stuck, so the weight was let go',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
   Vt.note=R.stop==='done'?'':(T[R.stop]||'');
+  Vt.ramp=_vtRampTxt(R);if(Vt.ramp&&!link.sim)try{localStorage.setItem('vit_ramp',JSON.stringify({t:Date.now(),id:R.id,mode:s.mode,kg:s.kg,reps:R.ramp}));}catch(_){}
   if(n>0){
     if(link.sim){Vt.last={id:R.id,reps:first.r,w:s.mode==='echo'?'':String(_vtFromKg(first.kg)),mode:s.mode,sim:true,drops};}
     else{
@@ -9643,8 +10093,8 @@ function _vtFinish(R,link){
       if(!_vtPrefs().checked&&!Vt.pendingStop&&!Vt.heavy){const p=_vtPrefs();p.checked=true;DB.set('vit_prefs',p);debouncedSync();}
     }
     // Struggled at a fixed weight: offer a lighter next set. Only a tap changes it.
-    const short=!s.amrap&&n<s.reps&&(R.stop==='still'||R.stop==='you'),slow=!s.amrap&&R.slowAt&&s.reps-R.slowAt>=2;
-    if(s.mode!=='echo'&&!s.prog&&(short||slow||(drops.length&&_vtHelp(s)==='spot'))){
+    const short=!s.amrap&&n<s.reps&&(R.stop==='still'||R.stop==='you'||R.stop==='stuck'),slow=!s.amrap&&R.slowAt&&s.reps-R.slowAt>=2;
+    if(s.mode!=='echo'&&(short||slow||(drops.length&&_vtHelp(s)==='spot'))){
       const k=_vtLighter(s.kg,10);
       if(k)Vt.ease={id:R.id,kg:k,why:short?`You got ${n} of ${s.reps} reps.`:slow?`Your reps slowed down a lot from rep ${R.slowAt}.`:'The weight had to come down during that set.'};
     }
@@ -9703,14 +10153,39 @@ function vtSheet(html){
   o.innerHTML=`<div style="background:var(--s1);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))">${html}</div>`;
   document.body.appendChild(o);
 }
-function vtAdd(){
-  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1;font-size:16px">Add an exercise</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Done</button></div>
-<input id="vtx-find" class="vtx-in" placeholder="Search" oninput="_vtAddList()" style="width:100%;margin-bottom:8px;flex:none"><div id="vtx-list" style="overflow:auto;-webkit-overflow-scrolling:touch"></div>`);_vtAddList();
+const VT_AREAS=[['','All'],['legs','Legs'],['glute','Glutes and hips'],['chest','Chest'],['back','Back'],['shoulder','Shoulders'],['arms','Arms'],['core','Core'],['warm','Cardio and stretches'],['hand','No weight']];
+const _vtArea=id=>{const e=EX[id];return e.kd==='cardio'||e.kd==='stretch'?'warm':e.g==='glute'?'glute':['quad','ham','calf','foot'].includes(e.g)?'legs':(Object.entries(SWAP_GSET).find(([,l])=>l.includes(e.g))||['core'])[0];};
+// v4.35: everything the machine can do, plus the moves in Vitruvian's library that use no weight (byHand).
+const _vtByHand=id=>!_vtCan(id)&&!VL_SAME[id]?.[1];
+function _vtAll(){
+  const H=_homeEquip(),out=new Set(_vtPool());
+  for(const id of Object.keys(EX))if((EX[id].vl||VL_SAME[id])&&!EX[id].hide&&_vtStrapOk(id,H))out.add(id);
+  return[...out].sort((a,b)=>String(EX[a].n).replace(/^Vitruvian /,'').localeCompare(String(EX[b].n).replace(/^Vitruvian /,'')));
 }
+let _vtArF='';
+function vtAdd(){
+  _vtArF='';
+  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1;font-size:16px">Add an exercise</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Done</button></div>
+<input id="vtx-find" class="vtx-in" placeholder="Search name, muscle or attachment" oninput="_vtAddList()" style="width:100%;margin-bottom:8px;flex:none"><div id="vtx-ar" style="display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:8px;-webkit-overflow-scrolling:touch"></div><div id="vtx-list" style="overflow:auto;-webkit-overflow-scrolling:touch;min-height:45vh"></div>`);_vtAddList();
+}
+function vtArea(a){_vtArF=a;_vtAddList();document.getElementById('vtx-list').scrollTop=0;}
 function _vtAddList(){
-  const q=(document.getElementById('vtx-find').value||'').toLowerCase();
-  document.getElementById('vtx-list').innerHTML=_vtPool().filter(id=>EX[id].n.toLowerCase().includes(q)).map(id=>{const on=Vt.q.includes(id);
-    return`<button class="vtx-row" onclick="_vtAddOne('${id}')"><span style="flex:1">${_esc(EX[id].n)}</span><b style="color:${on?'var(--grn)':'var(--al)'}">${on?'✓ In list':'+ Add'}</b></button>`;}).join('')||'<div style="padding:14px;color:var(--t2)">Nothing found</div>';
+  const ws=(document.getElementById('vtx-find').value||'').toLowerCase().split(/\s+/).filter(Boolean),ar=document.getElementById('vtx-ar'),x=ar.scrollLeft;
+  ar.innerHTML=VT_AREAS.map(([k,l])=>`<button class="vtx-b${_vtArF===k?' on':''}" style="flex:none;white-space:nowrap" onclick="vtArea('${k}')">${l}</button>`).join('');ar.scrollLeft=x;
+  const l=_vtAll().filter(id=>{const e=EX[id],t=(e.n+' '+(EX_EN_NAMES[id]||'')+' '+(e.m||'')+' '+(e.k||'')).toLowerCase();
+    return ws.every(w=>t.includes(w))&&(!_vtArF||(_vtArF==='hand'?_vtByHand(id):_vtArea(id)===_vtArF));});
+  document.getElementById('vtx-list').innerHTML=(l.length?`<div class="vtx-s" style="padding:0 2px 6px">${l.length} exercises</div>`:'')+l.map(id=>{
+    const on=Vt.q.includes(id),hand=_vtByHand(id),att=EX[id].att||(VL_SAME[id]||[])[1]||'';
+    return`<button class="vtx-row" onclick="${hand?'_vtHand':'_vtAddOne'}('${id}')"><span style="flex:1;min-width:0"><b>${_esc(EX[id].n)}</b><br><span class="vtx-s">${_esc([EX[id].m,_vlAtt(att)].filter(Boolean).join(' · '))}</span></span><b style="white-space:nowrap;color:${on?'var(--grn)':'var(--al)'}">${hand?'Log by hand':on?'✓ In list':'+ Add'}</b></button>`;}).join('')||'<div style="padding:14px;color:var(--t2)">Nothing found</div>';
+}
+// No weight on the machine for this one: put it in today's session and open its sets.
+function _vtHand(id){
+  if(Vt.run)return;
+  if(Vt.mob){showToast('Add this one from a gym day','var(--amb)');return;}
+  const t=_vtToday(),extra=t.key.startsWith('extralog_'),pk=DB.pk(getMon(new Date())),plan=DB.get(pk,null),d=plan&&plan.find(x=>x.date===t.ds),src=extra?d&&d.extraGym:d;
+  if(!src||!_isGym(src.type)){showToast('Today has no gym session. Add one first, then log this','var(--amb)');return;}
+  if(!(src.exercises||[]).includes(id)){src.exercises=[...(src.exercises||[]),id];DB.set(pk,plan);debouncedSync();}
+  document.getElementById('vtx-sheet')?.remove();_vtLoadQ();_vtDraw();openExLog(id,-1,t.ds);
 }
 function _vtAddOne(id){const i=Vt.q.indexOf(id);if(i<0){Vt.q.push(id);_vtSaveQ();_vtDraw();}else vtDrop(i);_vtAddList();}
 function vtRoutines(){
@@ -9760,7 +10235,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
     const s=_vtSet(id),pr=_vtProg(id),m=VT_MODES[s.mode],why=_vtBlock(s),echo=s.mode==='echo',top=s.kg+s.prog*(s.reps-1);
     const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'',plan=_vtPlanFor(id),sg=pr.done?null:_vtSuggest(id);
     const st=(k,label,val)=>`<div class="vtx-st"><div class="vtx-s">${label}</div><div style="display:flex;align-items:center;gap:6px"><button class="vtx-pm" onclick="vtNudge('${k}',-1)" aria-label="Less ${label}">−</button><b style="flex:1;text-align:center;font-size:17px;white-space:nowrap">${val}</b><button class="vtx-pm" onclick="vtNudge('${k}',1)" aria-label="More ${label}">+</button></div></div>`;
-    main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}${(Vt.last.drops||[]).length?', then '+_vtDropsTxt(Vt.last.drops):''}</div>`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
+    main=`${Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}${(Vt.last.drops||[]).length?', then '+_vtDropsTxt(Vt.last.drops):''}</div>${Vt.ramp?`<div class="vtx-s">${_esc(Vt.ramp)}</div>`:''}`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button>`:''}</div>`:''}
 <div class="vtx-c">
   <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
   <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
@@ -9772,7 +10247,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   ${Vt.ease&&Vt.ease.id===id&&pr.done<pr.total&&s.kg>Vt.ease.kg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(245,158,11,.1)"><div style="flex:1;min-width:0;font-size:13px"><b>Next set lighter: ${_vtW(Vt.ease.kg)} per cable</b><div class="vtx-s">${_esc(Vt.ease.why)}</div></div>${_vtBtn(1,'vtEase()','Use')}</div>`:''}
   ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
   <button class="btn btn-p" style="margin-top:12px;font-size:18px;padding:17px;${why?'opacity:.45':''}" onclick="vtStart()">▶ Start set${pr.done>=pr.total?' (extra)':''}</button>
-  <div class="vtx-s" style="margin-top:8px;text-align:center">Every set starts with 3 light calibration reps, so the machine learns where you start and finish. The weight comes on after rep 3.</div>
+  <div class="vtx-s" style="margin-top:8px;text-align:center">Every set starts with 3 light calibration reps, so the machine learns where you start and finish. ${_vtShort(id)?'For this one, stop just short of the top in those reps: you reach less high with weight on. ':''}The weight comes on after rep 3.</div>
   <div class="vtx-g">${st('reps',s.amrap?'Reps (off)':'Reps',s.amrap?'Max':s.reps)}${st('sets',EX[id].uni?'Sets each side':'Sets',s.sets)}${st('rest','Rest',`${Math.floor(s.rest/60)}:${String(s.rest%60).padStart(2,'0')}`)}${echo?'':st('prog','Change per rep',s.prog?`${s.prog>0?'+':'−'}${unit()==='kg'?Math.abs(s.prog):Math.round(Math.abs(s.prog)/0.45359237*10)/10} ${unit()==='kg'?'kg':'lb'}`:'Off')}</div>
   ${s.prog&&!echo&&!s.amrap?`<div class="vtx-s">Last rep: ${_vtW(top)} per cable</div>`:''}
   <div class="vtx-s" style="margin-top:12px">Mode</div><div class="vtx-w">${Object.keys(VT_MODES).map(k=>_vtBtn(s.mode===k,`vtOpt('mode','${k}')`,VT_MODES[k].n)).join('')}</div><div class="vtx-s">${m.d}</div>
@@ -9783,7 +10258,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   }
   const setOpen=!!(document.getElementById('vtx-set')||{}).open,other=_vtOther(),lgT=DB.get(_vtToday().key,null),any=Vt.saved||(lgT&&!lgT.completed&&(lgT.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done)));
   el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">${Vt.mob?"Today's mobility routine":"Today's list"}</b>${Vt.mob?'':_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
-${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}${_vtHelp(s)==='off'?'':' · '+VT_HELP[s.help]}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
+${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}${_vtHelp(s)==='drop'?' · '+VT_HELP.drop:''}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
 <div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${_vtBtn(0,'vtReload()',"Use today's plan")}</div></div>
 ${other.length?`<div class="vtx-c"><b>Not on the Vitruvian</b><div class="vtx-s" style="margin-bottom:8px">Also in today's plan. Log them by hand, or swap for one the machine can do.</div>${other.map(o=>`<div class="vtx-row"><span style="flex:1;min-width:0"><b>${_esc(EX[o.id].n)}</b><br><span class="vtx-s">${o.done>=o.total?'✅ Done':`${o.done}/${o.total} sets`}</span></span>${_vtBtn(0,`vtLog('${o.id}')`,'Log')}${o.done?'':_vtBtn(0,`vtSwap('${o.id}')`,'Swap')}</div>`).join('')}</div>`:''}
 ${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()">Back to my routine</button>`:any?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
@@ -9793,17 +10268,19 @@ ${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()
   <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
   <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
   <div class="vtx-w">${_vtBtn(_homeEquip().has('ankle_strap'),'vtStrap()',(_homeEquip().has('ankle_strap')?'✓ ':'')+'I have an ankle strap')}</div><div class="vtx-s">Adds hip and knee exercises done with a strap on the ankle.</div>
-  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds (20 in the calibration reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
+  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The spotter works over Bluetooth too, so it can't help if the connection is gone. The set also stops if you hold still for 7 seconds (20 in the calibration reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
 }
 function _vtHelpHtml(s){
-  if(s.mode==='echo'||s.mode==='ecc')return'';
-  const T='<div class="vtx-s" style="margin-top:12px">When I get tired</div>';
-  if(s.prog)return T+'<div class="vtx-s">Set "Change per rep" to Off to use the spotter or drop sets.</div>';
-  if(!_vtHelpOk(s))return T+'<div class="vtx-s">The spotter and drop sets unlock after your first light set on the machine.</div>';
-  const h=_vtHelp(s),a=[];let k=s.kg;for(let i=0;h==='drop'&&i<_vtHelpN(s);i++){k=_vtLighter(k,s.dp);if(!k)break;a.push(_vtW(k));}
-  return T+`<div class="vtx-w">${Object.keys(VT_HELP).map(x=>_vtBtn(h===x,`vtOpt('help','${x}')`,VT_HELP[x])).join('')}</div>
-  <div class="vtx-s">${h==='spot'?'If your reps get much slower or you get stuck, the weight comes down 10%, up to 3 times, and you finish your reps.':h==='drop'?`When your reps are done, or you can't go on: ${a.length?'down to '+a.join(', then '):'this weight is too light to drop'}, ${s.amrap?'as many reps as you can':s.reps+' reps'} each time.`:'The weight stays the same until you stop. You can still tap Lighter during a set.'}${h!=='off'?' Each change starts with 3 new calibration reps.':''}</div>
-  ${h==='drop'?`<div class="vtx-w">${[10,20,30].map(n=>_vtBtn(s.dp===n,`vtOpt('dp',${n})`,n+'% lighter')).join('')}</div><div class="vtx-w">${[1,2,3].map(n=>_vtBtn(s.dn===n,`vtOpt('dn',${n})`,n+(n>1?' drops':' drop'))).join('')}</div>`:''}`;
+  const ok=_vtHelpOk(s),pc=_vtSpotPct(),T='<div class="vtx-s" style="margin-top:14px"><b style="color:var(--txt)">Spotter: always on</b></div>';
+  const go='If you are stuck for 3 seconds, partway up or at the bottom with the weight on, ';
+  if(s.mode==='echo')return T+`<div class="vtx-s">${go}it lets go completely. Echo has no set weight to lower.</div>`;
+  if(!ok)return T+`<div class="vtx-s">${go}it lets go completely. After your first light set on the machine it can also lower the weight and let you finish.</div>`;
+  const h=_vtHelp(s),a=[];let k=s.kg;for(let i=0;i<(h==='drop'?_vtHelpN(s):1);i++){k=_vtLighter(k,h==='drop'?s.dp:pc);if(!k)break;a.push(_vtW(k));}
+  const can=s.mode!=='ecc'&&!s.prog;
+  return T+`<div class="vtx-s">${go}${s.mode==='ecc'?'':'or your reps get much slower, '}it lets go, then gives you a lighter weight to finish with${h==='spot'&&a[0]?` (${_vtW(s.kg)} becomes ${a[0]})`:''}. It helps up to ${h==='drop'?_vtHelpN(s):VT_SPOTS} times. Still stuck after that: it lets go and ends the set. Each change starts with 3 new calibration reps.</div>
+  <div class="vtx-s" style="margin-top:8px">How much to take off, for every exercise</div><div class="vtx-w">${[5,10,20,30].map(n=>_vtBtn(pc===n,`vtPref('sp',${n})`,n+'%')).join('')}</div>
+  <div class="vtx-s" style="margin-top:12px">When my reps are done</div>${can?`<div class="vtx-w">${Object.keys(VT_HELP).map(x=>_vtBtn(h===x,`vtOpt('help','${x}')`,x==='drop'?'Drop set':'Stop')).join('')}</div>`:'<div class="vtx-s">The set ends. Drop sets need a mode other than Eccentric only, and no change per rep.</div>'}
+  ${h==='drop'?`<div class="vtx-s">${a.length?'Down to '+a.join(', then '):'This weight is too light to drop'}, ${s.amrap?'as many reps as you can':s.reps+' reps'} each time.</div><div class="vtx-w">${[10,20,30].map(n=>_vtBtn(s.dp===n,`vtOpt('dp',${n})`,n+'% lighter')).join('')}</div><div class="vtx-w">${[1,2,3].map(n=>_vtBtn(s.dn===n,`vtOpt('dn',${n})`,n+(n>1?' drops':' drop'))).join('')}</div>`:''}`;
 }
 function _vtRunHtml(){
   const R=Vt.run,s=R.s;
@@ -9814,16 +10291,17 @@ function _vtRunHtml(){
 <div style="width:30px;height:180px;border-radius:15px;background:var(--s2);position:relative;overflow:hidden" aria-hidden="true"><div id="vtx-p" style="position:absolute;left:0;right:0;bottom:0;background:var(--acc);height:0;transition:height .12s linear"></div></div></div>
 <div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div>${_vtHelpOk(s)?'<button id="vtx-li" class="vtx-b" style="margin-top:14px;min-width:170px;min-height:54px;font-size:16px" onclick="vtLighterNow()">Lighter</button>':''}</div>`;
 }
+const _vtLater=R=>R.stages.length>1;
 function _vtLive(){
   const R=Vt.run,$=i=>document.getElementById(i);if(!R||!$('vtx-n'))return;
   const c=R.phase==='count',w=!c&&R.warm<VT_WARM;
   $('vtx-n').textContent=c?R.left:w?R.warm:R.reps;
   $('vtx-n').style.color=c?'var(--amb)':w?'var(--t2)':'var(--txt)';
-  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Calibration rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}. Light: go all the way down and up`:R.s.amrap?'reps':`of ${(R.goal||R.s.reps)+(R.reps-((R.stages[R.stages.length-1]||{}).r||0))} reps`;
+  $('vtx-t').textContent=R.stop&&R.stop!=='done'?'Stopping…':c?'Get in position':R.weak?'Weak Bluetooth signal':R.still!=null?`Stopping in ${R.still}. Keep moving`:w?`Calibration rep ${Math.min(VT_WARM,R.warm+1)} of ${VT_WARM}. ${_vtCalTip(R.id)}`:R.s.amrap?'reps':`of ${(R.goal||R.s.reps)+(R.reps-((R.stages[R.stages.length-1]||{}).r||0))} reps`;
   $('vtx-t').style.color=R.weak||R.still!=null?'var(--amb)':'var(--t2)';
   $('vtx-p').style.height=Math.round(R.pos*100)+'%';
   if($('vtx-li')){$('vtx-li').style.visibility=c||w?'hidden':'visible';$('vtx-li').textContent=R.ask?'Lower it…':'Lighter';}
-  $('vtx-l').textContent=c?'Next: 3 light calibration reps, then the weight':w?'The machine is learning where you start and finish. The weight comes on after rep 3.':`${R.cal?'Start and finish set. ':''}Cable load now: ${_vtW(R.load)}`;
+  $('vtx-l').textContent=c?'Next: 3 light calibration reps, then the weight':w?'Light for now. The machine is learning where you start and finish. The weight comes on after rep 3, from the bottom.':R.short?'Your range was short. Press STOP and start again if that was not your full movement.':`${!_vtLater(R)&&R.reps<2?'The weight is coming on. Press STOP if it jumps. ':R.cal?'Start and finish set. ':''}Cable load now: ${_vtW(R.load)}`;
 }
 // Lives outside the page content, so a redraw can never take it away under your finger.
 function _vtStopBtn(){
@@ -13367,6 +13845,7 @@ const COACH_TOOL_HANDLERS={
         for(const [id,ex] of Object.entries(EX)){
           const exName=norm(ex.n);
           let score=0;
+          if(ex.vl&&exName!==target)continue; // Vitruvian library: exact names only
           if(exName===target)score=1000; // exact
           else{
             // Score = portion of input words found in exercise name
@@ -13609,6 +14088,7 @@ function _matchExerciseByName(name,pool){
   for(const [id,ex] of entries){
     const exName=norm(ex.n);
     let score;
+    if(!pool&&ex.vl&&exName!==target)continue; // Vitruvian library: exact names only
     if(exName===target)score=1000;
     else{
       // Match at the start of a word, not anywhere inside one ("abs" was hitting
@@ -14585,7 +15065,7 @@ function findExByName(name){
   if(!name)return null;
   const q=name.toLowerCase().trim();
   let found=Object.entries(EX).find(([,e])=>e.n.toLowerCase()===q);if(found)return found[0];
-  found=Object.entries(EX).find(([,e])=>e.n.toLowerCase().includes(q)||q.includes(e.n.toLowerCase()));
+  found=Object.entries(EX).find(([,e])=>!e.vl&&(e.n.toLowerCase().includes(q)||q.includes(e.n.toLowerCase())));
   return found?found[0]:null;
 }
 
@@ -17713,11 +18193,11 @@ function getAlternatives(exId,type){
   const avail=id=>exAvail(id);
   const slotAltsF=slotAlts.filter(avail); slotAlts=slotAltsF.length?slotAltsF:slotAlts;
   let sameGroup=Object.entries(EX)
-    .filter(([id,e])=>id!==exId&&e.g===ex.g&&!e.hide&&!currentExs.includes(id)&&!slotAlts.includes(id)&&exAvail(id))
+    .filter(([id,e])=>id!==exId&&e.g===ex.g&&!e.hide&&!e.vl&&!currentExs.includes(id)&&!slotAlts.includes(id)&&exAvail(id))
     .map(([id])=>id);
   // broader same-category (adjacent muscle groups)
   let broader=Object.entries(EX)
-    .filter(([id,e])=>id!==exId&&e.g!==ex.g&&!e.hide&&!currentExs.includes(id)&&!slotAlts.includes(id)&&!sameGroup.includes(id)&&exAvail(id)&&(ex.m||'').split(' · ').some(m=>(e.m||'').includes(m.split(' ')[0])))
+    .filter(([id,e])=>id!==exId&&e.g!==ex.g&&!e.hide&&!e.vl&&!currentExs.includes(id)&&!slotAlts.includes(id)&&!sameGroup.includes(id)&&exAvail(id)&&(ex.m||'').split(' · ').some(m=>(e.m||'').includes(m.split(' ')[0])))
     .map(([id])=>id).slice(0,3);
   return{slotAlts,sameGroup,broader};
 }
@@ -17769,7 +18249,7 @@ function filterSwap(exId,exIdx,ds,type,query){
 // v3.77: muscle and equipment filters, and results from the whole library.
 const SWAP_G=[['','All'],['chest','Chest'],['back','Back'],['shoulder','Shoulders'],['arms','Arms'],['legs','Legs'],['core','Core']];
 const SWAP_GSET={chest:['chest'],back:['vback','hback'],shoulder:['shoulder','rdelt','sdelt'],arms:['bi','tri'],legs:['quad','ham','glute','calf','foot'],core:['core']};
-const SWAP_EQ=[['gym','My gym'],['any','Any equipment'],['bodyweight','Bodyweight'],['dumbbell','Dumbbells'],['barbell','Barbell'],['cable','Cable'],['machine','Machine'],['smith','Smith machine'],['kettlebell','Kettlebell'],['ez_bar','EZ bar'],['band','Bands']];
+const SWAP_EQ=[['gym','My gym'],['any','Any equipment'],['bodyweight','Bodyweight'],['dumbbell','Dumbbells'],['barbell','Barbell'],['cable','Cable'],['machine','Machine'],['smith','Smith machine'],['vitruvian','Vitruvian'],['kettlebell','Kettlebell'],['ez_bar','EZ bar'],['band','Bands']];
 function _swapFiltersHtml(){
   const f=S.swapF||{g:'',eq:'gym'};
   const chip=(on,l,a)=>`<button onclick="${a}" style="background:${on?'var(--acc)':'var(--s2)'};border:1px solid ${on?'var(--acc)':'var(--bord)'};border-radius:999px;color:${on?'#fff':'var(--txt)'};font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer;flex-shrink:0">${l}</button>`;
@@ -17794,10 +18274,13 @@ function _swapResults(q){
   const c=S.swapCtx||{},f=S.swapF||{g:'',eq:'gym'},gs=f.g?SWAP_GSET[f.g]:null;
   const words=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.replace(/^dumbbells?$/,'db'));
   const hit=(n,m,g)=>{const t=(n+' '+m+' '+g).toLowerCase().replace(/\bdumbbells?\b/g,'db');return words.every(w=>t.includes(w));};
-  const cur=Object.entries(EX).filter(([id,e])=>id!==c.exId&&!e.hide&&(!gs||gs.includes(e.g))&&_swapEqOk(EX_EQUIP[id])&&hit(e.n,(e.m||'')+' '+(e.k||''),e.g));
+  const home=f.eq==='gym'&&DB.get('home_day_'+c.ds,false); // v4.35: "My gym" on a home day = the home kit
+  const all=Object.entries(EX).filter(([id,e])=>id!==c.exId&&!e.hide&&(!gs||gs.includes(e.g))&&(home?_homeAvail(id):_swapEqOk(EX_EQUIP[id]))&&hit(e.n,(e.m||'')+' '+(e.k||''),e.g));
   const btn=(id,e,tag)=>`<button class="swap-opt" onclick="_swapPick('${id}')">${_esc(e.n)}${tag?` <span style="font-size:10px;color:var(--al);font-weight:700">${tag}</span>`:''}<span>${_esc(e.m||'')} · ${e.t==='C'?'Compound':'Isolation'} · ${e.reps} reps</span></button>`;
   const hdr=t=>`<div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 6px">${t}</div>`;
-  let html=cur.length?hdr('Your exercises')+cur.slice(0,25).map(([id,e])=>btn(id,e)).join(''):'';
+  const cur=all.filter(([,e])=>!e.vl),vl=all.filter(([,e])=>e.vl);
+  let html=(cur.length?hdr('Your exercises')+cur.slice(0,25).map(([id,e])=>btn(id,e)).join(''):'')
+    +(vl.length?hdr(`Vitruvian library · ${vl.length}`)+vl.slice(0,25).map(([id,e])=>btn(id,e,e.att?_vlAtt(e.att):'')).join('')+(vl.length>25?'<p style="color:var(--t2);font-size:12px;padding:6px 0">Showing 25. Search or filter to narrow it down.</p>':''):'');
   if(!_lib){
     res.innerHTML=html+`<p style="color:var(--t2);font-size:12px;padding:8px 0">Loading the full library (about 870 exercises)…</p>`;
     _libLoad().then(()=>{_libAttachMuscles();if(document.getElementById('swap-results'))_swapResults(document.getElementById('swap-search')?.value.trim()||'');})
@@ -18410,6 +18893,10 @@ function _homeEquip(){
     const add=['vitruvian','kettlebell'];const r=_rehab&&_rehab();if(r&&(r.kit||[]).includes('band'))add.push('band');
     h=[...new Set([...h,...add])];DB.set('home_equip',h);try{localStorage.setItem('home_kit_v408','1');}catch(_){}
   }
+  if(!localStorage.getItem('home_strap_v435')){ // v4.35: you have an ankle strap; the switch in Vitruvian settings still works
+    if(h.includes('vitruvian')&&!h.includes('ankle_strap')){h=[...h,'ankle_strap'];DB.set('home_equip',h);}
+    try{localStorage.setItem('home_strap_v435','1');}catch(_){}
+  }
   return new Set([...h,'bodyweight']);
 }
 // v4.09: the Vitruvian is a cable on a floor platform with a bar and handles, so it stands in
@@ -18602,7 +19089,7 @@ function _setDayExercisesCore(ds,names,style){
 function _dayExerciseMenu(dp,ds){
   const groups=new Set((SLOTS[dp.type]||[]).flat().map(id=>EX[id]?.g).filter(Boolean));
   const byG={};
-  Object.keys(EX).filter(id=>!EX[id].x&&groups.has(EX[id].g)&&exAvail(id)).forEach(id=>{(byG[EX[id].g]=byG[EX[id].g]||[]).push(id);});
+  Object.keys(EX).filter(id=>!EX[id].x&&!EX[id].vl&&groups.has(EX[id].g)&&exAvail(id)).forEach(id=>{(byG[EX[id].g]=byG[EX[id].g]||[]).push(id);});
   const txt=Object.entries(byG).map(([g,ids])=>`  ${g}: `+ids.map(id=>`${EX[id].n} (${(EX_EQUIP[id]||[]).join('+')||'bodyweight'}${EX[id].t==='C'?', compound':''})`).join('; ')).join('\n');
   return txt+(DB.get('home_day_'+ds,false)?'\n  Home day is ON: only the home kit ('+_homeKitTxt()+').':'');
 }
