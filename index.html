@@ -1518,10 +1518,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.30';
+const APP_VERSION='4.31';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.31',dt:'2026-12-30',d:'Vitruvian: safer release if something goes wrong',det:'A review on a simulated machine found six gaps, all fixed. (1) If Bluetooth freezes, the app keeps sending stop until it gets through, and renews the connection if it has to. (2) If the app reloads or crashes in the middle of a set, it warns you when you come back, and it always tells the machine to let go when it connects. (3) Practice mode can no longer turn into the real machine while the app is reconnecting. (4) The set now stops by itself in the three light reps too: after 20 seconds in one spot, or 90 seconds in all. (5) The app stays in touch with the machine during rests, so it should not disconnect between sets. (6) After every stop the app reads the cable load. If it still looks heavy, it sends stop again, then warns you and asks you to check. Still not tested on a real Vitruvian: keep the first set at 10 lb or less, near the power switch.'},
   {v:'4.30',dt:'2026-12-30',d:'Every update now shows the date it came out',det:'You said that when you look back you can\'t tell when things were updated. Each version in this list now has its date, and older versions were filled in from the project\'s history. About 40 early ones (May 2026) were added in batches, so they have no date: the real one isn\'t known.'},
   {v:'4.29',dt:'2026-12-30',d:'Lift with your Vitruvian: guided sets with your own weights, reps and mode',det:'The app can now run your Vitruvian over Bluetooth, the way Ride mode runs your bike. Tap Lift with my Vitruvian on the week or day screen. Pick exercises from today\'s plan, add any of the home exercises, or save lists as routines. Each exercise remembers your weight per cable, reps, sets, rest, change per rep and mode (Old School, Pump, Time Under Tension, TUT Beast, Eccentric only, Echo). Start gives you a countdown, then three light reps to learn your range, then the full weight. The machine counts the reps, the app says them out loud, stops the weight at the end, logs the set and starts your rest. SAFETY: a big STOP button is always on screen during a set. The set also stops if you hold still for 7 seconds, leave the screen, or the phone locks. You set a weight limit it won\'t go above (50 lb per cable to begin with). The first set on your machine is held to Old School at 10 lb or less. If the Bluetooth connection drops the phone can\'t stop the machine, so lift in a way you could finish without it. Try it without the machine first with the practice button. On iPhone it needs the Bluefy browser. This has not been tested on a real Vitruvian yet.'},
   {v:'4.28',dt:'2026-12-25',d:'Your phone\'s rides, bike levels and logs can reach your other devices again',det:'After a ride, the coach\'s debrief was saved under a name the cloud doesn\'t accept. The cloud then turned down everything that phone tried to save, not just the debrief, so new bike levels and other changes stayed on that phone. The app now saves it in a form the cloud accepts, and what was waiting on the phone goes up by itself the next time you open the app there while signed in. The same fix covers machine names with a dot or a slash in them.'},
@@ -8990,7 +8991,12 @@ const VT_MODES={
 };
 const VT_ECHO={hard:{n:'Hard',g:1,c:50},harder:{n:'Harder',g:1.25,c:40},hardest:{n:'Hardest',g:1.667,c:30},epic:{n:'Epic',g:3.333,c:15}};
 const Vt={dev:null,link:null,name:'',status:'off',err:'',wmode:'',retry:0,busy:null,
+  rc:0,relT:null,keepT:null,heavy:0,loadKg:0,
   q:[],i:0,run:null,reps:null,repsOn:0,pendingStop:false,last:null,note:'',wake:null,saved:0,edit:false};
+
+// v4.31: remembered on this device while a set is loaded, so a reload or crash mid-set isn't forgotten.
+function _vtMark(kg){Vt.loadKg=kg;try{if(kg)localStorage.setItem('vit_loaded',JSON.stringify({t:Date.now(),kg}));else localStorage.removeItem('vit_loaded');}catch(_){}}
+try{const m=JSON.parse(localStorage.getItem('vit_loaded')||'null');if(m&&Date.now()-m.t<36e5){Vt.pendingStop=true;Vt.loadKg=+m.kg||0;}else if(m)localStorage.removeItem('vit_loaded');}catch(_){}
 
 /* ── frames ── */
 const _vtInit=()=>new Uint8Array([0x0a,0,0,0]);
@@ -9039,6 +9045,8 @@ function _vtBlock(s){
   const p=_vtPrefs(),top=s.kg+Math.max(0,s.prog)*(s.reps-1);
   if(!Vt.link)return'Connect first';
   if(Vt.pendingStop)return'Stop not confirmed yet';
+  if(Vt.heavy)return'Check that the cables are light first';
+  if(![s.kg,s.prog,s.reps,p.max].every(x=>typeof x==='number'&&isFinite(x))||s.kg<=0)return'This weight setting is damaged. Set it again with − and +.';
   if(!Vt.link.sim&&!p.checked&&(s.mode!=='old'||s.kg>VT_CHECK_KG||s.prog||s.amrap))return`First set on your machine: Old School, ${_vtW(4.536)} or less, no change per rep, no "as many as I can".`;
   if(s.mode==='echo')return'';
   if(s.amrap&&s.prog)return'"As many as I can" doesn\'t go with a change per rep.';
@@ -9059,35 +9067,57 @@ function _vtWrite(bytes,link=Vt.link){
   if(!link)return Promise.reject(new Error('not connected'));
   return _vtOp(()=>link.write(bytes));
 }
-async function _vtAttach(){
-  const dev=Vt.dev,gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(VT_SVC);
-  const cmd=await svc.getCharacteristic(VT_CMD),smp=await svc.getCharacteristic(VT_SAMPLE),rep=await svc.getCharacteristic(VT_REPS);
+// tok: a newer connect, or practice, cancels an older attempt that is still on its way (v4.31).
+async function _vtAttach(tok){
+  const dev=Vt.dev,ok=()=>{
+    if(tok===Vt.rc)return;
+    if(Vt.status==='off'||(Vt.link&&Vt.link.sim))try{dev.gatt.disconnect();}catch(_){}
+    throw new Error('cancelled');
+  };
+  const gatt=await dev.gatt.connect();ok();
+  const svc=await gatt.getPrimaryService(VT_SVC);ok();
+  const cmd=await svc.getCharacteristic(VT_CMD),smp=await svc.getCharacteristic(VT_SAMPLE),rep=await svc.getCharacteristic(VT_REPS);ok();
   if(!rep._tb){rep._tb=true;rep.addEventListener('characteristicvaluechanged',e=>_vtOnReps(_vtReps(e.target.value)));}
-  await rep.startNotifications();
-  const resp=(cmd.properties||{}).write&&cmd.writeValueWithResponse;
+  await rep.startNotifications();ok();
+  const resp=!!((cmd.properties||{}).write&&cmd.writeValueWithResponse);
   Vt.busy=null;
-  Vt.link={
+  const link=Vt.link={
+    resp,
     write:b=>resp?cmd.writeValueWithResponse(b):cmd.writeValueWithoutResponse?cmd.writeValueWithoutResponse(b):cmd.writeValue(b),
     read:()=>smp.readValue(),
     close:()=>{try{dev.gatt.disconnect();}catch(_){}}
   };
-  Vt.status='on';Vt.err='';Vt.retry=0;
-  // a set was cut off by a lost connection: let the cables go before anything else
-  if(Vt.pendingStop)await _vtRelease();
+  Vt.name=dev.name||'Vitruvian';Vt.status='on';Vt.err='';Vt.retry=0;
+  _vtKeepAlive(link);
+  // Always let the cables go first: a set may have been cut off, even by a reload.
+  const kg=Vt.loadKg;
+  if(await _vtRelease()&&kg)await _vtCheckLoad(kg,link);
+}
+// The machine may hang up after about 10 s of silence, so read something between sets.
+function _vtKeepAlive(link){
+  clearInterval(Vt.keepT);let busy=false;
+  Vt.keepT=setInterval(()=>{
+    if(Vt.link!==link){if(!Vt.link||!Vt.link.sim)clearInterval(Vt.keepT);return;}
+    if(busy||Vt.pendingStop||(Vt.run&&Vt.run.phase!=='count'))return;
+    busy=true;_vtOp(()=>link.read(),1500).catch(()=>{}).finally(()=>{busy=false;});
+  },3000);
 }
 function _vtOnReps(r){if(r&&Vt.repsOn&&Date.now()>=Vt.repsOn)Vt.reps=r;}
 async function vtConnect(all=false){
   if(!navigator.bluetooth){showToast('This browser has no Bluetooth. On iPhone open the app in Bluefy','var(--amb)');return;}
   if(Vt.link&&Vt.link.sim)Vt.link=null;
+  const tok=++Vt.rc;
   try{
     Vt.status='connecting';Vt.err='';_vtDraw();
     const dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[VT_SVC]}
       :{filters:[{namePrefix:'Vee'},{namePrefix:'VIT'},{namePrefix:'Vitruvian'}],optionalServices:[VT_SVC]});
-    Vt.dev=dev;Vt.name=dev.name||'Vitruvian';
+    if(tok!==Vt.rc)return;
+    Vt.dev=dev;
     if(!dev._tbVt){dev._tbVt=true;dev.addEventListener('gattserverdisconnected',()=>_vtDropped(dev));}
-    await _vtAttach();
+    await _vtAttach(tok);
     showToast('🏋️ Vitruvian connected','var(--grn)');
   }catch(e){
+    if(tok!==Vt.rc)return;
     const m=String(e&&e.message||e);Vt.link=null;Vt.status='off';
     if(!/cancel|chooser/i.test(m)){Vt.err=m;showToast('⚠️ Vitruvian: '+m,'var(--red)');}
   }
@@ -9100,39 +9130,79 @@ function _vtDropped(dev){
   if(Vt.status==='off')return; // you disconnected
   Vt.status='lost';if(mid)Vt.pendingStop=true;
   if(Vt.run)_vtStop('lost');
+  const tok=++Vt.rc;
   const again=()=>{
-    if(Vt.status!=='lost'||Vt.retry>=40)return;
+    if(tok!==Vt.rc||Vt.status!=='lost'||(Vt.retry>=40&&!Vt.pendingStop))return; // never give up on a loaded machine
     Vt.retry++;
-    _vtAttach().then(()=>{showToast('🏋️ Vitruvian reconnected','var(--grn)');_vtDraw();}).catch(()=>setTimeout(again,Vt.pendingStop?1000:4000));
+    _vtAttach(tok).then(()=>{showToast('🏋️ Vitruvian reconnected','var(--grn)');_vtDraw();}).catch(()=>setTimeout(again,Vt.pendingStop&&Vt.retry<40?1000:4000));
   };
   setTimeout(again,300);_vtDraw();
 }
 async function vtDisconnect(){
   if(Vt.run)return;
-  if(Vt.link&&!Vt.link.sim)await _vtRelease();
-  const l=Vt.link;Vt.link=null;Vt.status='off';if(l)l.close();_vtDraw();
+  if(Vt.link&&!Vt.link.sim&&!(await _vtRelease()))return; // hanging up now would lose the only way to stop it
+  const l=Vt.link;Vt.rc++;Vt.link=null;Vt.status='off';Vt.heavy=0;if(l)l.close();_vtDraw();
 }
 // Tell the machine to let go. Keeps trying; says so on screen until it has worked.
 async function _vtRelease(){
   Vt.pendingStop=true;
   for(let i=0;i<8;i++){
     if(!Vt.link)break; // reconnecting sends it again
-    try{await _vtWrite(_vtInit());Vt.pendingStop=false;break;}catch(_){await _vtWait(200);}
+    try{await _vtWrite(_vtInit());Vt.pendingStop=false;_vtMark(0);break;}catch(_){await _vtWait(200);}
   }
+  if(Vt.pendingStop)_vtKeepReleasing();
   _vtDraw();
   if(Vt.pendingStop&&S.screen!=='vit')showToast('⚠️ Vitruvian: stop not confirmed. Open the Vitruvian screen','var(--red)');
   return!Vt.pendingStop;
 }
+// Bluetooth stuck but still connected: try every second, and every 10 tries hang up and reconnect,
+// because a stuck operation can block all others until the connection is renewed.
+function _vtKeepReleasing(){
+  if(Vt.relT||!Vt.link)return;
+  let n=0;
+  const tick=async()=>{
+    const link=Vt.link;
+    if(!Vt.pendingStop||!link){Vt.relT=null;return;}
+    try{
+      await _vtWrite(_vtInit(),link);const kg=Vt.loadKg;Vt.relT=null;Vt.pendingStop=false;_vtMark(0);
+      _vtDraw();if(kg)await _vtCheckLoad(kg,link);return;
+    }catch(_){}
+    if(++n>=10&&Vt.link===link&&!link.sim){Vt.relT=null;link.close();if(Vt.link===link)_vtDropped(Vt.dev);return;}
+    Vt.relT=setTimeout(tick,1000);
+  };
+  Vt.relT=setTimeout(tick,1000);
+}
+// "Accepted" isn't "released": read the cables. Still heavy: send stop once more, then ask you.
+async function _vtCheckLoad(kg,link){
+  const lim=kg>0?Math.max(1.5,kg*.6):5; // Echo has no set weight (-1)
+  let low=null;
+  for(let k=0;k<2;k++){
+    low=null;
+    for(let i=0;i<8;i++){
+      if(Vt.link!==link)return;
+      let v=null;try{v=_vtSample(await _vtOp(()=>link.read(),1000));}catch(_){}
+      if(v){const l=Math.max(v.la,v.lb);low=low==null?l:Math.min(low,l);if(low<lim){Vt.heavy=0;_vtDraw();return;}}
+      await _vtWait(120);
+    }
+    if(!k)try{await _vtWrite(_vtInit(),link);}catch(_){}
+  }
+  if(low==null&&link.resp)return; // no reading, but the machine did answer the stop
+  Vt.heavy=low||-1;_vtDraw();
+  if(S.screen!=='vit')showToast('⚠️ Vitruvian: the cables may still be heavy. Open the Vitruvian screen','var(--red)');
+}
+function vtLight(){Vt.heavy=0;_vtDraw();}
+async function vtStopAgain(){const l=Vt.link;if(!l){vtRetryStop();return;}const kg=Vt.heavy>0?Vt.heavy:Vt.loadKg||5;if(await _vtRelease())await _vtCheckLoad(kg,l);}
 function vtRetryStop(){if(Vt.link)_vtRelease();else if(Vt.dev){Vt.retry=0;Vt.status='lost';_vtDropped(Vt.dev);}else vtConnect();}
 
 /* ── practice machine: same frames and parsing, no hardware ── */
 function vtPractice(){
   if(Vt.run||Vt.pendingStop)return;
   if(Vt.link&&!Vt.link.sim)return;
+  Vt.rc++;clearInterval(Vt.keepT); // drop any reconnect on its way: practice must never turn into the real machine
   let p=null; // {t0,total,kg}
   const pos=()=>{if(!p)return 0;const t=(Date.now()-p.t0)/2500;return t>=p.total?0:(1-Math.cos(2*Math.PI*t))/2;};
   let iv=null,sent=0;
-  Vt.link={sim:true,
+  Vt.link={sim:true,resp:true,
     write:async b=>{
       clearInterval(iv);p=null;sent=0;
       if(b[0]!==4&&b[0]!==0x4e)return;
@@ -9254,10 +9324,11 @@ async function vtStart(){
     Vt.reps=null;Vt.repsOn=0;sent=true;
     await _vtWrite(_vtInit(),link);await _vtWait(50);
     if(R.stop)return;
+    if(!link.sim)_vtMark(s.mode==='echo'?-1:s.kg);
     await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(s.reps,VT_WARM,s.amrap,s.mode,s.kg,s.prog),link);
     Vt.repsOn=Date.now()+100;await _vtWait(100);
     _vtSay('Three light reps first');
-    let lo=1e9,hi=-1e9,seen=null,up0=null,good=Date.now(),bad=0;const still=_vtStill(s.amrap);
+    let lo=1e9,hi=-1e9,seen=null,up0=null,good=Date.now(),bad=0,at=null,since=Date.now();const still=_vtStill(s.amrap),t0=Date.now();
     while(!R.stop){
       const rc=Vt.reps;
       if(rc&&rc!==seen){
@@ -9275,8 +9346,11 @@ async function vtStart(){
       if(sm){
         good=now;bad=0;const p=Math.max(sm.a,sm.b);lo=Math.min(lo,p);hi=Math.max(hi,p);
         R.pos=hi-lo>20?(p-lo)/(hi-lo):0;R.load=Math.max(sm.la,sm.lb);
-        R.still=R.warm>=VT_WARM?still(p,now):null;
-        if(R.still===0){R.stop='still';break;}
+        if(at==null||Math.abs(p-at)>15){at=p;since=now;}
+        // Any time: 20 s in one spot. Light reps: 90 s in all, also when the reps aren't being counted.
+        const a=still(p,now),warm=R.warm>=VT_WARM,idle=Math.max(0,Math.ceil(Math.min(20-(now-since)/1000,warm?99:90-(now-t0)/1000)));
+        R.still=warm&&a!=null?Math.min(a,idle):idle<=7?idle:null;
+        if(R.still===0){R.stop=warm?'still':'warm';break;}
       }else{bad++;if(bad>=5&&now-good>7500){R.stop='signal';break;}}
       R.weak=now-good>3000;
       _vtLive();
@@ -9285,7 +9359,7 @@ async function vtStart(){
   }catch(e){R.stop=R.stop||'error';Vt.err=String(e&&e.message||e);}
   finally{
     Vt.repsOn=0;
-    if(sent){R.phase='release';if(!(await _vtRelease()))R.stop=R.stop==='done'?'done':R.stop||'error';}
+    if(sent){R.phase='release';if(!(await _vtRelease()))R.stop=R.stop||'error';else try{await _vtCheckLoad(s.mode==='echo'?-1:s.kg,link);}catch(_){}}
     Vt.run=null;_vtUnwake();
     _vtFinish(R,link);
   }
@@ -9299,13 +9373,13 @@ function _vtStop(why){
   _vtDraw();
 }
 function _vtFinish(R,link){
-  const n=R.reps,s=R.s,T={you:'You stopped the set',still:'Stopped: you were holding still',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
+  const n=R.reps,s=R.s,T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the light reps were not finished',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
   Vt.note=R.stop==='done'?'':(T[R.stop]||'');
   if(n>0){
     if(link.sim){Vt.last={id:R.id,reps:n,w:s.mode==='echo'?'':String(_vtFromKg(s.kg)),mode:s.mode,sim:true};}
     else{
       _vtLogSet(R.id,s,n);
-      if(!_vtPrefs().checked&&!Vt.pendingStop){const p=_vtPrefs();p.checked=true;DB.set('vit_prefs',p);debouncedSync();}
+      if(!_vtPrefs().checked&&!Vt.pendingStop&&!Vt.heavy){const p=_vtPrefs();p.checked=true;DB.set('vit_prefs',p);debouncedSync();}
     }
     // next: same exercise until its sets are done, then the next one with sets left
     let nx=Vt.i;
@@ -9314,7 +9388,7 @@ function _vtFinish(R,link){
     else{
       Vt.i=nx;const p=_vtProg(Vt.q[nx]);
       _vtSay(`Set done. ${n} reps.`);
-      if(!Vt.pendingStop&&!DB.get('rest_off',false)&&!(p.side==='R'&&Vt.q[nx]===R.id))restStart(s.rest,`Next: ${EX[Vt.q[nx]].n} · set ${p.no}${p.uni?p.side==='L'?' (left)':' (right)':''}`);
+      if(!Vt.pendingStop&&!Vt.heavy&&!DB.get('rest_off',false)&&!(p.side==='R'&&Vt.q[nx]===R.id))restStart(s.rest,`Next: ${EX[Vt.q[nx]].n} · set ${p.no}${p.uni?p.side==='L'?' (left)':' (right)':''}`);
     }
   }else if(R.phase!=='count'&&R.stop!=='you')_vtSay('Set stopped');
   _vtDraw();
@@ -9394,7 +9468,8 @@ function _vtDraw(){
   _vtLoadQ();
   if(Vt.run){el.innerHTML=_vtRunHtml();_vtLive();return;}
   const p=_vtPrefs(),id=Vt.q[Vt.i],on=!!Vt.link,sim=on&&Vt.link.sim;
-  const conn=Vt.pendingStop?`<div class="vtx-c" style="border-color:var(--red)"><b style="color:var(--red)">The machine hasn't confirmed the stop</b><div class="vtx-s">Keep hold of the handles and lower them all the way down slowly. If they stay heavy, switch the Vitruvian off.</div><button class="btn btn-p" style="margin-top:10px" onclick="vtRetryStop()">Send stop again</button></div>`
+  const conn=Vt.pendingStop?`<div class="vtx-c" style="border-color:var(--red)"><b style="color:var(--red)">The machine hasn't confirmed the stop</b><div class="vtx-s">Keep hold of the handles and lower them all the way down slowly. If they stay heavy, switch the Vitruvian off.</div><button class="btn btn-p" style="margin-top:10px" onclick="vtRetryStop()">${Vt.link||Vt.dev?'Send stop again':'Connect and send stop'}</button>${Vt.dev?'':`<div class="vtx-s" style="margin-top:8px"><a href="#" onclick="vtConnect(true);return false" style="color:var(--al)">Machine not in the list?</a></div>`}</div>`
+    :Vt.heavy?`<div class="vtx-c" style="border-color:var(--red)"><b style="color:var(--red)">The cables may still be heavy</b><div class="vtx-s">${Vt.heavy>0?`The machine still reports ${_vtW(Vt.heavy)} on a cable after the stop.`:'The load could not be checked after the stop.'} Keep hold of the handles and lower them slowly. If they stay heavy, switch the Vitruvian off.</div><button class="btn btn-p" style="margin-top:10px" onclick="vtStopAgain()">Send stop again</button><button class="vtx-b" style="margin-top:10px" onclick="vtLight()">They feel light</button></div>`
     :on?`<div class="vtx-c" style="display:flex;align-items:center;gap:10px;padding:10px 13px"><span style="color:${sim?'var(--amb)':'var(--grn)'}">●</span><span style="flex:1;font-size:13px"><b>${_esc(Vt.name)}</b>${sim?'<br><span class="vtx-s">Nothing is saved to your log</span>':''}</span>${_vtBtn(0,'vtDisconnect()',sim?'Exit':'Disconnect')}</div>`
     :`<div class="vtx-c">${navigator.bluetooth?`<button class="btn btn-p" onclick="vtConnect()" ${Vt.status==='connecting'?'disabled':''}>${Vt.status==='connecting'?'Connecting…':Vt.status==='lost'?'Connection lost. Reconnect':'Connect to my Vitruvian'}</button>
 <div class="vtx-s" style="margin-top:8px">Switch it on and close the Vitruvian app first: it only takes one connection. <a href="#" onclick="vtConnect(true);return false" style="color:var(--al)">Not in the list?</a></div>`
@@ -9431,7 +9506,7 @@ ${Vt.saved?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFini
   <div class="vtx-s" style="margin-top:12px">Countdown before the weight comes on</div><div class="vtx-w">${[3,5,10,15].map(n=>_vtBtn(p.count===n,`vtPref('count',${n})`,n+' s')).join('')}</div>
   <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
   <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
-  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds, leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
+  <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The set also stops if you hold still for 7 seconds (20 in the light reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
 }
 function _vtRunHtml(){
   const R=Vt.run,s=R.s;
