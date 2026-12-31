@@ -1946,10 +1946,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.36';
+const APP_VERSION='4.37';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.37',dt:'2026-12-31',d:'Vitruvian: reps shorter than your calibration count now, and weight changes are quicker',det:'(1) The machine only counts a rep that reaches both ends of your calibration reps. The app now also counts by itself, from how far the cables move: a lift of about three quarters of your usual rep counts, and never less than 60% of your calibration. The higher count is used and logged, and the set ends at that count. Shorter tries are not counted, and the card after the set tells you about them. (2) The spotter uses the same line, so a slightly short rep is not treated as a failed one. (3) Weight: quick buttons for 5 and 10 lb, tap the number to type it, and during a set − and + change the weight of your next set. Your limit still applies. (4) Settings and safety has Copy my last sets, rep by rep, to fine-tune the counting. Tested on a simulated machine only.'},
   {v:'4.36',dt:'2026-12-30',d:'Vitruvian: no set goes missing from your log',det:'(1) The set you are doing is saved on your phone rep by rep. If the app closes, crashes or reloads before the end, the reps counted until then go into your log the next time you open it. (2) If the machine counted no reps, the app now asks how many you did instead of leaving the set out. The machine only counts a rep that reaches the top and the bottom from your calibration reps. (3) After every set you can correct the reps with − and +. Your PR is worked out again. (4) A set that runs past midnight is logged on the day it started. Tested on a simulated machine only.'},
   {v:'4.35',dt:'2026-12-30',d:'Vitruvian: the spotter is always on, and its own exercise library is in the app',det:'(1) 344 exercises from the Vitruvian library are now in the app, on top of 63 it already had. Tap + Add exercise on the Vitruvian screen, then search by name, muscle or attachment. They only show up in your plan if you pick them. The source is a copy from January 2024, so anything newer is missing. (2) Moves without weight, and holds, are logged by hand: the machine stops a set that is not moving. (3) Your ankle strap is switched on. You can turn it off in Settings and safety. (4) Calibration: for calf raises, hip thrusts, glute bridges and shrugs the app now says to stop just short of the top, as Vitruvian advises, and it warns you when your range was short for that exercise. (5) The spotter is now always on. If you are stuck for 3 seconds, partway up or at the bottom with the weight on, it lets go and gives you a lighter weight to finish with. You choose how much it takes off: 5, 10, 20 or 30%. It helps up to 3 times. After that, or in Echo and on your very first set, it lets go completely and ends the set. It works over Bluetooth, so it cannot help if the connection is gone. (6) After a set you see how heavy the cables got in reps 1, 2 and 3, so you can check that the weight comes on gradually. The spotter no longer uses reps 1 and 2 to judge your speed. Tested on a simulated machine only.'},
   {v:'4.34',dt:'2026-12-30',d:'Vitruvian: 3 calibration reps before any weight, on every set',det:'Every set starts with 3 light calibration reps so the machine learns where you start and finish: every exercise, every mode (Echo too), both sides, and again after each drop or lighter weight. New in this version: (1) The app refuses to send a set that has no calibration reps. (2) If the cables get heavy before the 3 reps are done, the set stops by itself. That check needs more than about 13 lb per cable, or 22 lb in Echo, because calibration has some resistance of its own. (3) The screen now says Calibration rep 1, 2 and 3 of 3. (4) The app now learns your start and finish from those reps, so the spotter and drop sets no longer count from where you picked the handles up. Tested on a simulated machine only.'},
@@ -6189,7 +6190,7 @@ const _guestStore={};
 // and the dirty-key tracker so incremental sync only uploads what changed.
 const SYNC_KEYS=['checkins','rehab','wellness','mob_templates','rest_off','ride_debriefs','debrief_next','prs','recent_ex','lang','review_email','emailjs_service','emailjs_template','emailjs_key',
   'user_profile','weight_log','strava_token','strava_auth_expired','strava_last_sync','icu_key','icu_last_sync','endurain_url','endurain_token','endurain_refresh','endurain_last_sync','bike_fitness_curve','bike_setup','bike_adapt_factor','bike_block_start','bike_event','bike_pref','ai_usage','ai_chat_usage','ai_chat_session','welcome_seen','yt_cache','comeback_mode',
-  'vitruvian_token','vitruvian_last_sync','vitruvian_sessions','icu_strength_last_sync','run_activities','watch_push_gym','watch_sent','bike_levels','bike_level_log','bike_goal','ex_extra','bike_zone_watts2','gym_profile','home_equip','ride_debug','gym_machines','ex_mach_last','prs_mach','ride_coach','ride_coach_voice','vit_settings','vit_prefs','vit_queue','vit_routines'];
+  'vitruvian_token','vitruvian_last_sync','vitruvian_sessions','icu_strength_last_sync','run_activities','watch_push_gym','watch_sent','bike_levels','bike_level_log','bike_goal','ex_extra','bike_zone_watts2','gym_profile','home_equip','ride_debug','vit_debug','gym_machines','ex_mach_last','prs_mach','ride_coach','ride_coach_voice','vit_settings','vit_prefs','vit_queue','vit_routines'];
 // NOTE: 'extralog_' (extra gym session on a ride day) does NOT match the 'log_'
 // prefix — it was missing here since the feature shipped, so extra-gym logs never
 // synced to the cloud and lived only on the device that logged them. v2.95.
@@ -9460,7 +9461,7 @@ function _vtSample(v){
 }
 function _vtReps(v){
   if(!v||v.byteLength<6)return null;
-  if(v.byteLength>=24)return{up:v.getInt32(0,true),rom:v.getUint16(16,true),set:v.getUint16(20,true)};
+  if(v.byteLength>=24)return{up:v.getInt32(0,true),down:v.getInt32(4,true),top:v.getFloat32(8,true),bot:v.getFloat32(12,true),rom:v.getUint16(16,true),romAll:v.getUint16(18,true),set:v.getUint16(20,true),setAll:v.getUint16(22,true)};
   return{legacy:true,up:v.getUint16(0,true)};
 }
 
@@ -9497,21 +9498,23 @@ const _vtHelpN=s=>({off:0,spot:VT_SPOTS,drop:Math.min(4,Math.max(1,parseInt(s.dn
 // What counts as struggling. o: pos (0-1 in your calibrated range), held (ms in one spot), load, kg
 // (0 = Echo), wide (range known), base (20-80% time of a normal lift). '' = fine.
 function _vtStruggle(){
-  let from=0,top=0,out=0,last=0,t0=0,gap=0;
+  let from=0,top=0,out=0,last=0,t0=0,gap=0,cn=0;
   return(o,now)=>{
+    const need=o.need||.75,ok=Math.min(.85,need+.1); // need: how far up a rep has to go to count (_vtCount)
+    if((o.n||0)!==cn){cn=o.n||0;from=out=top=gap=0;} // a rep was counted: start fresh
     if(last&&now-last>300)gap=1;last=now; // a pause in the readings can hide the top of a rep
     if(!o.wide)return o.held>=3000&&o.load>=(o.kg?o.kg*.25:3)?'pinned':''; // range not known: any 3 s in one spot with the weight on
     const low=o.pos<=.1;
     if(low){
-      const missed=out&&!gap&&now-t0>=600&&top>=.3&&top<.75;from=0;out=0;top=0;gap=0;
+      const missed=out&&!gap&&now-t0>=600&&top>=.3&&top<need;from=0;out=0;top=0;gap=0;
       if(missed)return'missed';
       return o.held>=3000&&o.load>=(o.kg?o.kg*.25:3)?'pinned':'';
     }
     if(!out){out=1;from=t0=now;}
-    if(o.pos>=.85){top=1;from=0;return'';}
+    if(o.pos>=ok){top=1;from=0;return'';}
     top=Math.max(top,o.pos);
     if(o.held>=3000)return'stuck';
-    return top<.85&&from&&now-from>Math.max(6000,(o.base||0)*4)?'grind':'';
+    return top<ok&&from&&now-from>Math.max(6000,(o.base||0)*4)?'grind':'';
   };
 }
 // pct lighter, in whole steps, always at least one step down. null = can't go lower.
@@ -9918,7 +9921,7 @@ function _vtLogSet(id,s,reps,kg=s.kg,drops=[],t=_vtToday()){
 // app was closed, crashed or reloaded before the end. up = still being written, so another tab leaves it alone.
 function _vtKeep(R,force){
   const now=Date.now();if(R.sim||!R.stages.some(x=>x.r>0)||(!force&&now-(R.kept||0)<5000))return;
-  R.kept=now;try{localStorage.setItem('vit_set',JSON.stringify({up:now,id:R.id,s:R.s,t:R.t,stages:R.stages}));}catch(_){}
+  R.kept=now;try{localStorage.setItem('vit_set',JSON.stringify({up:now,id:R.id,s:R.s,t:R.t,stages:R.stages.map(x=>({kg:x.kg,r:x.r}))}));}catch(_){}
 }
 function _vtRecover(){
   if(Vt.run)return;
@@ -9928,7 +9931,7 @@ function _vtRecover(){
   if(age>=0&&age<20000){clearTimeout(Vt.recT);Vt.recT=setTimeout(_vtRecover,20500-age);return;}
   try{localStorage.removeItem('vit_set');}catch(_){}
   const sg=(j.stages||[]).filter(x=>x.r>0);if(!EX[j.id]||!j.t||!j.t.key||!j.s||!sg.length)return;
-  _vtLogSet(j.id,j.s,sg[0].r,sg[0].kg,sg.slice(1),j.t);
+  Vt.cnt='';_vtLogSet(j.id,j.s,sg[0].r,sg[0].kg,sg.slice(1),j.t);
   Vt.note='This set was cut off before it was saved. The reps counted until then are in your log now. Check them.';
   showToast(`Saved a Vitruvian set that was cut off: ${EX[j.id].n}, ${sg[0].r} reps`,'var(--grn)');
   if(S.screen==='vit')_vtDraw();
@@ -9940,7 +9943,7 @@ try{const m=JSON.parse(localStorage.getItem('vit_miss')||'null');if(m&&EX[m.id]&
 function vtMissReps(d){const m=Vt.miss;if(m&&!Vt.run){m.reps=Math.max(1,Math.min(100,m.reps+d));_vtDraw();}}
 function vtMissAdd(){
   const m=Vt.miss;if(!m||Vt.run)return;
-  Vt.miss=null;_vtMissKeep();Vt.note='';_vtLogSet(m.id,m.s,m.reps,m.kg,[],m.t);
+  Vt.miss=null;_vtMissKeep();Vt.note='';Vt.cnt='';_vtLogSet(m.id,m.s,m.reps,m.kg,[],m.t);
   const q=_vtProg(m.id);if(Vt.q[Vt.i]===m.id&&q.done>=q.total){const n=Vt.q.findIndex(x=>{const y=_vtProg(x);return y.done<y.total;});if(n>=0)Vt.i=n;}
   _vtDraw();
 }
@@ -9992,6 +9995,57 @@ function _vtRange(){
     else if((ext-p)*dir>=30){(dir>0?tops:bots).push(ext);dir=-dir;ext=p;}
   },count:()=>tops.length,get(){if(!tops.length||!bots.length)return null;const lo=mid(bots),hi=mid(tops);return hi-lo>=30?{lo,hi}:null;}};
 }
+// v4.37: the app's own rep count. The machine only counts a rep that reaches both ends of the calibrated
+// range (Vitruvian's help page says so), so with weight on, slightly shorter reps go missing. Here a rep is
+// a lift of at least `need` of that range, wherever it starts, and then most of the way back down. need =
+// 75% of your usual rep in this set, never under 60% of the calibrated range or over 75%. Less than that is
+// kept as a short try, not counted. The set shows the higher of the two counts.
+// add(position mm, ms) after calibration; reps = [lift %, highest %, lowest %, seconds, counted 1/0].
+function _vtCount(lo,hi){
+  const D=hi-lo,turn=Math.max(.05,10/D),rises=[],o={n:0,reps:[],need:.6};
+  let low=null,lowT=0,peak=0,up=false,tr=0,trT=0;
+  const pc=x=>Math.round(x*100),put=(end,now,c)=>{if(o.reps.length<60)o.reps.push([pc(peak-low),pc(peak),pc(end),+((now-lowT)/1000).toFixed(1),c]);};
+  o.add=(p,now)=>{
+    const x=(p-lo)/D;
+    if(low==null||(!up&&x<=low)){low=peak=x;lowT=now;return o.n;}
+    if(!up){
+      peak=Math.max(peak,x);
+      if(peak-low>=o.need){up=true;tr=x;trT=now;}
+      else{if(peak-low>=.3&&x<=low+.1){put(x,now,0);low=peak=x;lowT=now;}return o.n;}
+    }
+    if(x>=peak){peak=x;tr=x;trT=now;return o.n;}
+    if(x<tr-turn/2){tr=x;trT=now;}
+    // Back down: at the calibrated bottom, resting, or already on the way up again.
+    if(peak-x>=.6*(peak-low)||peak-tr>=.6*(peak-low)){
+      if(x<=.08||now-trT>=350||x-tr>=turn){
+        put(Math.min(tr,x),now,1);o.n++;rises.push(peak-low);
+        const l=[...rises].sort((a,b)=>a-b);o.need=Math.max(.6,Math.min(.75,.75*l[l.length>>1]));
+        low=peak=Math.min(tr,x);lowT=now;up=false;
+      }
+    }
+    return o.n;
+  };
+  return o;
+}
+// The last 20 real sets, rep by rep (synced vit_debug), to tune the counting on real training.
+function _vtDebug(R){
+  const f=x=>typeof x==='number'&&isFinite(x)?Math.round(x*10)/10:null;
+  const row={at:new Date().toISOString(),ver:APP_VERSION,id:R.id,mode:R.s.mode,goal:R.s.amrap?'max':R.s.reps,end:R.stop,ramp:(R.ramp||[]).map(f),
+    stages:R.stages.map(x=>({kg:f(x.kg),reps:x.r,machine:x.m||0,app:x.c?x.c.n:null,cal:x.cal||null,mrange:x.mr?x.mr.map(f):null,all:x.all||null,list:x.c?x.c.reps.map(y=>y.join(' ')):[]}))};
+  try{DB.set('vit_debug',[...(DB.get('vit_debug',null)||[]),JSON.parse(JSON.stringify(row))].slice(-20));}catch(_){}
+}
+function vtCopyDebug(){
+  const l=DB.get('vit_debug',null)||[];if(!l.length){showToast('No sets on the real machine yet','var(--amb)');return;}
+  const t=JSON.stringify(l),bad=()=>{vtSheet(`<b style="margin-bottom:8px">Copy this text</b><textarea class="vtx-in" readonly style="width:100%;height:50vh" onfocus="this.select()">${_esc(t)}</textarea>`);};
+  try{navigator.clipboard.writeText(t).then(()=>showToast('Copied. Paste it in the chat','var(--grn)'),bad);}catch(_){bad();}
+}
+// After a set: what the machine left out, in words.
+function _vtCountTxt(R){
+  let m=0,a=0,no=0;for(const x of R.stages){m+=x.m||0;a+=x.r;no+=x.c?x.c.reps.filter(y=>!y[4]).length:0;}
+  const o=[];if(a>m)o.push(`The machine counted ${m} of ${a}. The app counted the other ${a-m} from how far the cables moved.`);
+  if(no)o.push(`${no} short ${no===1?'try':'tries'} not counted. Add ${no===1?'it':'them'} with + if you want.`);
+  return o.join(' ');
+}
 // Losing speed: the last two lifts took 1.5 times your rep 3, or the last one twice. Reps 1 and 2 don't
 // count (v4.35): the machine brings the weight on over them, so they are faster than a full-weight rep.
 function _vtSlow(l){
@@ -10031,12 +10085,22 @@ async function vtStart(){
     await _vtWrite(_vtInit(),link);await _vtWait(50);
     if(R.stop)return;
     const help=_vtHelp(s),canDrop=_vtHelpOk(s);let left=_vtHelpN(s),base=0; // base: reps done at earlier weights
-    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp,range,early,cal,strug,prog=s.prog;
+    let lo,hi,seen,up0,good,bad,at,since,still,t0,prev,tUp,range,early,cal,strug,mn,ctr,prog=s.prog;
+    // Takes over the higher count. True = the reps at this weight are done.
+    const count=()=>{
+      const n=Math.max(mn,ctr?ctr.n:0),g=R.stages[R.stages.length-1];g.m=mn;
+      if(n>g.r){g.r=n;R.reps=base+n;_vtSay(!s.amrap&&n===R.goal-1?`${base+n}. One more`:String(base+n));_vtKeep(R,true);}
+      return !s.amrap&&n>=R.goal;
+    };
+    const done=async()=>{
+      // The machine sends its own count for this rep about now: wait a moment for it, so the two compare fairly.
+      if(ctr&&mn===R.stages[R.stages.length-1].r-1)for(let k=0;k<6&&!R.stop;k++){const v=Vt.reps;if(v&&!v.legacy&&v.set>mn){mn=v.set;count();break;}await _vtWait(50);}
+      if(help==='drop'&&left>0){left--;if(await lighter('done'))return false;}R.stop=R.stop||'done';return true;};
     const load=async()=>{
       if(!link.sim)_vtMark(s.mode==='echo'?-1:R.kg);
       await _vtWrite(s.mode==='echo'?_vtEcho(s.echo,VT_WARM,s.reps,s.amrap,s.ecc):_vtProgram(R.goal,VT_WARM,s.amrap,s.mode,R.kg,prog),link);
       Vt.repsOn=Date.now()+100;await _vtWait(100);
-      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;range=R.range=_vtRange();early=_vtEarly(s.mode==='echo'?-1:R.kg);cal=null;R.cal=false;R.short=false;strug=_vtStruggle();
+      lo=1e9;hi=-1e9;seen=null;up0=null;good=Date.now();bad=0;at=null;since=t0=good;still=_vtStill(s.amrap||help==='drop');prev=null;tUp=0;range=R.range=_vtRange();early=_vtEarly(s.mode==='echo'?-1:R.kg);cal=null;R.cal=false;R.short=false;strug=_vtStruggle();mn=0;ctr=null;
       R.stages.push({kg:R.kg,r:0});
     };
     // Lighter: let go first, then send the lower weight. A stop pressed meanwhile always wins.
@@ -10057,16 +10121,13 @@ async function vtStart(){
     while(!R.stop){
       const rc=Vt.reps;
       if(rc&&rc!==seen&&!(R.warm===0&&!rc.legacy&&rc.rom>1&&Date.now()-t0<1500)){ // else: a late message from the set before
-        let w=R.warm,n=R.reps-base;
+        let w=R.warm,n=mn;
         if(rc.legacy){if(up0==null&&rc.up===1)up0=0;const up=up0==null?0:Math.max(0,rc.up-up0);up0=rc.up;for(let k=0;k<up;k++)w<VT_WARM?w++:n++;}
         else{w=Math.min(VT_WARM,rc.rom);n=w>=VT_WARM?rc.set:0;}
         if(w>R.warm){_rideBeep(1);if(w>=VT_WARM)_vtSay(base?'Go':'Calibrated. The weight is coming on');}
-        if(base+n>R.reps)_vtSay(!s.amrap&&n===R.goal-1?`${base+n}. One more`:String(base+n));
-        R.warm=w;R.reps=base+n;R.stages[R.stages.length-1].r=n;seen=rc;_vtKeep(R,true);
-        if(!s.amrap&&n>=R.goal){
-          if(help==='drop'&&left>0){left--;if(await lighter('done'))continue;}
-          R.stop=R.stop||'done';break;
-        }
+        R.warm=w;mn=Math.max(mn,n);seen=rc;
+        if(!rc.legacy){const g=R.stages[R.stages.length-1];g.mr=[rc.top,rc.bot];g.all=[rc.up,rc.down,rc.rom,rc.romAll,rc.set,rc.setAll];}
+        if(count()){if(await done())break;continue;}
       }
       let sm=null;
       try{sm=_vtSample(await _vtOp(()=>link.read(),1500));}catch(_){}
@@ -10076,7 +10137,7 @@ async function vtStart(){
         R.load=Math.max(sm.la,sm.lb);
         if(R.warm<VT_WARM){range.add(p);if(early(R.load)){R.stop='early';break;}}
         else if(R.stages.length===1&&R.reps<3)R.ramp[R.reps]=Math.max(R.ramp[R.reps]||0,R.load);
-        if(R.warm>=VT_WARM&&!cal){cal=range.get()||{lo:0,hi:0,no:1};R.cal=!cal.no;prev=null;tUp=0;if(!cal.no&&cal.hi-cal.lo<(VT_MINR[id]||5)*10){R.short=true;_vtSay('Your range was short. Stop and start again if that was not your full movement');}}
+        if(R.warm>=VT_WARM&&!cal){cal=range.get()||{lo:0,hi:0,no:1};R.cal=!cal.no;prev=null;tUp=0;if(!cal.no){const g=R.stages[R.stages.length-1];g.c=ctr=_vtCount(cal.lo,cal.hi);g.cal=[Math.round(cal.lo),Math.round(cal.hi)];}if(!cal.no&&cal.hi-cal.lo<(VT_MINR[id]||5)*10){R.short=true;_vtSay('Your range was short. Stop and start again if that was not your full movement');}}
         const a0=cal&&!cal.no?cal.lo:lo,b0=cal&&!cal.no?cal.hi:hi,wide=b0-a0>=(cal&&!cal.no?30:50);
         R.pos=b0-a0>20?Math.min(1,Math.max(0,(p-a0)/(b0-a0))):0;
         if(at==null||Math.abs(p-at)>15){at=p;since=now;}
@@ -10088,8 +10149,9 @@ async function vtStart(){
           if(tUp&&prev.x<.8&&R.pos>=.8){if(warm){R.lifts.push(cross(.8)-tUp);if(!R.slowAt&&_vtSlow(R.lifts))R.slowAt=R.reps+1;}tUp=0;}
         }
         if(wide)prev={x:R.pos,t:now};
+        if(ctr&&!R.stop){ctr.add(p,now);if(count()){if(await done())break;continue;}}
         if(warm&&!R.stop){
-          const held=now-since,down=wide&&R.pos<=.1,more=s.amrap||R.goal-(R.reps-base)>=2,bad3=strug({pos:R.pos,held,load:R.load,kg:s.mode==='echo'?0:R.kg,wide:!!(cal&&!cal.no),base:R.lifts[1]||R.lifts[0]},now);
+          const held=now-since,down=wide&&R.pos<=.1,more=s.amrap||R.goal-(R.reps-base)>=2,bad3=strug({pos:R.pos,held,load:R.load,kg:s.mode==='echo'?0:R.kg,wide:!!(cal&&!cal.no),need:ctr?ctr.need:0,n:R.reps,base:R.lifts[1]||R.lifts[0]},now);
           let why='';
           if(bad3)why=bad3;
           else if(R.ask&&canDrop){if(down||held>=1000)why='ask';}
@@ -10130,6 +10192,7 @@ function _vtFinish(R,link){
   const n=R.reps,s=R.s,sg=R.stages.filter(x=>x.r>0),first=sg[0]||{kg:s.kg,r:n},drops=sg.slice(1);Vt.ease=null;
   const T={you:'You stopped the set',still:'Stopped: you were holding still',warm:'Stopped: the 3 calibration reps were not finished',early:'Stopped: the cables got heavy before the 3 calibration reps were done. Check the machine before you try again',stuck:'You were stuck, so the weight was let go',signal:'Stopped: weak Bluetooth signal',lost:'Bluetooth dropped',left:'Stopped because you left this screen',hidden:'Stopped because the app went to the background',error:'Stopped: '+(Vt.err||'something went wrong')};
   Vt.note=R.stop==='done'?'':(T[R.stop]||'');
+  Vt.cnt=_vtCountTxt(R);if(!link.sim&&R.stages.length&&R.warm+n>0)_vtDebug(R);
   Vt.ramp=_vtRampTxt(R);if(Vt.ramp&&!link.sim)try{localStorage.setItem('vit_ramp',JSON.stringify({t:Date.now(),id:R.id,mode:s.mode,kg:s.kg,reps:R.ramp}));}catch(_){}
   if(n>0){
     if(link.sim){Vt.last={id:R.id,reps:first.r,w:s.mode==='echo'?'':String(_vtFromKg(first.kg)),mode:s.mode,sim:true,drops};}
@@ -10171,13 +10234,34 @@ window.addEventListener('pagehide',()=>{if(Vt.run)_vtStop('hidden');});
 setTimeout(_vtRecover,12000); // offline, or not signed in: no cloud pull to wait for
 
 /* ── screen ── */
+// The one place that changes an exercise's weight by hand (w in your unit, per cable). Always inside your limit.
+function _vtSetW(id,w){
+  if(!isFinite(w))return;
+  const p=_vtPrefs(),chk=!p.checked&&!(Vt.link&&Vt.link.sim),cap=chk?VT_CHECK_KG:Math.min(p.max,VT_KG_MAX),k=_vtToKg(w);
+  if(k>cap+.05)showToast(chk?`Up to ${_vtW(cap)} for your first set on the machine`:`Your limit is ${_vtW(cap)} per cable. Change it under Settings and safety`,'var(--amb)');
+  _vtPut(id,{kg:+Math.min(cap,Math.max(1,k)).toFixed(3)});
+}
+function vtW(d){if(Vt.run)return;const id=Vt.q[Vt.i];_vtSetW(id,_vtFromKg(_vtSet(id).kg)+d);_vtDraw();}
+const _vtJumps=()=>unit()==='kg'?[-5,-2,2,5]:[-10,-5,5,10];
+function vtType(){
+  if(Vt.run)return;const id=Vt.q[Vt.i];
+  vtSheet(`<b style="font-size:16px;margin-bottom:10px">Weight per cable (${unit()==='kg'?'kg':'lb'})</b><form onsubmit="event.preventDefault();vtTyped()" style="display:flex;gap:8px"><input id="vtx-w" class="vtx-in" type="text" inputmode="decimal" autocomplete="off" value="${_vtFromKg(_vtSet(id).kg)}" style="flex:1;min-width:0;font-size:24px;font-weight:800"><button class="vtx-b on" type="submit" style="min-width:90px">Set</button></form>`);
+  const e=document.getElementById('vtx-w');e.focus();e.select();
+}
+function vtTyped(){
+  const w=parseFloat(String(document.getElementById('vtx-w').value).replace(',','.'));
+  if(!(w>0)){showToast('Type a weight','var(--amb)');return;}
+  document.getElementById('vtx-sheet').remove();if(!Vt.run){_vtSetW(Vt.q[Vt.i],w);_vtDraw();}
+}
+// During a set: only the weight of the NEXT set. The set in progress has its own copy (R.s, R.kg).
+function vtNextW(d){
+  const R=Vt.run;if(!R)return;const st=_vtStep();
+  _vtSetW(R.id,Math.round((_vtFromKg(_vtSet(R.id).kg)+d*st)/st)*st);
+  const e=document.getElementById('vtx-nw');if(e)e.textContent=_vtW(_vtSet(R.id).kg);
+}
 function vtNudge(k,d){
   if(Vt.run)return;const id=Vt.q[Vt.i],s=_vtSet(id),p=_vtPrefs(),c=(v,a,b)=>Math.min(b,Math.max(a,v));
-  if(k==='w'){
-    const st=_vtStep(),cap=!p.checked&&!(Vt.link&&Vt.link.sim)?VT_CHECK_KG:Math.min(p.max,VT_KG_MAX);
-    const w=Math.round((_vtFromKg(s.kg)+d*st)/st)*st;
-    _vtPut(id,{kg:+c(_vtToKg(w),1,cap).toFixed(3)});
-  }
+  if(k==='w'){const st=_vtStep();_vtSetW(id,Math.round((_vtFromKg(s.kg)+d*st)/st)*st);}
   if(k==='reps')_vtPut(id,{reps:c(s.reps+d,1,30)});
   if(k==='sets')_vtPut(id,{sets:c(s.sets+d,1,8)});
   if(k==='rest')_vtPut(id,{rest:c(s.rest+d*15,15,300)});
@@ -10287,14 +10371,14 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
     const s=_vtSet(id),pr=_vtProg(id),m=VT_MODES[s.mode],why=_vtBlock(s),echo=s.mode==='echo',top=s.kg+s.prog*(s.reps-1);
     const last=(getLastLog(id,_vtMach(id))||[]).filter(x=>x.done&&x.r),cue=EX_CUES[id]||'',plan=_vtPlanFor(id),sg=pr.done?null:_vtSuggest(id);
     const st=(k,label,val)=>`<div class="vtx-st"><div class="vtx-s">${label}</div><div style="display:flex;align-items:center;gap:6px"><button class="vtx-pm" onclick="vtNudge('${k}',-1)" aria-label="Less ${label}">−</button><b style="flex:1;text-align:center;font-size:17px;white-space:nowrap">${val}</b><button class="vtx-pm" onclick="vtNudge('${k}',1)" aria-label="More ${label}">+</button></div></div>`;
-    main=`${Vt.miss?_vtMissHtml():Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}${(Vt.last.drops||[]).length?', then '+_vtDropsTxt(Vt.last.drops):''}</div>${Vt.ramp?`<div class="vtx-s">${_esc(Vt.ramp)}</div>`:''}`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="vtx-s" style="flex:1">Wrong count? Correct the reps</span><button class="vtx-pm" onclick="vtFixReps(-1)" aria-label="One rep less">−</button><b style="min-width:26px;text-align:center">${Vt.last.reps}</b><button class="vtx-pm" onclick="vtFixReps(1)" aria-label="One rep more">+</button></div>`:''}</div>`:''}
+    main=`${Vt.miss?_vtMissHtml():Vt.last||Vt.note?`<div class="vtx-c" style="border-color:${Vt.last?'var(--grn)':'var(--amb)'}">${Vt.last?`<b>${Vt.last.sim?'Practice set':'✓ Logged'}: ${_esc(EX[Vt.last.id].n)}</b><div class="vtx-s">${Vt.last.reps} reps${Vt.last.w?` at ${Vt.last.w} ${unit()==='kg'?'kg':'lb'}${!Vt.last.sim&&p.total&&!EX[Vt.last.id].uni?' (both cables)':' per cable'}`:' in Echo'}${(Vt.last.drops||[]).length?', then '+_vtDropsTxt(Vt.last.drops):''}</div>${Vt.cnt?`<div class="vtx-s">${_esc(Vt.cnt)}</div>`:''}${Vt.ramp?`<div class="vtx-s">${_esc(Vt.ramp)}</div>`:''}`:''}${Vt.note?`<div class="vtx-s">${_esc(Vt.note)}</div>`:''}${Vt.last&&!Vt.last.sim?`<button class="vtx-b" style="margin-top:8px" onclick="vtUndoSet()">Don't count this set</button><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="vtx-s" style="flex:1">Wrong count? Correct the reps</span><button class="vtx-pm" onclick="vtFixReps(-1)" aria-label="One rep less">−</button><b style="min-width:26px;text-align:center">${Vt.last.reps}</b><button class="vtx-pm" onclick="vtFixReps(1)" aria-label="One rep more">+</button></div>`:''}</div>`:''}
 <div class="vtx-c">
   <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
   <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
   ${plan.note?`<div class="vtx-s" style="margin-bottom:4px">🧠 ${_esc(plan.note)}</div>`:''}
   ${cue?`<details class="vtx-s"><summary style="cursor:pointer;color:var(--al)">How to do it</summary>${_esc(cue)}</details>`:''}
   ${last.length?`<div class="vtx-s">Last time: ${last.slice(0,6).map(x=>`${x.w?_esc(x.w)+'×':''}${_esc(x.r)}`).join(', ')}</div>`:''}
-  ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><div style="flex:1;text-align:center"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div></div><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div>`}
+  ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><button onclick="vtType()" aria-label="Type the weight" style="flex:1;text-align:center;background:none;border:0;color:var(--txt);padding:0;cursor:pointer"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div><div class="vtx-s" style="color:var(--al)">Tap to type</div></button><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div><div style="display:flex;gap:7px">${_vtJumps().map(d=>`<button class="vtx-b" style="flex:1;min-height:46px;font-size:15px;touch-action:manipulation" onclick="vtW(${d})">${d<0?'−':'+'}${Math.abs(d)}</button>`).join('')}</div>`}
   ${sg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(124,58,237,.08)"><div style="flex:1;min-width:0;font-size:13px"><b>Today's target: ${sg.sets} × ${sg.reps}${sg.kg!=null?` at ${_vtW(sg.kg)} per cable`:''}</b>${sg.why?`<div class="vtx-s">${_esc(sg.why)}</div>`:''}</div>${_vtBtn(1,'vtUse()','Use')}</div>`:''}
   ${Vt.ease&&Vt.ease.id===id&&pr.done<pr.total&&s.kg>Vt.ease.kg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(245,158,11,.1)"><div style="flex:1;min-width:0;font-size:13px"><b>Next set lighter: ${_vtW(Vt.ease.kg)} per cable</b><div class="vtx-s">${_esc(Vt.ease.why)}</div></div>${_vtBtn(1,'vtEase()','Use')}</div>`:''}
   ${why&&on&&!Vt.pendingStop?`<div class="vtx-s" style="color:var(--amb);margin-top:10px">${_esc(why)}</div>`:''}
@@ -10320,11 +10404,12 @@ ${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()
   <div class="vtx-s" style="margin-top:12px">Write in my log</div><div class="vtx-w">${_vtBtn(!p.total,"vtPref('total',false)",'Weight per cable')}${_vtBtn(p.total,"vtPref('total',true)",'Both cables together')}</div>
   <div class="vtx-w" style="margin-top:12px">${_vtBtn(p.voice,`vtPref('voice',${!p.voice})`,p.voice?'🔊 Voice on':'🔇 Voice off')}</div>
   <div class="vtx-w">${_vtBtn(_homeEquip().has('ankle_strap'),'vtStrap()',(_homeEquip().has('ankle_strap')?'✓ ':'')+'I have an ankle strap')}</div><div class="vtx-s">Adds hip and knee exercises done with a strap on the ankle.</div>
+  <div class="vtx-w" style="margin-top:12px">${_vtBtn(0,'vtCopyDebug()','Copy my last sets')}</div><div class="vtx-s">Rep by rep details of your last 20 sets. Send them in the chat if the count is off.</div>
   <div class="vtx-s" style="margin-top:12px;line-height:1.6">Stop is a Bluetooth message to the machine. If the connection drops, the phone can't stop it, so always lift in a way you could finish without the phone. The spotter works over Bluetooth too, so it can't help if the connection is gone. The set also stops if you hold still for 7 seconds (20 in the calibration reps), leave this screen, or your phone locks.<br><br>Not made or supported by Vitruvian. Bluetooth part based on <a href="https://github.com/NielsNotsmurf/Cable-4-Vitruvian" target="_blank" rel="noopener" style="color:var(--al)">Cable for Vitruvian</a> (MIT).</div></details>`;
 }
 function _vtMissHtml(){
   const m=Vt.miss;
-  return`<div class="vtx-c" style="border-color:var(--amb)"><b>Not in your log yet: ${_esc(EX[m.id].n)}</b><div class="vtx-s">${Vt.note?_esc(Vt.note)+'. ':''}The machine counted no reps. It only counts a rep that reaches both the top and the bottom from your calibration reps. How many did you do?</div>
+  return`<div class="vtx-c" style="border-color:var(--amb)"><b>Not in your log yet: ${_esc(EX[m.id].n)}</b><div class="vtx-s">${Vt.note?_esc(Vt.note)+'. ':''}No reps were counted, by the machine or by the app. How many did you do?</div>
 <div style="display:flex;align-items:center;gap:8px;margin-top:10px"><button class="vtx-pm" onclick="vtMissReps(-1)" aria-label="One rep less">−</button><b style="min-width:34px;text-align:center;font-size:20px">${m.reps}</b><button class="vtx-pm" onclick="vtMissReps(1)" aria-label="One rep more">+</button>${_vtBtn(1,'vtMissAdd()','Add to my log')}${_vtBtn(0,'vtMissNo()','Leave out')}</div></div>`;
 }
 function _vtHelpHtml(s){
@@ -10346,7 +10431,7 @@ function _vtRunHtml(){
 <div style="font-size:14px;color:var(--t2);margin-bottom:12px">${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:`<b>${_vtW(R.kg)}</b> per cable`} · ${VT_MODES[s.mode].n==='Echo'?'':VT_MODES[s.mode].n+' · '}${s.amrap?'as many as you can':s.reps+' reps'}</div>
 <div style="display:flex;justify-content:center;gap:22px;align-items:stretch"><div style="min-width:170px"><div id="vtx-n" style="font-size:112px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums"></div><div id="vtx-t" style="font-size:16px;font-weight:700;min-height:44px"></div></div>
 <div style="width:30px;height:180px;border-radius:15px;background:var(--s2);position:relative;overflow:hidden" aria-hidden="true"><div id="vtx-p" style="position:absolute;left:0;right:0;bottom:0;background:var(--acc);height:0;transition:height .12s linear"></div></div></div>
-<div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div>${_vtHelpOk(s)?'<button id="vtx-li" class="vtx-b" style="margin-top:14px;min-width:170px;min-height:54px;font-size:16px" onclick="vtLighterNow()">Lighter</button>':''}</div>`;
+<div id="vtx-l" class="vtx-s" style="font-size:14px;margin-top:10px"></div>${_vtHelpOk(s)?'<button id="vtx-li" class="vtx-b" style="margin-top:14px;min-width:170px;min-height:54px;font-size:16px" onclick="vtLighterNow()">Lighter</button>':''}${s.mode==='echo'?'':`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px"><button class="vtx-pm big" onclick="vtNextW(-1)" aria-label="Next set lighter">−</button><div style="min-width:92px"><div class="vtx-s">Next set</div><b id="vtx-nw" style="font-size:20px">${_vtW(_vtSet(R.id).kg)}</b></div><button class="vtx-pm big" onclick="vtNextW(1)" aria-label="Next set heavier">+</button></div>`}</div>`;
 }
 const _vtLater=R=>R.stages.length>1;
 function _vtLive(){
