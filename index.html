@@ -92,6 +92,7 @@ body:has(.swap-modal.on) #_toast{top:calc(env(safe-area-inset-top,0px) + 14px)!i
 .vtx{max-width:620px;margin:0 auto;padding-bottom:150px}
 .vtx-c{background:var(--s1);border:1px solid var(--bord);border-radius:16px;padding:14px;margin-bottom:12px}
 .vtx-s{font-size:12px;color:var(--t2);line-height:1.5}
+.vtx-vid{display:block;width:100%;max-width:340px;aspect-ratio:1;margin:8px auto 4px;border-radius:14px;background:#f3f1fb;object-fit:cover;cursor:pointer}
 .vtx-w{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
 .vtx-b{border:1px solid var(--bord);background:var(--s2);color:var(--txt);border-radius:10px;font-size:13px;font-weight:700;padding:10px 12px;min-height:40px;cursor:pointer}
 .vtx-b.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -967,6 +968,11 @@ const EX_DEMO={
   bb_squat:'assets/demo/bb_squat.mp4',
 };
 
+/* ── OWN VITRUVIAN GUIDES ── our own 3D loops (never Vitruvian's material), 640×640, silent, with a
+   .jpg of the first frame beside each. Shown under "How to do it" on the Vitruvian screen.
+   Made with vit_guides.py in the Blender folder on the PC (see CLAUDE.md, v4.40). */
+const VT_CLIP=new Set(['vt_squat','v_rdl','v_row','v_ohp','v_curl','v_tri_ext']);
+
 /* ── COACHING CUES ── */
 const EX_CUES={
   bb_bench:'Retract shoulder blades, feet flat. Press in a slight arc — elbows at ~75°, not flared.',
@@ -1112,7 +1118,7 @@ const EX_CUES={
   v_1arm_row:'One hand on your knee or a bench, pull the handle to the hip, elbow close, without twisting.',
   v_curl:'Elbows pinned to your sides, curl up and lower slowly; try the eccentric mode for a harder way down.',
   v_hammer:'Palms facing each other, curl up without swinging, lower slowly.',
-  v_tri_ext:'Facing away from the platform with the rope or a handle behind your head, extend the elbows overhead, elbows pointing forward.',
+  v_tri_ext:'Stand on the platform with the bar behind your head, elbows pointing forward and close to your ears. Straighten the arms overhead, then lower slowly. The rope or handles work too.',
   v_chop:'Side-on to the platform, handle low on the far side, rotate and lift it diagonally across your body to above the opposite shoulder, arms long.',
   vr_goblet:'Hold both handles together at your chest. Sit down between your hips, heels down, elbows inside the knees. Go only as deep as the hips and knees allow without pain.',
   vr_cossack:'Wide stance, handles held at your chest. Sit into one side with that heel down and the other leg straight, then push back to the middle. Same side for the whole set.',
@@ -1946,10 +1952,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.39';
+const APP_VERSION='4.40';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.40',dt:'2027-01-01',d:'Vitruvian: short video guides for six exercises',det:'Open How to do it on the Vitruvian screen and a short looping video shows one rep on the platform, with the bar, the cables and where to stand. Red shows the muscles doing the work. Tap the video to pause it. The first six are squat, Romanian deadlift, bent-over row, overhead press, bicep curl and overhead triceps extension. They are our own 3D videos, not copies of the ones in the Vitruvian app. How to do it now also stays open when you change the weight or move to the next exercise.'},
   {v:'4.39',dt:'2027-01-01',d:'Workouts you add by hand open properly on your other devices',det:'A past workout added without sets (Vitruvian screen, Build today, Add a workout I already did) reached your other devices without its exercise list, because the cloud does not keep empty lists. Opening the log for that day then failed there, and the week could fail to load if a different session had been planned. Both work now, also for entries already added.'},
   {v:'4.38',dt:'2027-01-01',d:'Vitruvian: it can build today for you, and you can add workouts that were not logged',det:'(1) Build today on the Vitruvian screen: the app looks at what you trained this week, leaves out muscles that are still recovering and picks Vitruvian exercises for the rest. After missed days it covers everything that is left in one workout. If all is trained or tired, it says a rest day makes more sense. You can choose another session, a shorter or longer one, or other exercises. It goes into the plan for today and your log. (2) Something missing: tell it the day and what you trained, for example chest on Tuesday. The week, the recovery map and the planner count it, without sets. You can remove it on the screen of that day.'},
   {v:'4.37',dt:'2026-12-31',d:'Vitruvian: reps shorter than your calibration count now, and weight changes are quicker',det:'(1) The machine only counts a rep that reaches both ends of your calibration reps. The app now also counts by itself, from how far the cables move: a lift of about three quarters of your usual rep counts, and never less than 60% of your calibration. The higher count is used and logged, and the set ends at that count. Shorter tries are not counted, and the card after the set tells you about them. (2) The spotter uses the same line, so a slightly short rep is not treated as a failed one. (3) Weight: quick buttons for 5 and 10 lb, tap the number to type it, and during a set − and + change the weight of your next set. Your limit still applies. (4) Settings and safety has Copy my last sets, rep by rep, to fine-tune the counting. Tested on a simulated machine only.'},
@@ -10517,7 +10524,22 @@ function rVit(){
 <div id="vtx-body"></div></div>`;
 }
 function _vtBtn(on,call,label){return`<button class="vtx-b${on?' on':''}" onclick="${call}">${label}</button>`;}
+// "How to do it": stays open or closed the way it was left (this device), for every exercise
+const _vtHowOn=()=>localStorage.getItem('vit_how')==='1';
+function _vtHowHtml(id,cue){
+  const clip=VT_CLIP.has(id),on=_vtHowOn(),src='assets/demo/vit/'+id;if(!cue&&!clip)return'';
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4" poster="${src}.jpg" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red shows the muscles doing the work</div>`:''}${_esc(cue)}</details>`;
+}
+function _vtHow(open){if(open===_vtHowOn())return;localStorage.setItem('vit_how',open?'1':'0');_vtDraw();}
 function _vtDraw(){
+  // every tap on this screen redraws it: keep the same playing video instead of starting it over
+  const old=document.getElementById('vtx-vid'),go=old&&!old.paused;
+  _vtDrawAll();
+  const v=document.getElementById('vtx-vid');
+  if(old&&v&&v!==old&&old.getAttribute('src')===v.getAttribute('src')){v.replaceWith(old);if(go)old.play().catch(()=>{});}
+}
+function _vtDrawAll(){
   if(S.screen!=='vit'&&!Vt.run)Vt.mob='';
   _vtStopBtn();
   const en=document.getElementById('vtx-entry');if(en)en.innerHTML=_vitEntryHtml();
@@ -10543,7 +10565,7 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   <div class="vtx-s">${pr.done>=pr.total?'All sets done':`Set ${pr.no} of ${pr.of}`}${pr.uni&&pr.done<pr.total?` · <b style="color:var(--al)">${pr.side==='L'?'LEFT':'RIGHT'} side</b>`:''}</div>
   <div style="font-size:20px;font-weight:800;margin:2px 0 4px">${_esc(EX[id].n)}</div>
   ${plan.note?`<div class="vtx-s" style="margin-bottom:4px">🧠 ${_esc(plan.note)}</div>`:''}
-  ${cue?`<details class="vtx-s"><summary style="cursor:pointer;color:var(--al)">How to do it</summary>${_esc(cue)}</details>`:''}
+  ${_vtHowHtml(id,cue)}
   ${last.length?`<div class="vtx-s">Last time: ${last.slice(0,6).map(x=>`${x.w?_esc(x.w)+'×':''}${_esc(x.r)}`).join(', ')}</div>`:''}
   ${echo?'':`<div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px"><button class="vtx-pm big" onclick="vtNudge('w',-1)" aria-label="Less weight">−</button><button onclick="vtType()" aria-label="Type the weight" style="flex:1;text-align:center;background:none;border:0;color:var(--txt);padding:0;cursor:pointer"><div style="font-size:42px;font-weight:900;line-height:1">${_vtFromKg(s.kg)}<span style="font-size:17px"> ${unit()==='kg'?'kg':'lb'}</span></div><div class="vtx-s">per cable${EX[id].uni?'':` · ${_vtFromKg(s.kg*2)} with both`}</div><div class="vtx-s" style="color:var(--al)">Tap to type</div></button><button class="vtx-pm big" onclick="vtNudge('w',1)" aria-label="More weight">+</button></div><div style="display:flex;gap:7px">${_vtJumps().map(d=>`<button class="vtx-b" style="flex:1;min-height:46px;font-size:15px;touch-action:manipulation" onclick="vtW(${d})">${d<0?'−':'+'}${Math.abs(d)}</button>`).join('')}</div>`}
   ${sg?`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;border-radius:12px;background:rgba(124,58,237,.08)"><div style="flex:1;min-width:0;font-size:13px"><b>Today's target: ${sg.sets} × ${sg.reps}${sg.kg!=null?` at ${_vtW(sg.kg)} per cable`:''}</b>${sg.why?`<div class="vtx-s">${_esc(sg.why)}</div>`:''}</div>${_vtBtn(1,'vtUse()','Use')}</div>`:''}
