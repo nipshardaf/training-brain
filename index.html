@@ -1946,10 +1946,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.38';
+const APP_VERSION='4.39';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.39',dt:'2027-01-01',d:'Workouts you add by hand open properly on your other devices',det:'A past workout added without sets (Vitruvian screen, Build today, Add a workout I already did) reached your other devices without its exercise list, because the cloud does not keep empty lists. Opening the log for that day then failed there, and the week could fail to load if a different session had been planned. Both work now, also for entries already added.'},
   {v:'4.38',dt:'2027-01-01',d:'Vitruvian: it can build today for you, and you can add workouts that were not logged',det:'(1) Build today on the Vitruvian screen: the app looks at what you trained this week, leaves out muscles that are still recovering and picks Vitruvian exercises for the rest. After missed days it covers everything that is left in one workout. If all is trained or tired, it says a rest day makes more sense. You can choose another session, a shorter or longer one, or other exercises. It goes into the plan for today and your log. (2) Something missing: tell it the day and what you trained, for example chest on Tuesday. The week, the recovery map and the planner count it, without sets. You can remove it on the screen of that day.'},
   {v:'4.37',dt:'2026-12-31',d:'Vitruvian: reps shorter than your calibration count now, and weight changes are quicker',det:'(1) The machine only counts a rep that reaches both ends of your calibration reps. The app now also counts by itself, from how far the cables move: a lift of about three quarters of your usual rep counts, and never less than 60% of your calibration. The higher count is used and logged, and the set ends at that count. Shorter tries are not counted, and the card after the set tells you about them. (2) The spotter uses the same line, so a slightly short rep is not treated as a failed one. (3) Weight: quick buttons for 5 and 10 lb, tap the number to type it, and during a set − and + change the weight of your next set. Your limit still applies. (4) Settings and safety has Copy my last sets, rep by rep, to fine-tune the counting. Tested on a simulated machine only.'},
   {v:'4.36',dt:'2026-12-30',d:'Vitruvian: no set goes missing from your log',det:'(1) The set you are doing is saved on your phone rep by rep. If the app closes, crashes or reloads before the end, the reps counted until then go into your log the next time you open it. (2) If the machine counted no reps, the app now asks how many you did instead of leaving the set out. The machine only counts a rep that reaches the top and the bottom from your calibration reps. (3) After every set you can correct the reps with − and +. Your PR is worked out again. (4) A set that runs past midnight is logged on the day it started. Tested on a simulated machine only.'},
@@ -6212,11 +6213,17 @@ let _pulledOk=false;          // v3.33: a pull has succeeded this session (gates
 // log_/extralog_ write (DB.set above) and by day rollover. v2.95.
 let _gymScanCache=null; // {stamp, days, sets}
 
+// v4.39: the cloud drops empty lists, so a workout added without sets comes back on another
+// device with no exercises list at all. Every reader expects one.
+function _logWhole(k,v){
+  if(v&&typeof v==='object'&&!Array.isArray(v)&&(k.startsWith('log_')||k.startsWith('extralog_'))&&!v.exercises)v.exercises=[];
+  return v;
+}
 const DB = {
   get:(k,d=null)=>{
     if(k.length===15&&k.startsWith('plan_'))return _getWeek(k,d); // v3.58: the week as it stands
-    if(S.guest){const v=_guestStore[k];return v!==undefined?v:d;}
-    try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}
+    if(S.guest){const v=_guestStore[k];return v!==undefined?_logWhole(k,v):d;}
+    try{const v=localStorage.getItem(k);return v?_logWhole(k,JSON.parse(v)):d;}catch{return d;}
   },
   set:(k,v)=>{
     // Any workout-log write invalidates the memoized gym-set scan (see _scanGymSets)
