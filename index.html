@@ -1946,10 +1946,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.37';
+const APP_VERSION='4.38';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.38',dt:'2027-01-01',d:'Vitruvian: it can build today for you, and you can add workouts that were not logged',det:'(1) Build today on the Vitruvian screen: the app looks at what you trained this week, leaves out muscles that are still recovering and picks Vitruvian exercises for the rest. After missed days it covers everything that is left in one workout. If all is trained or tired, it says a rest day makes more sense. You can choose another session, a shorter or longer one, or other exercises. It goes into the plan for today and your log. (2) Something missing: tell it the day and what you trained, for example chest on Tuesday. The week, the recovery map and the planner count it, without sets. You can remove it on the screen of that day.'},
   {v:'4.37',dt:'2026-12-31',d:'Vitruvian: reps shorter than your calibration count now, and weight changes are quicker',det:'(1) The machine only counts a rep that reaches both ends of your calibration reps. The app now also counts by itself, from how far the cables move: a lift of about three quarters of your usual rep counts, and never less than 60% of your calibration. The higher count is used and logged, and the set ends at that count. Shorter tries are not counted, and the card after the set tells you about them. (2) The spotter uses the same line, so a slightly short rep is not treated as a failed one. (3) Weight: quick buttons for 5 and 10 lb, tap the number to type it, and during a set − and + change the weight of your next set. Your limit still applies. (4) Settings and safety has Copy my last sets, rep by rep, to fine-tune the counting. Tested on a simulated machine only.'},
   {v:'4.36',dt:'2026-12-30',d:'Vitruvian: no set goes missing from your log',det:'(1) The set you are doing is saved on your phone rep by rep. If the app closes, crashes or reloads before the end, the reps counted until then go into your log the next time you open it. (2) If the machine counted no reps, the app now asks how many you did instead of leaving the set out. The machine only counts a rep that reaches the top and the bottom from your calibration reps. (3) After every set you can correct the reps with − and +. Your PR is worked out again. (4) A set that runs past midnight is logged on the day it started. Tested on a simulated machine only.'},
   {v:'4.35',dt:'2026-12-30',d:'Vitruvian: the spotter is always on, and its own exercise library is in the app',det:'(1) 344 exercises from the Vitruvian library are now in the app, on top of 63 it already had. Tap + Add exercise on the Vitruvian screen, then search by name, muscle or attachment. They only show up in your plan if you pick them. The source is a copy from January 2024, so anything newer is missing. (2) Moves without weight, and holds, are logged by hand: the machine stops a set that is not moving. (3) Your ankle strap is switched on. You can turn it off in Settings and safety. (4) Calibration: for calf raises, hip thrusts, glute bridges and shrugs the app now says to stop just short of the top, as Vitruvian advises, and it warns you when your range was short for that exercise. (5) The spotter is now always on. If you are stuck for 3 seconds, partway up or at the bottom with the weight on, it lets go and gives you a lighter weight to finish with. You choose how much it takes off: 5, 10, 20 or 30%. It helps up to 3 times. After that, or in Echo and on your very first set, it lets go completely and ends the set. It works over Bluetooth, so it cannot help if the connection is gone. (6) After a set you see how heavy the cables got in reps 1, 2 and 3, so you can check that the weight comes on gradually. The spotter no longer uses reps 1 and 2 to judge your speed. Tested on a simulated machine only.'},
@@ -6113,7 +6114,7 @@ function _gymLayoffDays(){
   const today=fd(new Date());if(_gymLayCache.date===today)return _gymLayCache.days;
   let days=null;
   for(let i=0;i<120&&days==null;i++){const ds=fd(addDays(new Date(),-i));
-    for(const k of['log_'+ds,'extralog_'+ds]){const lg=DB.get(k,null);if(lg&&(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x&&x.done))){days=i;break;}}}
+    for(const k of['log_'+ds,'extralog_'+ds]){const lg=DB.get(k,null);if(lg&&(lg.told||(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x&&x.done)))){days=i;break;}}}
   _gymLayCache={date:today,days};return days;
 }
 function _fitnessLine(){
@@ -6445,7 +6446,7 @@ function _loggedGym(fromStr,toStr){
   const out=[];
   for(let d=new Date(fromStr+'T12:00:00');fd(d)<toStr;d=addDays(d,1)){
     const ds=fd(d),lg=DB.get('log_'+ds,null);
-    if(_MUSC[lg?.type]&&lg.exercises?.some(e=>e.sets?.some(x=>x.done)))out.push({date:ds,type:lg.type});
+    if(_MUSC[lg?.type]&&(lg.told||lg.exercises?.some(e=>e.sets?.some(x=>x.done))))out.push({date:ds,type:lg.type});
   }
   return out;
 }
@@ -6678,7 +6679,7 @@ function _resolveWeek(plan){
   let followed=false;const extra=new Set();
   for(const d of days){
     const lg=DB.get('log_'+d.date,null);
-    const lt=lg&&_MUSC[lg.type]&&lg.exercises?.some(e=>e.sets?.some(x=>x.done))?lg.type:null;
+    const lt=lg&&_MUSC[lg.type]&&(lg.told||lg.exercises?.some(e=>e.sets?.some(x=>x.done)))?lg.type:null;
     if(!lt||lt===d.type||!(_isGymDay(d.type)||d.type==='REST'))continue;
     if(d.type==='REST')extra.add(d);
     d.type=lt;d.exercises=lg.exercises.map(e=>e.id);followed=true;
@@ -7780,8 +7781,9 @@ function _muscleLoad(){
   for(let i=0;i<=4;i++){
     const d=addDays(new Date(),-i),t=new Date(fd(d)+'T18:00:00').getTime();
     for(const key of [DB.lk(d),'extralog_'+fd(d)]){
-      const log=DB.get(key,null);if(!log||!log.exercises)continue;
-      for(const e of log.exercises){
+      const log=DB.get(key,null);if(!log)continue;
+      if(Array.isArray(log.told))for(const g of log.told)for(const m of VB_MU[g]||[])add(m,4,t); // v4.38: told, not logged
+      for(const e of log.exercises||[]){
         const n=(e.sets||[]).filter(x=>x.done).length;if(!n)continue;
         const mu=_exMuscles(e.id);if(!mu)continue;
         (mu.p||[]).forEach(m=>add(m,n,t));(mu.s||[]).forEach(m=>add(m,n*0.5,t));
@@ -9732,7 +9734,7 @@ function _vtToday(){
     return{ds:Vt.mob,key:'mob_'+Vt.mob,type:'MOBILITY',dp:null,ids:[...new Set((m?m.ex:[]).map(x=>(MOB_EX[x]||{}).vit).filter(x=>x&&EX[x]))]};
   }
   const ds=fd(new Date()),key=_vitruvianLogKeyFor(new Date()),dp=(DB.get(DB.pk(getMon(new Date())),null)||[]).find(d=>d.date===ds),extra=key.startsWith('extralog_');
-  const type=(extra?dp&&dp.extraGym&&dp.extraGym.type:dp&&dp.type)||'PUSH',ids=(extra?dp&&dp.extraGym&&dp.extraGym.exercises:dp&&dp.exercises)||[];
+  const type=(extra?dp&&dp.extraGym&&dp.extraGym.type:dp&&dp.type)||(Vt.bt&&Vt.bt.ds===ds&&Vt.bt.type)||'PUSH',ids=(extra?dp&&dp.extraGym&&dp.extraGym.exercises:dp&&dp.exercises)||[];
   return{ds,key,type,dp,ids:ids.filter(id=>EX[id])};
 }
 // v4.32: today's session in plan order, plus anything else already lifted today.
@@ -10334,13 +10336,171 @@ function vtRtLoad(k){if(Vt.run)return;const r=(DB.get('vit_routines',null)||{})[
 function vtRtDel(k){const m=DB.get('vit_routines',null)||{};if(!m[k]||!confirm('Delete the routine "'+m[k].n+'"?'))return;delete m[k];DB.set('vit_routines',m);debouncedSync();vtRoutines();}
 function vtReload(){if(Vt.run)return;const p=_vtPlanIds();if(!p.length){showToast('No Vitruvian exercises in today\'s plan','var(--amb)');return;}Vt.q=[...p];Vt.qPlan=p;Vt.i=0;_vtSaveQ();_vtDraw();}
 
+/* ── v4.38: BUILD A WORKOUT FOR TODAY (Hugo: "sometimes I miss a workout week ... I want it to build me a day there if it makes sense") ──
+   Looks at the exercises really done (not the session's name) plus workouts you tell it about
+   (log.told = muscle groups, no sets), leaves out what is still recovering, and picks Vitruvian
+   exercises only. After missed days it covers everything left this week in one session, because the
+   next planned day may be missed too. vtBuildUse writes it into today's plan, so logging, the week and
+   the coach treat it like any gym day. */
+const VB_N={chest:'chest',back:'back',legs:'legs',delts:'shoulders',biceps:'biceps',triceps:'triceps'},VB_G=Object.keys(VB_N);
+const VB_MU={chest:['chest'],back:['lats','middle back'],legs:['quadriceps','hamstrings','glutes'],delts:['shoulders'],biceps:['biceps'],triceps:['triceps']};
+const VB_OF={chest:'chest',vback:'back',hback:'back',hback_h:'back',shoulder:'delts',sdelt:'delts',rdelt:'delts',bi:'biceps',tri:'triceps',quad:'legs',ham:'legs',glute:'legs'};
+// Most useful first. [groups it counts for, exercises], main lifts (c) keep the one you did last, the rest take turns.
+const VB_SEQ=[
+  ['legs','vt_squat vl_front_rack_squat vl_suitcase_squat',1],['chest','v_bench v_floor_press vl_neutral_grip_floor_press_with_glute_bridge',1],['back','v_row vl_bent_over_row_wide_grip vl_gorilla_row',1],
+  ['legs','v_rdl v_deadlift vl_stiff_leg_deadlift',1],['delts','v_ohp vl_seated_shoulder_press vl_shoulder_press_neutral_grip',1],['biceps','v_curl vl_wide_grip_bicep_curl vl_outward_bicep_curl'],['triceps','v_tri_ext vl_skullcrusher_with_leg_lower'],
+  ['back','vl_lat_pullover vl_close_grip_pulldown v_1arm_row'],['chest','v_fly vl_single_arm_floor_press'],['legs','v_split_squat vl_goblet_reverse_lunge'],['delts','v_lat_raise vl_crossover_lateral_raise'],
+  ['biceps','v_hammer vl_hammer_curl_single_cable'],['back delts','v_rear_fly vl_rear_delt_row'],['legs','vl_lying_hamstring_curl v_hip_thrust'],['legs','v_calf vl_three_stance_calf_raise'],['*','v_chop vl_pallof_press vl_crunch']];
+const VB_LEN={4:'Short',6:'Normal',8:'Long'};
+const _vbList=l=>{const a=[...l];if(a.includes('biceps')&&a.includes('triceps'))a.splice(a.indexOf('biceps'),1),a[a.indexOf('triceps')]='arms';const n=a.map(x=>VB_N[x]||x);return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1];};
+const _vbCap=t=>t.charAt(0).toUpperCase()+t.slice(1),_vbDay=ds=>{const n=Math.round((new Date(fd(new Date())+'T12:00:00')-new Date(ds+'T12:00:00'))/864e5);return n===0?'today':n===1?'yesterday':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(ds+'T12:00:00').getDay()];};
+// Last time each muscle group got 2+ sets in the past 3 weeks: {chest:{d:days ago, ds}}
+function _vbLast(){
+  const out={};
+  for(let d=0;d<=21;d++){const ds=fd(addDays(new Date(),-d)),n={};
+    for(const k of['log_'+ds,'extralog_'+ds]){const lg=DB.get(k,null);if(!lg)continue;
+      for(const e of lg.exercises||[]){const g=VB_OF[(EX[e.id]||{}).g];if(g)n[g]=(n[g]||0)+(e.sets||[]).filter(x=>x&&x.done).length;}
+      if(Array.isArray(lg.told))for(const g of lg.told)n[g]=9;}
+    for(const g in n)if(n[g]>=2&&!out[g])out[g]={d,ds};}
+  return out;
+}
+// What to train today. pick = a session type you chose yourself.
+function _vbPlan(pick){
+  const last=_vbLast(),ago=g=>last[g]?last[g].d:99,load=_muscleLoad(),sore=VB_G.filter(g=>VB_MU[g].some(m=>(load[m]||0)>=5)),today=fd(new Date()),mon=getMon(new Date());
+  const wk=(new Date(today+'T12:00:00')-new Date(fd(mon)+'T12:00:00'))/864e5,inWk=g=>ago(g)<=Math.round(wk),plan=DB.get(DB.pk(mon),null)||[];
+  const missed=plan.filter(d=>d.date<today&&d.type==='SKIPPED').length,more=plan.filter(d=>d.date>today&&_isGym(d.type)).length;
+  const why=[],did=VB_G.filter(inWk),old=VB_G.filter(g=>!inWk(g));
+  why.push(did.length?`This week so far: ${[...new Set(did.map(g=>last[g].ds))].sort().map(ds=>`${_vbList(did.filter(g=>last[g].ds===ds))} (${_vbDay(ds)})`).join(', ')}.`:'No lifting in your log this week.');
+  if(pick){
+    const g=_MUSC[pick],s=g.filter(x=>sore.includes(x));
+    if(s.length)why.push(`Your ${_vbList(s)} ${s.length>1||s[0]==='legs'||s[0]==='delts'||s[0]==='biceps'||s[0]==='triceps'?'are':'is'} still recovering, so go easy there.`);
+    return{type:pick,groups:g,why,rest:false};
+  }
+  const ok=g=>!sore.includes(g)&&ago(g)>=2;
+  let want=old.filter(ok),rest=false;
+  if(!want.length)want=VB_G.filter(ok);
+  if(!want.length||(want.length<=2&&!want.some(g=>['chest','back','legs'].includes(g)))){rest=true;want=[...VB_G].sort((a,b)=>ago(b)-ago(a)).slice(0,3);}
+  const fit=l=>{const up=l.filter(g=>g!=='legs');if(l.includes('legs'))return up.length?'FULL_BODY':'LEGS';
+    return['PUSH','PULL','UPPER_PUMP','SHOULDERS_ARMS'].map(t=>[t,_MUSC[t].filter(g=>!l.includes(g)).length+l.filter(g=>!_MUSC[t].includes(g)).length]).sort((a,b)=>a[1]-b[1])[0][0];};
+  let type,groups;
+  if(rest||missed||!more){type=fit(want);groups=want;}
+  else{ // the week is on track: one session, most overdue first, the other days do the rest
+    const sc=t=>_MUSC[t].reduce((a,g)=>a+(want.includes(g)?Math.min(ago(g),14)*(['chest','back','legs'].includes(g)?2:1):-6),0);
+    type=(more===1?['UPPER_PUMP','LEGS','PUSH','PULL']:['PUSH','PULL','LEGS']).sort((a,b)=>sc(b)-sc(a))[0];groups=_MUSC[type].filter(ok);
+  }
+  if(rest)why.push('Everything was trained in the last day or so or is still recovering. I would rest today. If you want to lift anyway, this is the lightest load on you.');
+  else{
+    const left=old.filter(g=>sore.includes(g));
+    if(!old.length)why.push('All of that has had time to recover.');
+    if(did.length&&type==='FULL_BODY'&&groups.length<6)why.push(`Not trained yet: ${_vbList(groups)}.`);
+    if(missed)why.push(`You missed ${missed===1?'a day':missed+' days'}, so this covers ${did.length?'what is left':'everything'} in one workout.`);
+    else if(more)why.push(`You have ${more} more gym ${more===1?'day':'days'} planned this week, so today is ${_vbList(groups)}.`);
+    if(left.length)why.push(`${_vbCap(_vbList(left))} left out: still recovering${left.includes('legs')?' from your rides or last sets':''}.`);
+  }
+  return{type,groups,why,rest};
+}
+function _vbPick(groups,n,shift){
+  const out=[],used={},H=_homeEquip(),kit=id=>(EX_EQUIP[id]||[]).every(e=>H.has(e)); // a bench only if you have one
+  for(let d=1;d<=42;d++){const ds=fd(addDays(new Date(),-d));for(const k of['log_'+ds,'extralog_'+ds])for(const e of(DB.get(k,null)||{}).exercises||[])if(!used[e.id]&&(e.sets||[]).some(x=>x&&x.done))used[e.id]=d;}
+  for(const[g,l,main]of VB_SEQ){
+    if(out.length>=n)break;
+    if(g!=='*'&&!g.split(' ').some(x=>groups.includes(x)))continue;
+    const c=l.split(' ').filter(id=>EX[id]&&_vtCan(id)&&kit(id)&&!out.includes(id));if(!c.length)continue;
+    let i=0;
+    if(main)c.forEach((id,j)=>{if(used[id]&&(!used[c[i]]||used[id]<used[c[i]]))i=j;});
+    else c.forEach((id,j)=>{if((used[id]||99)>(used[c[i]]||99))i=j;});
+    out.push(c[(i+shift)%c.length]);
+  }
+  return _orderByTier(out);
+}
+const _vbStarted=()=>{const lg=DB.get(_vtToday().key,null);return!!(lg&&(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done)));};
+function vtBuild(){
+  if(Vt.run||Vt.mob)return;
+  if(_vbStarted()){showToast("You already started today's workout. Use + Add exercise for more",'var(--amb)');return;}
+  Vt.bd={pick:'',n:6,shift:0,tell:false,ds:'',g:[]};_vbDraw();
+}
+function vbSet(k,v){const b=Vt.bd;if(!b)return;b[k]=v;if(k!=='shift')b.shift=0;_vbDraw();}
+function _vbDraw(){
+  const b=Vt.bd,old=document.getElementById('vtx-bd'),y=old?old.scrollTop:0;if(!b)return;
+  const p=b.p=_vbPlan(b.pick),ids=b.ids=_vbPick(p.groups,b.n,b.shift),wl=t=>typeof WI[t].l==='function'?WI[t].l():WI[t].l;
+  const min=ids.reduce((a,id)=>{const s=_vtPlanFor(id);return a+(parseInt(s.sets)||3)*(EX[id].uni?2:1)*55+(parseInt(s.sets)||3)*_restSecs(id);},0)/60;
+  const t=_vtToday(),td=DB.get(DB.pk(getMon(new Date())),null)?.find(d=>d.date===t.ds),cur=t.key.startsWith('extralog_')?td&&td.extraGym:td;
+  const days=[...Array(7)].map((_,i)=>fd(addDays(new Date(),-i)));
+  vtSheet(`<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:16px">Build today's workout</b><button class="vtx-b" onclick="document.getElementById('vtx-sheet').remove()">Cancel</button></div>
+<div id="vtx-bd" style="overflow:auto;-webkit-overflow-scrolling:touch">
+<div style="font-size:18px;font-weight:800">${p.rest&&!b.pick?'A rest day makes more sense':p.type==='FULL_BODY'&&p.groups.length<6?_vbCap(_vbList(p.groups)):_esc(wl(p.type))}</div>
+<div class="vtx-s" style="margin:4px 0 10px">${_esc(p.why.join(' '))}</div>
+${b.tell?`<div class="vtx-c" style="padding:12px"><b style="font-size:13px">A workout that isn't in the log</b><div class="vtx-s" style="margin-top:6px">When?</div><div class="vtx-w">${days.map(d=>_vtBtn(b.ds===d,`vbSet('ds','${d}')`,_vbCap(_vbDay(d)))).join('')}</div><div class="vtx-s">What did you train?</div><div class="vtx-w">${[['chest','Chest'],['back','Back'],['legs','Legs'],['delts','Shoulders'],['arms','Arms']].map(([k,l])=>_vtBtn(b.g.includes(k),`vbGroup('${k}')`,l)).join('')}</div><div class="vtx-w">${_vtBtn(1,'vbTell()','Save')}${_vtBtn(0,"vbSet('tell',false)",'Cancel')}</div></div>`
+  :`<button class="vtx-b" style="width:100%;margin-bottom:12px" onclick="vbOpenTell()">Something missing? Add a workout I already did</button>`}
+<div class="vtx-s">Train</div><div class="vtx-w">${_vtBtn(!b.pick,"vbSet('pick','')",'Suggested')}${['FULL_BODY','UPPER_PUMP','PUSH','PULL','LEGS','SHOULDERS_ARMS'].map(x=>_vtBtn(b.pick===x,`vbSet('pick','${x}')`,_esc(wl(x)))).join('')}</div>
+<div class="vtx-s" style="margin-top:8px">How long</div><div class="vtx-w">${Object.keys(VB_LEN).map(k=>_vtBtn(b.n===+k,`vbSet('n',${k})`,`${VB_LEN[k]} (${k})`)).join('')}</div>
+<div style="display:flex;align-items:center;margin:10px 0 6px"><span class="vtx-s" style="flex:1">${ids.length} exercises, about ${Math.round(min/5)*5} min</span>${_vtBtn(0,`vbSet('shift',${b.shift+1})`,'Other exercises')}</div>
+${ids.map(id=>{const s=_vtPlanFor(id);return`<div class="vtx-row"><span style="flex:1;min-width:0"><b>${_esc(EX[id].n)}</b><br><span class="vtx-s">${_esc(EX[id].m||'')}</span></span><span class="vtx-s" style="white-space:nowrap">${parseInt(s.sets)||3} × ${s.hi>s.reps?s.reps+'-'+s.hi:s.reps}</span></div>`;}).join('')}
+</div>
+<div style="flex:none;padding-top:10px">${cur&&_isGym(cur.type)?`<div class="vtx-s" style="margin-bottom:6px">This replaces today's planned ${_esc(wl(cur.type))}.</div>`:''}<button class="btn btn-p" onclick="vtBuildUse()">Use this workout</button></div>`);
+  document.getElementById('vtx-bd').scrollTop=y;
+}
+function vbOpenTell(){
+  const b=Vt.bd;b.tell=true;b.g=[];
+  // a session that came in without exercises is the likely one
+  b.ds=[1,2,3,4,5,6].map(i=>fd(addDays(new Date(),-i))).find(d=>['log_','extralog_'].some(k=>{const l=DB.get(k+d,null);return l&&l.vitruvian&&!l.told&&!(l.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done));}))||fd(addDays(new Date(),-1));
+  _vbDraw();
+}
+function vbGroup(g){const b=Vt.bd;b.g=b.g.includes(g)?b.g.filter(x=>x!==g):[...b.g,g];_vbDraw();}
+function vbTell(){
+  const b=Vt.bd;if(!b.g.length){showToast('Pick what you trained','var(--amb)');return;}
+  const g=b.g.flatMap(x=>x==='arms'?['biceps','triceps']:[x]),ds=b.ds,key=_vitruvianLogKeyFor(new Date(ds+'T12:00:00')),lg=DB.get(key,null);
+  if(lg&&(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done))){showToast('That day already has sets in your log. Add the rest there','var(--amb)');return;}
+  const has=x=>g.includes(x),type=has('legs')?(g.length>1?'FULL_BODY':'LEGS'):has('chest')&&has('back')?'UPPER_PUMP':has('chest')?'PUSH':has('back')?'PULL':'SHOULDERS_ARMS';
+  DB.set(key,Object.assign({},lg||{date:ds},{type,exercises:[],completed:true,told:g,toldWas:lg?{type:lg.type||'',completed:!!lg.completed}:null}));
+  debouncedSync();b.tell=false;b.pick='';b.shift=0;_vbDraw();_vtDraw();
+  showToast(`Noted: ${_vbList(g)}, ${_vbDay(ds)}`,'var(--grn)');
+}
+// On the day's screen, with a way back.
+function _vbToldCard(ds){
+  const k=['log_','extralog_'].find(x=>Array.isArray((DB.get(x+ds,null)||{}).told));if(!k)return'';
+  return`<div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.3);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:13px"><b>You trained ${_esc(_vbList(DB.get(k+ds,null).told))}</b><div style="font-size:11px;color:var(--t2)">Added by you, without sets. The planner counts it.</div></div><button class="vtx-b" onclick="vbUntell('${k+ds}')">Remove</button></div>`;
+}
+function vbUntell(key){
+  const lg=DB.get(key,null);if(!lg||!lg.told)return;
+  const w=lg.toldWas,sets=(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done));
+  if(!w&&!sets)DB.set(key,null);
+  else{delete lg.told;delete lg.toldWas;if(!sets&&w){lg.type=w.type||lg.type;lg.completed=w.completed;}DB.set(key,lg);}
+  debouncedSync();render();showToast('Removed');
+}
+function vtBuildUse(){
+  const b=Vt.bd;if(!b||Vt.run||!b.ids||!b.ids.length)return;
+  if(_vbStarted()){showToast("You already started today's workout",'var(--amb)');return;}
+  const t=_vtToday(),pk=DB.pk(getMon(new Date())),plan=DB.get(pk,null),d=plan&&plan.find(x=>x.date===t.ds),type=b.p.type,ids=b.ids,msg=[];
+  const why='Built for you on the Vitruvian screen.';
+  if(d){
+    if(t.key.startsWith('extralog_'))d.extraGym={type,exercises:ids};
+    else{
+      const was=d.type;_setGymPart(d,{type,exercises:ids,chosen:true,why});
+      DB.set('home_day_'+t.ds,true);
+      // Not the same session again later this week: that day takes the one replaced today, or rests.
+      if(was!==type)for(const x of plan.filter(x=>x.date>t.ds&&x.type===type&&!x.locked&&!x.chosen)){
+        if(_isGym(was)&&!plan.some(y=>y!==x&&y.date>t.ds&&y.type===was))_setGymPart(x,{type:was,exercises:_genForDay(was,x.date),chosen:true});else _setGymPart(x,{type:'REST'});
+        msg.push(`${_vbDayName(x.date)} is now ${x.type==='REST'?'a rest day':typeof WI[x.type].l==='function'?WI[x.type].l():WI[x.type].l}`);
+      }
+    }
+    DB.set(pk,plan);
+  }else Vt.bt={ds:t.ds,type};
+  const lg=DB.get(t.key,null);
+  if(lg)DB.set(t.key,Object.assign(lg,{type,completed:false,exercises:_freshLog(t.ds,type,ids,S.energy).exercises}));
+  debouncedSync();document.getElementById('vtx-sheet')?.remove();Vt.bd=null;
+  Vt.q=[...ids];Vt.qPlan=_vtPlanIds();Vt.qDay=fd(new Date());Vt.i=0;Vt.last=null;Vt.note='';_vtSaveQ();_vtDraw();window.scrollTo(0,0);
+  showToast((d?"Ready. It's in today's plan too":'Ready')+(msg.length?'. '+msg.join(', '):''),'var(--grn)');
+}
+const _vbDayName=ds=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(ds+'T12:00:00').getDay()];
+
 function _vitEntry(){
   if(!_homeEquip().has('vitruvian'))return'';
   return`<div id="vtx-entry">${_vitEntryHtml()}</div>`;
 }
 function _vitEntryHtml(){
   const bad=Vt.pendingStop||Vt.heavy,on=Vt.link&&!Vt.link.sim,t=_vtToday(),n=t.ids.filter(_vtCan).length,c=bad?'220,38,38':'124,58,237';
-  const sub=bad?'The last stop is not confirmed. Open this now.':(n?`${n} of today's ${t.ids.length} exercises, one after the other`:'Guided sets, your weights, reps counted and logged')+(on?' · <b style="color:var(--grn)">connected</b>':'');
+  const sub=bad?'The last stop is not confirmed. Open this now.':(n?`${n} of today's ${t.ids.length} exercises, one after the other`:'No plan today? It can build you a workout')+(on?' · <b style="color:var(--grn)">connected</b>':'');
   return`<button onclick="_vtOpen()" style="width:100%;display:flex;align-items:center;gap:10px;background:rgba(${c},.1);border:1px solid rgba(${c},.4);border-radius:12px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--txt);text-align:left;-webkit-appearance:none">
   <span style="font-size:20px">🏋️</span><span style="flex:1;min-width:0"><b style="font-size:13px">${bad?'Check your Vitruvian':n?"Do today's workout on my Vitruvian":'Lift with my Vitruvian'}</b><br><span style="font-size:11px;color:var(--t2)">${sub}</span></span><span style="color:var(--t2)">›</span></button>`;
 }
@@ -10394,8 +10554,8 @@ ${Vt.err?`<div class="vtx-s" style="color:var(--red)">${_esc(Vt.err)}</div>`:''}
   }
   const setOpen=!!(document.getElementById('vtx-set')||{}).open,other=_vtOther(),lgT=DB.get(_vtToday().key,null),any=Vt.saved||(lgT&&!lgT.completed&&(lgT.exercises||[]).some(e=>(e.sets||[]).some(x=>x.done)));
   el.innerHTML=conn+main+`<div class="vtx-c"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">${Vt.mob?"Today's mobility routine":"Today's list"}</b>${Vt.mob?'':_vtBtn(0,'vtRoutines()','My routines')}${_vtBtn(Vt.edit,'Vt.edit=!Vt.edit;_vtDraw()',Vt.edit?'Done':'Edit')}</div>
-${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}${_vtHelp(s)==='drop'?' · '+VT_HELP.drop:''}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>'}
-<div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${_vtBtn(0,'vtReload()',"Use today's plan")}</div></div>
+${Vt.q.map((x,i)=>{const q=_vtProg(x),s=_vtSet(x);return`<div class="vtx-row"${i===Vt.i?' style="border-color:var(--acc)"':''}><button onclick="vtPick(${i})" style="flex:1;min-width:0;background:none;border:0;color:var(--txt);text-align:left;padding:0;font-size:14px;cursor:pointer"><b>${_esc(EX[x].n)}</b><br><span class="vtx-s">${s.sets} × ${s.amrap?'max':s.reps} · ${s.mode==='echo'?'Echo '+VT_ECHO[s.echo].n:_vtW(s.kg)+' per cable'}${s.mode==='old'||s.mode==='echo'?'':' · '+VT_MODES[s.mode].n}${_vtHelp(s)==='drop'?' · '+VT_HELP.drop:''}</span></button>${Vt.edit?`${_vtBtn(0,`vtMove(${i},-1)`,'↑')}${_vtBtn(0,`vtMove(${i},1)`,'↓')}${_vtBtn(0,`vtDrop(${i})`,'✕')}`:`<span class="vtx-s">${q.done>=q.total?'✅':`${q.done}/${q.total}`}</span>`}</div>`;}).join('')||(Vt.mob?'<div class="vtx-s" style="padding:4px 0 8px">Nothing here yet. Add the exercises you want to do.</div>':`<div class="vtx-s" style="padding:4px 0 10px">Nothing planned for today. I can build you a workout from what you have and haven't trained lately.</div><button class="btn btn-p" onclick="vtBuild()">Build today's workout</button>`)}
+<div class="vtx-w" style="margin-top:8px">${_vtBtn(0,'vtAdd()','+ Add exercise')}${Vt.mob?'':(Vt.q.length&&!_vbStarted()?_vtBtn(0,'vtBuild()','Build a workout'):'')}${_vtPlanIds().length?_vtBtn(0,'vtReload()',"Use today's plan"):''}</div></div>
 ${other.length?`<div class="vtx-c"><b>Not on the Vitruvian</b><div class="vtx-s" style="margin-bottom:8px">Also in today's plan. Log them by hand, or swap for one the machine can do.</div>${other.map(o=>`<div class="vtx-row"><span style="flex:1;min-width:0"><b>${_esc(EX[o.id].n)}</b><br><span class="vtx-s">${o.done>=o.total?'✅ Done':`${o.done}/${o.total} sets`}</span></span>${_vtBtn(0,`vtLog('${o.id}')`,'Log')}${o.done?'':_vtBtn(0,`vtSwap('${o.id}')`,'Swap')}</div>`).join('')}</div>`:''}
 ${Vt.mob?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtBack()">Back to my routine</button>`:any?`<button class="btn btn-s" style="margin-bottom:12px" onclick="vtFinish()">✓ Finish workout</button>`:''}
 <details class="vtx-c" id="vtx-set"${setOpen?' open':''}><summary style="cursor:pointer;font-weight:700">Settings and safety</summary>
@@ -12150,8 +12310,8 @@ function eBtn(k,emoji,lbl){
 // Deliberately states what it could NOT capture: Apple Health has no field for
 // sets/reps/weight, so silence there would read as "the app lost my lifts".
 function rVitruvianCard(ds){
-  const v=vitruvianSessionOnDate(ds);
-  if(!v)return '';
+  const v=vitruvianSessionOnDate(ds),told=_vbToldCard(ds);
+  if(!v||told)return told;
   const bits=[];
   if(v.dur!=null)bits.push(Math.round(v.dur)+' min');
   if(v.cal!=null)bits.push(Math.round(v.cal)+' kcal');
@@ -15009,7 +15169,7 @@ function _gymLayoffBeforeToday(){
   const today=fd(new Date());if(_gymLayPreCache.date===today)return _gymLayPreCache.days;
   let days=null;
   for(let i=1;i<=120&&days==null;i++){const ds=fd(addDays(new Date(),-i));
-    for(const k of['log_'+ds,'extralog_'+ds]){const lg=DB.get(k,null);if(lg&&(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x&&x.done))){days=i;break;}}}
+    for(const k of['log_'+ds,'extralog_'+ds]){const lg=DB.get(k,null);if(lg&&(lg.told||(lg.exercises||[]).some(e=>(e.sets||[]).some(x=>x&&x.done)))){days=i;break;}}}
   _gymLayPreCache={date:today,days};return days;
 }
 function _returnFactor(){
