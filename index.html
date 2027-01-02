@@ -1952,10 +1952,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.40';
+const APP_VERSION='4.41';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.41',dt:'2027-01-01',d:'Vitruvian video guides: real muscle shapes and a more lifelike figure',det:'All six videos under How to do it are remade. The red areas now follow real muscles, taken from a 3D model of human anatomy, with their fibres and the lines between them, and the body itself shows those muscles too. Muscles that help are orange. The figure also has real skin, hair, shorts and training shoes. The movements are the same, with a slightly wider grip on the Romanian deadlift. The credit for the anatomy model is in Settings, About the app.'},
   {v:'4.40',dt:'2027-01-01',d:'Vitruvian: short video guides for six exercises',det:'Open How to do it on the Vitruvian screen and a short looping video shows one rep on the platform, with the bar, the cables and where to stand. Red shows the muscles doing the work. Tap the video to pause it. The first six are squat, Romanian deadlift, bent-over row, overhead press, bicep curl and overhead triceps extension. They are our own 3D videos, not copies of the ones in the Vitruvian app. How to do it now also stays open when you change the weight or move to the next exercise.'},
   {v:'4.39',dt:'2027-01-01',d:'Workouts you add by hand open properly on your other devices',det:'A past workout added without sets (Vitruvian screen, Build today, Add a workout I already did) reached your other devices without its exercise list, because the cloud does not keep empty lists. Opening the log for that day then failed there, and the week could fail to load if a different session had been planned. Both work now, also for entries already added.'},
   {v:'4.38',dt:'2027-01-01',d:'Vitruvian: it can build today for you, and you can add workouts that were not logged',det:'(1) Build today on the Vitruvian screen: the app looks at what you trained this week, leaves out muscles that are still recovering and picks Vitruvian exercises for the rest. After missed days it covers everything that is left in one workout. If all is trained or tired, it says a rest day makes more sense. You can choose another session, a shorter or longer one, or other exercises. It goes into the plan for today and your log. (2) Something missing: tell it the day and what you trained, for example chest on Tuesday. The week, the recovery map and the planner count it, without sets. You can remove it on the screen of that day.'},
@@ -10529,7 +10530,7 @@ const _vtHowOn=()=>localStorage.getItem('vit_how')==='1';
 function _vtHowHtml(id,cue){
   const clip=VT_CLIP.has(id),on=_vtHowOn(),src='assets/demo/vit/'+id;if(!cue&&!clip)return'';
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4" poster="${src}.jpg" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red shows the muscles doing the work</div>`:''}${_esc(cue)}</details>`;
+  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4?v=2" poster="${src}.jpg?v=2" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red: the muscles doing the work${id==='v_tri_ext'?'':'. Orange: the ones helping'}</div>`:''}${_esc(cue)}</details>`;
 }
 function _vtHow(open){if(open===_vtHowOn())return;localStorage.setItem('vit_how',open?'1':'0');_vtDraw();}
 function _vtDraw(){
@@ -17809,6 +17810,7 @@ ${rFriendsSection()}
 <div style="background:var(--s1);border:1px solid var(--bord);border-radius:14px;padding:13px 15px;margin-bottom:10px">
   <div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px">A quick tour of what Training Brain does and how to use it.</div>
   <button onclick="openWelcomeSheet('manual')" style="background:var(--s2);border:1px solid var(--bord);border-radius:10px;color:var(--al);font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer">🧠 View intro again</button>
+  <div style="font-size:11px;color:var(--t2);line-height:1.5;margin-top:10px">Muscle shapes in the Vitruvian videos: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener" style="color:var(--al)">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:var(--al)">CC Attribution 4.0 International</a>, fitted to our own figure. The figure, its clothes and hair are MakeHuman (CC0).</div>
 </div>
 
 <div class="sec-hdr" style="display:flex;justify-content:space-between;align-items:center;margin-top:24px">
