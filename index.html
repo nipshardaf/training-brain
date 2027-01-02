@@ -973,7 +973,11 @@ const EX_DEMO={
    Made with vit_hq.py (see CLAUDE.md, v4.41 to v4.43). */
 const VT_CLIP=new Set(['vt_squat','v_rdl','v_row','v_ohp','v_curl','v_tri_ext',
   'v_floor_press','v_split_squat','v_fly','v_lat_raise','v_rear_fly','v_hammer','vl_lat_pullover',
-  'v_deadlift','v_hip_thrust','v_calf','v_1arm_row','v_chop','v_bench']);
+  'v_deadlift','v_hip_thrust','v_calf','v_1arm_row','v_chop','v_bench',
+  // the library exercises "Build today's workout" can pick
+  ...('front_rack_squat suitcase_squat neutral_grip_floor_press_with_glute_bridge bent_over_row_wide_grip gorilla_row stiff_leg_deadlift seated_shoulder_press shoulder_press_neutral_grip '+
+  'wide_grip_bicep_curl outward_bicep_curl skullcrusher_with_leg_lower close_grip_pulldown single_arm_floor_press goblet_reverse_lunge crossover_lateral_raise hammer_curl_single_cable '+
+  'rear_delt_row lying_hamstring_curl three_stance_calf_raise pallof_press crunch').split(' ').map(x=>'vl_'+x)]);
 
 /* ── COACHING CUES ── */
 const EX_CUES={
@@ -1688,6 +1692,24 @@ for(const[id,[k]]of Object.entries(VL_SAME))if(EX[id])EX[id].k=[EX[id].k,k].filt
 // Snapshot original English cues so the language can switch both ways
 const EX_CUES_EN={};
 EX_CUES.vl_lat_pullover='Lie on the floor with the platform behind your head, bar in both hands. '+EX_CUES.vl_lat_pullover;
+// set-up as the video guide shows it
+for(const[k,t]of Object.entries({
+  neutral_grip_floor_press_with_glute_bridge:'Platform under your upper back, a mat as high as it under your head, feet on the floor. Hold the hips up the whole set.',
+  gorilla_row:'Feet a little wider than the hips. Row one side, lower it, then the other.',
+  seated_shoulder_press:'Sit on the platform between the cables, heels on the floor in front of you.',
+  outward_bicep_curl:'Palms up, forearms turned out to the sides.',
+  skullcrusher_with_leg_lower:'Platform under your upper back, mats as high as it under head and hips. Lower the legs as the elbows bend, lift them as the arms straighten. Keep the lower back down.',
+  close_grip_pulldown:'Lie on the floor with the platform behind your head. Pull the bar over your face down to the chest.',
+  single_arm_floor_press:'Platform under your upper back, mats as high as it under head and hips. One cable, other arm relaxed.',
+  goblet_reverse_lunge:'Both cables on the rope. Step back off the platform onto the floor, back knee down, then push through the front foot.',
+  crossover_lateral_raise:'Stand with your feet a little behind the cables.',
+  hammer_curl_single_cable:'Stand on the long side of the platform with one cable in front of you and both handles clipped to it, palms facing each other.',
+  rear_delt_row:'Bend over with a flat back, wide grip, bar to the chest.',
+  lying_hamstring_curl:'Lie face down on a mat with the platform behind your feet, a strap on each ankle.',
+  three_stance_calf_raise:'Toes out, then straight, then in.',
+  pallof_press:'Stand just behind the cable line, one cable, both hands on the handle at the chest. Press straight out and do not let it turn you.',
+  crunch:'Lie on the floor with the platform behind your head, a handle in each hand near the shoulders. Curl the upper back up, lower back stays down.'
+}))EX_CUES['vl_'+k]=t+' '+EX_CUES['vl_'+k];
 Object.keys(EX_CUES).forEach(id=>{EX_CUES_EN[id]=EX_CUES[id];});
 
 /* ── HARDCODED COACH TIPS (no API needed) ── */
@@ -1955,10 +1977,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.43';
+const APP_VERSION='4.44';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.44',dt:'2027-01-02',d:'21 more Vitruvian video guides',det:'Every exercise that Build today\'s workout can pick on the Vitruvian now has a video under How to do it, 40 in all. New are the front rack and suitcase squat, goblet reverse lunge, stiff leg deadlift, lying hamstring curl, three stance calf raise, four rows and pulls, two floor presses, two shoulder presses, crossover lateral raise, three curls, skullcrusher with leg lower, Pallof press and crunch. The written tips now say where the platform, mats and cables go, the way the video shows it. These set-ups are our choice, not Vitruvian\'s instructions.'},
   {v:'4.43',dt:'2027-01-01',d:'Six more Vitruvian video guides',det:'Deadlift, hip thrust, calf raise, one-arm row, woodchop and bench press now have a video under How to do it, so all 18 main Vitruvian exercises are covered, plus the lat pullover. The written tips for the hip thrust, one-arm row and woodchop now match the videos. The floor fly and overhead press videos are redone, because a cable touched the forearm in them: for the fly, lie so that your arms are a little closer to your head than the cables are.'},
   {v:'4.42',dt:'2027-01-01',d:'Seven more Vitruvian video guides',det:'Floor press, split squat, floor fly, lateral raise, rear delt fly, hammer curl and lat pullover now have a video under How to do it. These are the exercises the app picks for you most often with your home gear, after the six that already had one. They also show the set-up: where the platform goes when you lie down, where your feet go in the split squat, and how the cables cross for the rear delt fly. The written tips for the floor press, fly, split squat and pullover now match. The remaining exercises come later.'},
   {v:'4.41',dt:'2027-01-01',d:'Vitruvian video guides: real muscle shapes and a more lifelike figure',det:'All six videos under How to do it are remade. The red areas now follow real muscles, taken from a 3D model of human anatomy, with their fibres and the lines between them, and the body itself shows those muscles too. Muscles that help are orange. The figure also has real skin, hair, shorts and training shoes. The movements are the same, with a slightly wider grip on the Romanian deadlift. The credit for the anatomy model is in Settings, About the app.'},
@@ -10535,7 +10558,7 @@ const _vtHowOn=()=>localStorage.getItem('vit_how')==='1';
 function _vtHowHtml(id,cue){
   const clip=VT_CLIP.has(id),on=_vtHowOn(),src='assets/demo/vit/'+id;if(!cue&&!clip)return'';
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4?v=3" poster="${src}.jpg?v=3" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red: the muscles doing the work${id==='v_tri_ext'||id==='v_calf'?'':'. Orange: the ones helping'}</div>`:''}${_esc(cue)}</details>`;
+  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4?v=3" poster="${src}.jpg?v=3" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red: the muscles doing the work${/^v_tri_ext$|calf/.test(id)?'':'. Orange: the ones helping'}</div>`:''}${_esc(cue)}</details>`;
 }
 function _vtHow(open){if(open===_vtHowOn())return;localStorage.setItem('vit_how',open?'1':'0');_vtDraw();}
 function _vtDraw(){
