@@ -970,9 +970,10 @@ const EX_DEMO={
 
 /* ── OWN VITRUVIAN GUIDES ── our own 3D loops (never Vitruvian's material), 720×720, silent, with a
    .jpg of the first frame beside each. Shown under "How to do it" on the Vitruvian screen.
-   Made with vit_hq.py (see CLAUDE.md, v4.41 and v4.42). */
+   Made with vit_hq.py (see CLAUDE.md, v4.41 to v4.43). */
 const VT_CLIP=new Set(['vt_squat','v_rdl','v_row','v_ohp','v_curl','v_tri_ext',
-  'v_floor_press','v_split_squat','v_fly','v_lat_raise','v_rear_fly','v_hammer','vl_lat_pullover']);
+  'v_floor_press','v_split_squat','v_fly','v_lat_raise','v_rear_fly','v_hammer','vl_lat_pullover',
+  'v_deadlift','v_hip_thrust','v_calf','v_1arm_row','v_chop','v_bench']);
 
 /* ── COACHING CUES ── */
 const EX_CUES={
@@ -1106,9 +1107,9 @@ const EX_CUES={
   vt_squat:'Bar on the shoulders or handles at the shoulders, feet on the platform. Sit down between the hips, chest up, drive up through mid-foot.',
   v_deadlift:'Bar close to the shins, flat back, push the floor away and stand tall. The Vitruvian keeps tension at the bottom, so control the descent.',
   v_rdl:'Soft knees, push the hips back with a flat back until you feel the hamstrings, then squeeze the glutes to stand.',
-  v_hip_thrust:'Upper back on a bench or the floor, bar across the hips, drive the hips up and squeeze the glutes, ribs down.',
+  v_hip_thrust:'Lie with the platform under your hips, something just as high under your upper back and feet, a padded bar across the hips. Drive the hips up and squeeze the glutes, ribs down.',
   v_split_squat:'Front foot on the platform, back foot on its toes on the floor behind it, handles at your sides. Drop the back knee straight down, drive through the front heel.',
-  v_calf:'Bar on the shoulders or handles at your sides, rise onto your toes, pause, lower slowly.',
+  v_calf:'Handles at your sides or bar on the shoulders. Rise onto your toes, pause, lower slowly.',
   v_floor_press:'Lie with the platform under your upper back, something just as high under your head and hips, feet on the floor. Press the bar up over the chest and lower it until the elbows touch the platform.',
   v_bench:'Bench over the platform, press the bar from the chest, elbows at about 45 degrees.',
   v_fly:'Lie with the platform under your upper back, something just as high under your head and hips. A handle in each hand, open the arms wide with soft elbows, then hug them back together over the chest.',
@@ -1116,11 +1117,11 @@ const EX_CUES={
   v_lat_raise:'Handles at your sides, lift out to shoulder height leading with the elbows, lower slowly.',
   v_rear_fly:'Hinge forward with a flat back, handles crossed under you, open the arms out wide by squeezing the shoulder blades.',
   v_row:'Hinge to about 45 degrees with a flat back, pull the bar to the lower ribs, squeeze, lower under control.',
-  v_1arm_row:'One hand on your knee or a bench, pull the handle to the hip, elbow close, without twisting.',
+  v_1arm_row:'Hinge forward with a flat back, one hand on your thigh just above the knee or on a bench. Pull the handle to the hip, elbow close, without twisting.',
   v_curl:'Elbows pinned to your sides, curl up and lower slowly; try the eccentric mode for a harder way down.',
   v_hammer:'Palms facing each other, curl up without swinging, lower slowly.',
   v_tri_ext:'Stand on the platform with the bar behind your head, elbows pointing forward and close to your ears. Straighten the arms overhead, then lower slowly. The rope or handles work too.',
-  v_chop:'Side-on to the platform, handle low on the far side, rotate and lift it diagonally across your body to above the opposite shoulder, arms long.',
+  v_chop:'Stand on the platform, a little behind the cable, both hands on the handle low on one side. Turn and lift it diagonally across your body to above the opposite shoulder, arms long.',
   vr_goblet:'Hold both handles together at your chest. Sit down between your hips, heels down, elbows inside the knees. Go only as deep as the hips and knees allow without pain.',
   vr_cossack:'Wide stance, handles held at your chest. Sit into one side with that heel down and the other leg straight, then push back to the middle. Same side for the whole set.',
   vr_lat_lunge:'Handles at your chest or by your sides. Step out to one side, push the hips back and bend that knee over the toes, then push back to standing. Clear floor on that side first.',
@@ -1954,10 +1955,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.42';
+const APP_VERSION='4.43';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.43',dt:'2027-01-01',d:'Six more Vitruvian video guides',det:'Deadlift, hip thrust, calf raise, one-arm row, woodchop and bench press now have a video under How to do it, so all 18 main Vitruvian exercises are covered, plus the lat pullover. The written tips for the hip thrust, one-arm row and woodchop now match the videos. The floor fly and overhead press videos are redone, because a cable touched the forearm in them: for the fly, lie so that your arms are a little closer to your head than the cables are.'},
   {v:'4.42',dt:'2027-01-01',d:'Seven more Vitruvian video guides',det:'Floor press, split squat, floor fly, lateral raise, rear delt fly, hammer curl and lat pullover now have a video under How to do it. These are the exercises the app picks for you most often with your home gear, after the six that already had one. They also show the set-up: where the platform goes when you lie down, where your feet go in the split squat, and how the cables cross for the rear delt fly. The written tips for the floor press, fly, split squat and pullover now match. The remaining exercises come later.'},
   {v:'4.41',dt:'2027-01-01',d:'Vitruvian video guides: real muscle shapes and a more lifelike figure',det:'All six videos under How to do it are remade. The red areas now follow real muscles, taken from a 3D model of human anatomy, with their fibres and the lines between them, and the body itself shows those muscles too. Muscles that help are orange. The figure also has real skin, hair, shorts and training shoes. The movements are the same, with a slightly wider grip on the Romanian deadlift. The credit for the anatomy model is in Settings, About the app.'},
   {v:'4.40',dt:'2027-01-01',d:'Vitruvian: short video guides for six exercises',det:'Open How to do it on the Vitruvian screen and a short looping video shows one rep on the platform, with the bar, the cables and where to stand. Red shows the muscles doing the work. Tap the video to pause it. The first six are squat, Romanian deadlift, bent-over row, overhead press, bicep curl and overhead triceps extension. They are our own 3D videos, not copies of the ones in the Vitruvian app. How to do it now also stays open when you change the weight or move to the next exercise.'},
@@ -10533,7 +10535,7 @@ const _vtHowOn=()=>localStorage.getItem('vit_how')==='1';
 function _vtHowHtml(id,cue){
   const clip=VT_CLIP.has(id),on=_vtHowOn(),src='assets/demo/vit/'+id;if(!cue&&!clip)return'';
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4?v=2" poster="${src}.jpg?v=2" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red: the muscles doing the work${id==='v_tri_ext'?'':'. Orange: the ones helping'}</div>`:''}${_esc(cue)}</details>`;
+  return`<details class="vtx-s" ${on?'open':''} ontoggle="_vtHow(this.open)"><summary style="cursor:pointer;color:var(--al);padding:6px 0">How to do it${clip?' (video)':''}</summary>${clip&&on?`<video id="vtx-vid" class="vtx-vid" src="${src}.mp4?v=3" poster="${src}.jpg?v=3" ${calm?'':'autoplay'} muted loop playsinline preload="auto" onclick="this.paused?this.play().catch(()=>{}):this.pause()" aria-label="${_esc(EX[id].n)}: one rep, start to finish. Tap to pause or play"></video><div style="text-align:center;margin-bottom:6px">Red: the muscles doing the work${id==='v_tri_ext'||id==='v_calf'?'':'. Orange: the ones helping'}</div>`:''}${_esc(cue)}</details>`;
 }
 function _vtHow(open){if(open===_vtHowOn())return;localStorage.setItem('vit_how',open?'1':'0');_vtDraw();}
 function _vtDraw(){
