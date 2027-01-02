@@ -968,10 +968,11 @@ const EX_DEMO={
   bb_squat:'assets/demo/bb_squat.mp4',
 };
 
-/* ── OWN VITRUVIAN GUIDES ── our own 3D loops (never Vitruvian's material), 640×640, silent, with a
+/* ── OWN VITRUVIAN GUIDES ── our own 3D loops (never Vitruvian's material), 720×720, silent, with a
    .jpg of the first frame beside each. Shown under "How to do it" on the Vitruvian screen.
-   Made with vit_guides.py in the Blender folder on the PC (see CLAUDE.md, v4.40). */
-const VT_CLIP=new Set(['vt_squat','v_rdl','v_row','v_ohp','v_curl','v_tri_ext']);
+   Made with vit_hq.py (see CLAUDE.md, v4.41 and v4.42). */
+const VT_CLIP=new Set(['vt_squat','v_rdl','v_row','v_ohp','v_curl','v_tri_ext',
+  'v_floor_press','v_split_squat','v_fly','v_lat_raise','v_rear_fly','v_hammer','vl_lat_pullover']);
 
 /* ── COACHING CUES ── */
 const EX_CUES={
@@ -1106,11 +1107,11 @@ const EX_CUES={
   v_deadlift:'Bar close to the shins, flat back, push the floor away and stand tall. The Vitruvian keeps tension at the bottom, so control the descent.',
   v_rdl:'Soft knees, push the hips back with a flat back until you feel the hamstrings, then squeeze the glutes to stand.',
   v_hip_thrust:'Upper back on a bench or the floor, bar across the hips, drive the hips up and squeeze the glutes, ribs down.',
-  v_split_squat:'Staggered stance on the platform, handles at your sides, drop the back knee straight down, drive through the front heel.',
+  v_split_squat:'Front foot on the platform, back foot on its toes on the floor behind it, handles at your sides. Drop the back knee straight down, drive through the front heel.',
   v_calf:'Bar on the shoulders or handles at your sides, rise onto your toes, pause, lower slowly.',
-  v_floor_press:'Lying on the floor with the platform behind your head or under you, press the bar up and lower until the elbows touch the floor.',
+  v_floor_press:'Lie with the platform under your upper back, something just as high under your head and hips, feet on the floor. Press the bar up over the chest and lower it until the elbows touch the platform.',
   v_bench:'Bench over the platform, press the bar from the chest, elbows at about 45 degrees.',
-  v_fly:'Lying on the floor with a handle in each hand, open the arms wide with soft elbows, then hug them back together over the chest.',
+  v_fly:'Lie with the platform under your upper back, something just as high under your head and hips. A handle in each hand, open the arms wide with soft elbows, then hug them back together over the chest.',
   v_ohp:'Standing on the platform, brace the core and press the bar or handles straight overhead, head through at the top.',
   v_lat_raise:'Handles at your sides, lift out to shoulder height leading with the elbows, lower slowly.',
   v_rear_fly:'Hinge forward with a flat back, handles crossed under you, open the arms out wide by squeezing the shoulder blades.',
@@ -1685,6 +1686,7 @@ for(const[id,[k]]of Object.entries(VL_SAME))if(EX[id])EX[id].k=[EX[id].k,k].filt
 
 // Snapshot original English cues so the language can switch both ways
 const EX_CUES_EN={};
+EX_CUES.vl_lat_pullover='Lie on the floor with the platform behind your head, bar in both hands. '+EX_CUES.vl_lat_pullover;
 Object.keys(EX_CUES).forEach(id=>{EX_CUES_EN[id]=EX_CUES[id];});
 
 /* ── HARDCODED COACH TIPS (no API needed) ── */
@@ -1952,10 +1954,11 @@ function coachMsg(e,ct){
 }
 
 /* ── VERSION & CHANGELOG ── */
-const APP_VERSION='4.41';
+const APP_VERSION='4.42';
 // Feature flags — flip to true once the backend setup is finished
 const FEATURE_WEEKLY_REVIEW=true;
 const CHANGELOG=[
+  {v:'4.42',dt:'2027-01-01',d:'Seven more Vitruvian video guides',det:'Floor press, split squat, floor fly, lateral raise, rear delt fly, hammer curl and lat pullover now have a video under How to do it. These are the exercises the app picks for you most often with your home gear, after the six that already had one. They also show the set-up: where the platform goes when you lie down, where your feet go in the split squat, and how the cables cross for the rear delt fly. The written tips for the floor press, fly, split squat and pullover now match. The remaining exercises come later.'},
   {v:'4.41',dt:'2027-01-01',d:'Vitruvian video guides: real muscle shapes and a more lifelike figure',det:'All six videos under How to do it are remade. The red areas now follow real muscles, taken from a 3D model of human anatomy, with their fibres and the lines between them, and the body itself shows those muscles too. Muscles that help are orange. The figure also has real skin, hair, shorts and training shoes. The movements are the same, with a slightly wider grip on the Romanian deadlift. The credit for the anatomy model is in Settings, About the app.'},
   {v:'4.40',dt:'2027-01-01',d:'Vitruvian: short video guides for six exercises',det:'Open How to do it on the Vitruvian screen and a short looping video shows one rep on the platform, with the bar, the cables and where to stand. Red shows the muscles doing the work. Tap the video to pause it. The first six are squat, Romanian deadlift, bent-over row, overhead press, bicep curl and overhead triceps extension. They are our own 3D videos, not copies of the ones in the Vitruvian app. How to do it now also stays open when you change the weight or move to the next exercise.'},
   {v:'4.39',dt:'2027-01-01',d:'Workouts you add by hand open properly on your other devices',det:'A past workout added without sets (Vitruvian screen, Build today, Add a workout I already did) reached your other devices without its exercise list, because the cloud does not keep empty lists. Opening the log for that day then failed there, and the week could fail to load if a different session had been planned. Both work now, also for entries already added.'},
